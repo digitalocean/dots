@@ -1,4 +1,4 @@
-import type { Sandbox_info as SandboxModel, Sandbox_state } from "../models/index.js";
+import type { Sandbox as SandboxModel, Sandbox_state } from "../models/index.js";
 
 /** The state of a sandbox. */
 export type SandboxState = Sandbox_state;

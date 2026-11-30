@@ -8,6 +8,8 @@ import { AlertRulesRequestBuilderNavigationMetadata, AlertRulesRequestBuilderReq
 // @ts-ignore
 import { DashboardsRequestBuilderNavigationMetadata, DashboardsRequestBuilderRequestsMetadata, type DashboardsRequestBuilder } from './dashboards/index.js';
 // @ts-ignore
+import { LogExportRequestBuilderNavigationMetadata, type LogExportRequestBuilder } from './logExport/index.js';
+// @ts-ignore
 import { NotificationChannelsRequestBuilderNavigationMetadata, NotificationChannelsRequestBuilderRequestsMetadata, type NotificationChannelsRequestBuilder } from './notificationChannels/index.js';
 // @ts-ignore
 import { QueryRequestBuilderNavigationMetadata, type QueryRequestBuilder } from './query/index.js';
@@ -32,6 +34,10 @@ export interface InsightsRequestBuilder extends BaseRequestBuilder<InsightsReque
      * The dashboards property
      */
     get dashboards(): DashboardsRequestBuilder;
+    /**
+     * The logExport property
+     */
+    get logExport(): LogExportRequestBuilder;
     /**
      * The notificationChannels property
      */
@@ -64,6 +70,9 @@ export const InsightsRequestBuilderNavigationMetadata: Record<Exclude<keyof Insi
     dashboards: {
         requestsMetadata: DashboardsRequestBuilderRequestsMetadata,
         navigationMetadata: DashboardsRequestBuilderNavigationMetadata,
+    },
+    logExport: {
+        navigationMetadata: LogExportRequestBuilderNavigationMetadata,
     },
     notificationChannels: {
         requestsMetadata: NotificationChannelsRequestBuilderRequestsMetadata,
