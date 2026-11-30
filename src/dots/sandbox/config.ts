@@ -38,6 +38,8 @@ export async function guardedFetch(input: Parameters<typeof fetch>[0], init?: Re
     throw errorForStatus(
         response.status,
         `unexpected ${type.split(";")[0]} response (HTTP ${response.status}) from ${where}${body ? `: ${body}` : ""}`,
+        undefined,
+        response.headers.get("x-request-id") ?? undefined,
     );
 }
 

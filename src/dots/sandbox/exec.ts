@@ -231,6 +231,8 @@ export class Exec {
                 throw errorForStatus(
                     response.status,
                     `unexpected ${type.split(";")[0]} response (HTTP ${response.status}) from POST ${request.url}${text ? `: ${text}` : ""}`,
+                    undefined,
+                    response.headers.get("x-request-id") ?? undefined,
                 );
             }
             stream = response.body!;
