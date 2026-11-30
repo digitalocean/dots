@@ -86,12 +86,16 @@ export function toSandboxError(err: unknown): unknown {
     if (typeof status !== "number") return err;
 
     let retryAfter: number | undefined;
+    let headerRequestId: string | undefined;
     for (const [k, v] of Object.entries(api.responseHeaders ?? {})) {
-        if (k.toLowerCase() === "retry-after" && /^\d+$/.test(v[0] ?? "")) retryAfter = Number(v[0]);
+        const name = k.toLowerCase();
+        if (name === "retry-after" && /^\d+$/.test(v[0] ?? "")) retryAfter = Number(v[0]);
+        if (name === "x-request-id" && v[0]) headerRequestId = v[0];
     }
     const Type = BY_STATUS[status] ?? (status >= 500 ? ServiceError : SandboxError);
     const message = api.messageEscaped || api.message || `HTTP ${status}`;
-    return new Type(message, status, api.id ?? undefined, api.requestId ?? undefined, retryAfter);
+    // The body has no request ID; the API sends it in the x-request-id header.
+    return new Type(message, status, api.id ?? undefined, api.requestId ?? headerRequestId ?? undefined, retryAfter);
 }
 
 /** Runs a generated-client call and rethrows its failure as a typed error. */

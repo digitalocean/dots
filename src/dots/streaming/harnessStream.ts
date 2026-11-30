@@ -140,6 +140,7 @@ async function toStreamError(response: Response): Promise<HarnessStreamError> {
 
     const header = response.headers.get("Retry-After");
     const retryAfter = header !== null && /^\d+$/.test(header) ? Number(header) : undefined;
+    requestId ??= response.headers.get("x-request-id") ?? undefined; // the body often has none
 
     return new HarnessStreamError(message, response.status, requestId, retryAfter);
 }
