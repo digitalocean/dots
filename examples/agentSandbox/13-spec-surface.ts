@@ -1,5 +1,5 @@
 /**
- * The Agent Sandbox spec's shape: Agent, Permissions, Bash, Secret-free egress, `box.agent.run`, `execStream`.
+ * The Agent Sandbox spec's shape: Agent, Permissions, Bash, Secret-free egress, `box.agent.run`, `box.exec`.
  *
  *   OPENAI_API_KEY=... npx tsx examples/agentSandbox/13-spec-surface.ts
  *
@@ -30,7 +30,7 @@ await sbx.agent.run("Create a file hello.txt in /workspace/app with one line of 
     onApproval: (req) => (req.tool === "bash" ? req.approve() : req.reject("not allowed")), // `tool` is the tool the agent wants
 });
 
-// Streamed output of a command, then the same result exec returns.
-const build = sbx.execStream("git status && git log --oneline | head -5", { cwd: "/workspace/app" });
-for await (const chunk of build) process.stdout.write(`[${chunk.stream}] ${chunk.text}`);
-console.log("exit", build.result?.exitCode, "ok", build.result?.ok);
+// exec is buffered on an agent sandbox: execStream is refused (see 03-exec.ts).
+const build = await sbx.exec("git status && git log --oneline | head -5", { cwd: "/workspace/app" });
+process.stdout.write(build.stdout);
+console.log("exit", build.exitCode, "ok", build.ok);

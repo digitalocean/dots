@@ -267,6 +267,9 @@ describe("unified Sandbox", () => {
             await expect(sbx.agent.run("hi")).rejects.toThrow(UnsupportedError);
             await expect(sbx.agent.files.write("a", "b")).rejects.toThrow(/Sandbox\.create\(\{ manifest \}\)/);
             await expect(sbx.agent("codex")).rejects.toThrow(UnsupportedError);
+            await expect(sbx.agent.exec("ls")).rejects.toThrow(/has no agent/);
+            await expect(sbx.agent.pause()).rejects.toThrow(/has no agent/);
+            await expect(sbx.agent.spawn("ls")).rejects.toThrow(/has no agent/);
             expect(nock.pendingMocks()).toEqual([]);
         });
 
@@ -414,66 +417,92 @@ describe("unified Sandbox", () => {
             api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
             return Sandbox.getSession("s1", OPTS);
         }
-        const ndjson = (...lines: unknown[]) => lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-        const b64 = (t: string) => Buffer.from(t).toString("base64");
 
-        it("box.exec is the sandbox API, on the session's sandbox", async () => {
+        const EXEC = "/v2/harness-runtime/sessions/s1/sandbox/exec";
+
+        it("box.exec is the harness exec and returns the sandbox result", async () => {
             const box = await agent();
+            let body: unknown;
             api()
-                .post("/v2/sandboxes/sb-9/exec")
-                .reply(200, ndjson({ result: { stdout: b64("hi\n") } }, { result: { exit: { exit_code: 3, duration_ms: "1" } } }), { "Content-Type": "application/json" });
-            const r = await box.exec("echo hi");
-            expect(r).toMatchObject({ stdout: "hi\n", exitCode: 3, ok: false });
-            expect(nock.isDone()).toBe(true); // and no harness exec request was made
+                .post(EXEC, (b) => ((body = b), true))
+                .reply(200, { exit_code: 3, stdout: "out\n", stderr: "err\n", duration_ms: 12 });
+            const r = await box.exec("exit 3", { cwd: "/tmp", timeout: "30s" });
+            expect(body).toEqual({ argv: ["bash", "-lc", "exit 3"], workdir: "/tmp", timeout_seconds: 30 });
+            expect(r).toEqual({ exitCode: 3, ok: false, stdout: "out\n", stderr: "err\n", durationMs: 12 });
+            expect(nock.isDone()).toBe(true); // and no sandbox API request was made
         });
 
-        it("box.exec honours check and refuses `via` and a PTY mix-up before any request", async () => {
+        it("box.exec takes an argv as is, box.exec.run is the same call, and check throws CommandError", async () => {
             const box = await agent();
-            await expect(box.exec("ls", { via: "sandbox" } as never)).rejects.toThrow(/unsupported option via/);
-            await expect(box.exec("ls", { env: {}, envVars: {} })).rejects.toThrow(/`env` or `envVars`/);
-            expect(typeof box.exec.start).toBe("function"); // the sandbox API has a PTY
-            expect(nock.pendingMocks()).toEqual([]);
+            let body: unknown;
             api()
-                .post("/v2/sandboxes/sb-9/exec")
-                .reply(200, ndjson({ result: { exit: { exit_code: 2, duration_ms: "1" } } }), { "Content-Type": "application/json" });
+                .post(EXEC, (b) => ((body = b), true))
+                .reply(200, { exit_code: 0, stdout: "hi\n" });
+            const r = await box.exec.run(["echo", "hi"]);
+            expect(body).toEqual({ argv: ["echo", "hi"] });
+            expect(r).toMatchObject({ ok: true, stdout: "hi\n", stderr: "" });
+            expect(typeof r.durationMs).toBe("number");
+            api().post(EXEC).reply(200, { exit_code: 2, stdout: "" });
             const err = await box.exec(["false"], { check: true }).catch((e) => e);
             expect(err).toBeInstanceOf(CommandError);
             expect(err.result).toMatchObject({ exitCode: 2, ok: false });
         });
 
-        it("box.agent.exec is the harness API and keeps the harness result", async () => {
+        it("box.exec refuses what the harness exec cannot honor, before any request", async () => {
+            const box = await agent();
+            for (const opts of [{ env: { A: "1" } }, { stdin: "x" }, { onStdout: () => {} }, { onStderr: () => {} }, { pty: {} }, { keepStdinOpen: true }]) {
+                await expect(box.exec("ls", opts as never)).rejects.toThrow(UnsupportedError);
+            }
+            await expect(box.exec("ls", { env: {} })).rejects.toThrow(/box\.agent\.exec/);
+            expect(() => box.exec.start()).toThrow(/box\.agent\.spawn/);
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("a harness failure from box.exec is a sandbox error", async () => {
+            const box = await agent();
+            api().post(EXEC).reply(404, { id: "not_found", message: "gone" });
+            await expect(box.exec("ls")).rejects.toBeInstanceOf(NotFoundError);
+        });
+
+        it("box.agent.exec still keeps the harness result", async () => {
             const box = await agent();
             let body: unknown;
             api()
-                .post("/v2/harness-runtime/sessions/s1/sandbox/exec", (b) => ((body = b), true))
+                .post(EXEC, (b) => ((body = b), true))
                 .reply(200, { exit_code: 3, stdout: "out\n", stderr: "err\n", duration_ms: 12 });
             const r = await box.agent.exec("exit 3", { cwd: "/tmp", env: { CI: "1" }, timeoutMs: 30_000 });
             expect(body).toEqual({ argv: ["sh", "-c", "exit 3"], workdir: "/tmp", env: { CI: "1" }, timeout_seconds: 30 });
             expect(r).toMatchObject({ exitCode: 3, stdout: "out\n" });
         });
 
-        it("a sandbox API failure is a sandbox error", async () => {
+        it("the sandbox API members are refused with a pointer to box.agent, and make no request", async () => {
             const box = await agent();
-            api().post("/v2/sandboxes/sb-9/exec").reply(404, { id: "not_found", message: "gone" });
-            await expect(box.exec("ls")).rejects.toBeInstanceOf(NotFoundError);
+            const b = box as unknown as Record<string, () => unknown>;
+            const use: Record<string, RegExp> = {
+                files: /has no box\.files: use box\.agent\.files$/,
+                spawn: /has no box\.spawn: use box\.agent\.spawn$/,
+                getInfo: /has no box\.getInfo: use box\.agent\.refresh\(\)$/,
+                isRunning: /has no box\.isRunning: use box\.agent\.refresh\(\) or box\.status$/,
+                commands: /has no box\.commands: it is not supported on an agent sandbox$/,
+                processes: /has no box\.processes: it is not supported on an agent sandbox$/,
+                execStream: /has no box\.execStream: it is not supported on an agent sandbox$/,
+                createSnapshot: /has no box\.createSnapshot: it is not supported on an agent sandbox$/,
+            };
+            for (const [name, re] of Object.entries(use)) {
+                const touch = () => (typeof Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), name)?.value === "function" ? b[name]!() : b[name]);
+                expect(touch).toThrow(UnsupportedError);
+                expect(touch).toThrow(re);
+                expect(touch).toThrow(/^an agent sandbox \(kind "session"\)/);
+            }
+            expect(nock.pendingMocks()).toEqual([]);
         });
 
-        it("box.files, commands and processes are the sandbox API, box.agent.files is the harness API", async () => {
-            const box = await agent();
-            expect(box.files).not.toBe(box.agent.files);
-            api().get("/v2/sandboxes/sb-9/commands").reply(200, { commands: [] });
-            expect(await box.processes.list()).toEqual([]);
-            api().get("/v2/sandboxes/sb-9/files/exists").query(true).reply(200, { exists: true });
-            expect(await box.files.exists("/workspace/a")).toBe(true);
-            expect(typeof box.agent.spawn).toBe("function");
-            expect(nock.isDone()).toBe(true);
-        });
-
-        it("a session without a sandbox yet cannot run sandbox calls", async () => {
+        it("a session without a sandbox yet can still run the harness exec", async () => {
             api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: { session_id: "s1", status: "SESSION_STATUS_PROVISIONING", config_id: CFG } });
             const box = await Sandbox.getSession("s1", OPTS);
-            expect(() => box.exec).toThrow(/has no sandbox yet/);
-            await expect(box.pause()).rejects.toThrow(/waitUntilReady/);
+            expect(() => box.sandboxId).toThrow(/waitUntilReady/);
+            api().post(EXEC).reply(200, { exit_code: 0, stdout: "" });
+            expect((await box.exec("true")).ok).toBe(true);
         });
 
         it("agent is the agent only: cancel goes to the session API and maps the outcome", async () => {
@@ -494,18 +523,11 @@ describe("unified Sandbox", () => {
             for (const name of ["run", "send", "events", "waitUntilReady"]) expect((box as unknown as Record<string, unknown>)[name]).toBeUndefined();
         });
 
-        it("pause, resume and getInfo are the sandbox API", async () => {
+        it("box.pause and box.resume are the harness session pause and resume", async () => {
             const box = await agent();
-            api()
-                .post("/v2/sandboxes/sb-9/pause")
-                .reply(200, { sandbox: { ...sandboxInfo("sb-9"), state: "SANDBOX_STATE_PAUSED" } })
-                .post("/v2/sandboxes/sb-9/resume")
-                .reply(200, { sandbox: sandboxInfo("sb-9") })
-                .get("/v2/sandboxes/sb-9")
-                .reply(200, { sandbox: sandboxInfo("sb-9") });
-            expect((await box.pause()).state).toBe("SANDBOX_STATE_PAUSED");
-            expect((await box.resume()).state).toBe("SANDBOX_STATE_RUNNING");
-            expect(await box.isRunning()).toBe(true);
+            api().post("/v2/harness-runtime/sessions/s1/pause").reply(200, {}).post("/v2/harness-runtime/sessions/s1/resume").reply(200, {});
+            await box.pause();
+            await box.resume();
             expect(nock.isDone()).toBe(true);
         });
 

@@ -189,11 +189,10 @@ describe("Agent Sandbox spec surface", () => {
             expect(nock.isDone()).toBe(true);
         });
 
-        it("the sandbox calls: delete, pauseReason, processes", async () => {
+        it("the sandbox calls: delete, pauseReason, a refused processes", async () => {
             const b = await box();
             await expect(b.delete({ purgeHistory: true })).rejects.toBeInstanceOf(UnsupportedError);
-            api().get("/v2/sandboxes/sb-9/commands").reply(200, { commands: [] });
-            expect(await b.processes.list()).toEqual([]); // the sandbox API
+            expect(() => b.processes).toThrow(UnsupportedError); // refused: no request
             expect(b.pauseReason).toBeUndefined();
             api().delete("/v2/harness-runtime/sessions/s1").reply(204); // delete destroys the session
             expect(await b.delete()).toBe(true);

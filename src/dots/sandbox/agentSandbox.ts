@@ -1,18 +1,18 @@
 /**
  * A sandbox created from an agent manifest: a Harness Runtime session with an agent in it.
  *
- * Two APIs, split by where you call from:
- * - `box.<call>` is the sandbox API (`/v2/sandboxes/{sandboxId}/...`), keyed by the session's `sandboxId`:
- *   `exec`, `execStream`, `spawn`, `commands`, `files`, `pause`, `resume`, `createSnapshot`, `getInfo`.
- *   It is the same code a bare `Sandbox` runs. The one exception is `kill` (and `delete`): a session owns its
- *   sandbox, so deleting it destroys the session, through the harness API.
- * - `box.agent.<call>` is the harness API (`/v2/harness-runtime/sessions/{sessionId}/...`).
- * `box.agent` and `box.trigger` have no sandbox API, so they call the harness API. A bare `Sandbox` has no
- * session operations. `kind` tells the two apart.
+ * Everything runs through the harness API (`/v2/harness-runtime/sessions/{sessionId}/...`): the sandbox API does not
+ * serve a session's sandbox. A bare `Sandbox` has no session operations. `kind` tells the two apart.
+ * - `box.exec`, `box.pause` and `box.resume` are the same names as on a bare sandbox, mapped to `box.agent.exec`,
+ *   `box.agent.pause` and `box.agent.resume`. `exec` takes a shell string or an argv array, and `cwd`, `timeout` and
+ *   `check`. `env`, `stdin`, callbacks, a PTY and `exec.start` are refused: use `box.agent.exec` or `box.agent.spawn`.
+ * - `commands`, `processes`, `files`, `execStream`, `spawn`, `getInfo`, `isRunning` and `createSnapshot` are refused
+ *   with an `UnsupportedError` that names the `box.agent` call to use, when there is one. No request is made.
+ * - `kill` (and `delete`) destroys the session, which owns its sandbox.
  *
  * ```ts
  * await using box = await Sandbox.create({ agent });
- * await box.exec("pytest -x", { check: true });          // sandbox API
+ * await box.exec("pytest -x", { check: true });          // harness exec
  * await box.agent.run("Fix the failing test");           // harness API
  * await box.agent.checkpoint();                        // harness API
  * ```
@@ -21,14 +21,9 @@
 import type { ApprovalRequest, Session } from "../harnessRuntime/session.js";
 import type { TriggerHandle } from "../harnessRuntime/triggers.js";
 import type { Connection } from "./config.js";
-import { Commands, type Command, type CommandStartOptions } from "./commands.js";
-import { createExec, type ExecCallable, type ExecCallOptions, type ExecCommand, type ExecResult } from "./exec.js";
-import { Files } from "./files.js";
-import { NotFoundError, SandboxError, UnsupportedError, viaHarness } from "./errors.js";
-import { fetchInfo, pauseSandbox, resumeSandbox } from "./sandboxApi.js";
-import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
-import { ExecStream } from "./spec.js";
-import type { SandboxInfo } from "./types.js";
+import { rejectUnknownOptions } from "./config.js";
+import { parseDuration, type ExecCallOptions, type ExecCommand, type ExecResult } from "./exec.js";
+import { CommandError, NotFoundError, SandboxError, UnsupportedError, viaHarness } from "./errors.js";
 import {
     checkTriggerRequest,
     createTrigger,
@@ -149,6 +144,18 @@ function agentAccessor(handle: AgentHandle, session: Session): AgentAccessor {
     }) as unknown as AgentAccessor;
 }
 
+/** `box.exec` on an agent sandbox: the call, and `run` (the same call). */
+export interface AgentExec {
+    (command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
+    run(command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
+    start(): never;
+}
+
+function refused(name: string, instead?: string): UnsupportedError {
+    const use = instead ? `use box.agent.${instead}` : "it is not supported on an agent sandbox";
+    return new UnsupportedError(`an agent sandbox (kind "session") has no box.${name}: ${use}`);
+}
+
 export class AgentSandbox {
     /** Tells this apart from a bare {@link Sandbox}, which has `kind: "sandbox"`. */
     readonly kind = "session" as const;
@@ -194,37 +201,76 @@ export class AgentSandbox {
         return this.harnessSession.status;
     }
 
-    /** Start, list and stream the commands running in this sandbox. The sandbox API. */
-    get commands(): Commands {
-        return new Commands(this.conn, this.sandboxId);
-    }
-
-    /** Read, write, list and manage the files in this sandbox. The sandbox API. */
-    get files(): Files {
-        return new Files(this.conn, this.sandboxId);
-    }
-
-    /** Runs a process with its output streamed on the same request, optionally with stdin or a PTY. The sandbox API: `await box.exec("ls", { check: true })`. */
-    get exec(): ExecCallable {
-        return createExec(this.conn, this.sandboxId);
-    }
-
     /**
-     * Runs a command and streams its output as it arrives: `for await (const c of box.execStream("npm ci")) ...`.
-     * After the loop `stream.result` is the same result `exec` returns. The sandbox API.
+     * Runs a command through the harness exec: `await box.exec("pytest -x", { check: true })`. A string runs as
+     * `bash -lc <command>`, an array as is. Takes `cwd`, `timeout` and `check`; the result is the sandbox `ExecResult`.
      */
-    execStream(command: ExecCommand, opts: Omit<ExecCallOptions, "onStdout" | "onStderr"> = {}): ExecStream<ExecResult> {
-        return new ExecStream<ExecResult>((on) => this.exec(command, { ...opts, ...on }));
+    get exec(): AgentExec {
+        const invoke = (command: ExecCommand, opts: ExecCallOptions = {}) => this.runExec(command, opts);
+        const start = (): never => {
+            throw new UnsupportedError("an agent sandbox (kind \"session\") has no box.exec.start: use box.agent.spawn");
+        };
+        return Object.assign(invoke, { run: invoke, start });
     }
 
-    /** Starts a command in the background and returns while it runs: `proc.wait()` or `proc.kill()`. The sandbox API. */
-    spawn(command: string, opts: CommandStartOptions = {}): Promise<Command> {
-        return this.commands.start(command, opts);
+    private async runExec(command: ExecCommand, opts: ExecCallOptions): Promise<ExecResult> {
+        rejectUnknownOptions(opts, ["cwd", "timeout", "check", "env", "stdin", "onStdout", "onStderr", "keepStdinOpen", "pty"], "exec");
+        for (const name of ["env", "stdin", "onStdout", "onStderr", "pty", "keepStdinOpen"] as const) {
+            if ((opts as Record<string, unknown>)[name] !== undefined) throw new UnsupportedError(`box.exec: \`${name}\` is not supported on an agent sandbox: use box.agent.exec or box.agent.spawn`);
+        }
+        const timeoutMs = opts.timeout === undefined ? undefined : parseDuration(opts.timeout, "exec") * 1000;
+        const argv = typeof command === "string" ? ["bash", "-lc", command] : command;
+        const started = Date.now();
+        const r = await viaHarness(() => this.harnessSession.exec(argv, { cwd: opts.cwd, timeoutMs }));
+        const result: ExecResult = {
+            exitCode: r.exitCode,
+            ok: r.exitCode === 0,
+            stdout: r.stdout,
+            stderr: r.stderr,
+            durationMs: r.durationMs ?? Date.now() - started,
+        };
+        if (opts.check && !result.ok) throw new CommandError(`command exited with code ${result.exitCode}`, result);
+        return result;
     }
 
-    /** The background commands: `box.processes.list()`. The sandbox API. */
-    get processes(): Commands {
-        return this.commands;
+    /** Refused: use `box.agent.files`. */
+    get files(): never {
+        throw refused("files", "files");
+    }
+
+    /** Refused: not supported on an agent sandbox. */
+    get commands(): never {
+        throw refused("commands");
+    }
+
+    /** Refused: not supported on an agent sandbox. */
+    get processes(): never {
+        throw refused("processes");
+    }
+
+    /** Refused: not supported on an agent sandbox. */
+    execStream(..._args: unknown[]): never {
+        throw refused("execStream");
+    }
+
+    /** Refused: use `box.agent.spawn`. */
+    spawn(..._args: unknown[]): never {
+        throw refused("spawn", "spawn");
+    }
+
+    /** Refused: use `box.agent.refresh()`. */
+    getInfo(): never {
+        throw refused("getInfo", "refresh()");
+    }
+
+    /** Refused: use `box.agent.refresh()` or `box.status`. */
+    isRunning(): never {
+        throw refused("isRunning", "refresh() or box.status");
+    }
+
+    /** Refused: not supported on an agent sandbox. */
+    createSnapshot(..._args: unknown[]): never {
+        throw refused("createSnapshot");
     }
 
     /**
@@ -248,35 +294,19 @@ export class AgentSandbox {
         return createTrigger(this.conn, { session: this.sessionId }, request);
     }
 
-    /** Reads the sandbox record again. The sandbox API. For the session record use `box.agent.refresh()`. */
-    async getInfo(): Promise<SandboxInfo> {
-        return fetchInfo(this.conn.client, this.sandboxId);
+    /** Pauses the session: `box.agent.pause()`. */
+    async pause(): Promise<void> {
+        await viaHarness(() => this.harnessSession.pause());
     }
 
-    /** True when the sandbox is running right now. The sandbox API. */
-    async isRunning(): Promise<boolean> {
-        return (await this.getInfo()).state === "SANDBOX_STATE_RUNNING";
-    }
-
-    /** Pauses the sandbox. The sandbox API. */
-    async pause(): Promise<SandboxInfo> {
-        return pauseSandbox(this.conn.client, this.sandboxId);
-    }
-
-    /** Resumes a paused sandbox. The sandbox API. */
-    async resume(): Promise<SandboxInfo> {
-        return resumeSandbox(this.conn.client, this.sandboxId);
-    }
-
-    /** Starts a snapshot of this sandbox. The sandbox API. Resolves in `CREATING`: call `snapshot.waitUntilReady()`. */
-    createSnapshot(opts: SnapshotCreateOptions = {}): Promise<Snapshot> {
-        return createSnapshot(this.conn, this.sandboxId, opts, "box.createSnapshot");
+    /** Resumes the session: `box.agent.resume()`. */
+    async resume(): Promise<void> {
+        await viaHarness(() => this.harnessSession.resume());
     }
 
     /**
-     * Deletes the agent sandbox for good. This is the one call that goes to the harness API instead of the sandbox
-     * API: it destroys the session, which deletes its sandbox and the config saved for its manifest, and revokes the
-     * managed key. Deleting only the sandbox would leave the session and the key behind. Resolves `false` when the
+     * Deletes the agent sandbox for good. It destroys the session, which deletes its sandbox and the config saved
+     * for its manifest, and revokes the managed key. Deleting only the sandbox would leave the session and the key behind. Resolves `false` when the
      * session is already gone.
      */
     async kill(): Promise<boolean> {

@@ -444,34 +444,36 @@ await using box = await Sandbox.create({
 // A complete one is in examples/harness-runtime/agent.yaml. Pass `agent` or `manifest`, not both.
 await using fromFile = await Sandbox.create({ manifest: readFileSync("agent.yaml", "utf8") });
 
-// box.<call> is the sandbox API, on the session's sandbox. box.agent.<call> is the harness API.
-await box.exec("pytest -x", { cwd: "/workspace", env: { CI: "1" }, timeout: "2m", check: true }); // sandbox API
-await box.files.write("/workspace/a.txt", "hi");   // sandbox API: write, read, list, move, exists, makeDir, remove
+// box.exec, pause and resume are mapped to the harness. box.agent.<call> is the harness API itself.
+await box.exec("pytest -x", { cwd: "/workspace", timeout: "2m", check: true }); // harness exec, same result as a bare sandbox
+await box.agent.files.copyFromLocal("./a.txt", "a.txt"); // harness API: box.files is refused
 await box.agent.run("Fix the failing test", { onText: (t) => process.stdout.write(t) }); // harness API
-await box.pause(); await box.resume();            // sandbox API
+await box.pause(); await box.resume();            // harness session pause and resume
 await box.agent.checkpoint();                      // harness API: the whole harness Session is on box.agent
 ```
 
-`box.<call>` and `box.agent.<call>` are two different APIs:
+The sandbox API (`/v2/sandboxes/{id}/...`) does not serve a session's sandbox id, so an agent sandbox never calls it. Every call goes to the harness API:
 
 | Call | API | Notes |
 | --- | --- | --- |
-| `box.exec`, `execStream`, `spawn`, `processes`, `commands`, `files` | sandbox: `/v2/sandboxes/{sandboxId}/...` | the same code as a bare sandbox: `bash -lc`, PTY and stdin through `box.exec.start`, `ok` and `check` |
-| `box.pause()`, `resume()`, `getInfo()`, `isRunning()`, `createSnapshot()` | sandbox | the same code as a bare sandbox |
+| `box.exec` (and `exec.run`) | harness exec, mapped | a string runs as `bash -lc`, an array as is. Takes `cwd`, `timeout` and `check`, and returns the same result as a bare sandbox (`ok`, `durationMs` measured locally). `env`, `stdin`, `onStdout`, `onStderr`, `pty` and `exec.start` throw `UnsupportedError`: use `box.agent.exec` or `box.agent.spawn` |
+| `box.pause()`, `resume()` | harness, mapped | the same as `box.agent.pause()` and `resume()`. They resolve with nothing |
+| `box.files`, `spawn`, `getInfo()`, `isRunning()` | refused | `UnsupportedError` naming the equivalent: `box.agent.files`, `box.agent.spawn`, `box.agent.refresh()` (or `box.status`) |
+| `box.commands`, `processes`, `execStream`, `createSnapshot` | refused | `UnsupportedError`: not supported on an agent sandbox. No request is made |
 | `box.kill()`, `delete()` | harness | the one exception: `kill` calls `box.agent.destroy()`, because the session owns its sandbox. It deletes the sandbox and the saved config and revokes the managed key |
 | `box.agent.run`, `send`, `events`, `history`, `cancel`, `approve`, `reject`, `defer`, `onApproval` | harness: `/v2/harness-runtime/sessions/{sessionId}/...` | the agent. Errors come back as sandbox errors. `box.agent()` with no arguments is the same handle |
 | `box.agent.checkpoint`, `fork`, `rollback`, `pause`, `resume`, `refresh`, `waitUntilReady`, `destroy`, `updateConfig`, `exec`, `spawn`, `files`, `portForward` | harness | the harness `Session` as the harness SDK has it. `box.agent.exec` runs `sh -c`, takes `timeoutMs` and has no PTY. `box.agent.spawn` has live stdin |
 | `box.trigger` | harness | there is no sandbox API for triggers. `pause: true` pauses the session through the harness API |
 | `box.sessionId`, `box.sandboxId`, `box.status`, `box.pauseReason` | none | read from the session record |
 
-`box.sandboxId` comes from the session, so a rollback is followed. `box.<call>` on a session that has no sandbox yet (`wait: false`) throws until `box.agent.waitUntilReady()` returns. Whether `/v2/sandboxes/{id}` accepts a session's sandbox id is not verified against the real API.
+`box.sandboxId` comes from the session, so a rollback is followed. `box.sandboxId` on a session that has no sandbox yet (`wait: false`) throws until `box.agent.waitUntilReady()` returns.
 
 - **`kind` on `get` and `list`:** `kind` is `"sandbox"` by default. `{ kind: "session" }` uses the harness API only. A call never queries both APIs or falls back, so a sandbox id passed to `get(id, { kind: "session" })` is a `NotFoundError` unless it is a session id. `list` with `kind: "session"` takes `status` and `search`; the sandbox form takes `state`, `limit` and `nextToken`.
 - **Create options:** `new Agent(harness, options)` (or the plain object `{ harness, ...options }`) takes `harness` (required), `model` (sent as `HARNESS_INFERENCE_MODEL`), `env`, `secrets` and `permissions`. `agent` and `manifest` are alternatives: passing both, an unknown `agent` key, or `model` together with `env.HARNESS_INFERENCE_MODEL` is an error before any request. Both forms also take `name`, `wait`, `timeoutMs` and `manageModelAccessKey`, and reject `template`, `size`, `allowInternetAccess` and `envVars`, and an agent that is `sandbox` or `none`. For a bare sandbox call `Sandbox.create()`.
 - **Bare sandbox:** it has no `agent`. `sandbox.agent` does not throw, but every call on it (`sandbox.agent.run()`) returns a promise that rejects with `UnsupportedError`, so `try`/`await` or `.catch` lets the script carry on. It has no `send`, `run` or `events` either (`TypeError` in plain JavaScript or a REPL, with no request sent).
 - **Cleanup:** `await using` destroys the session at the end of a scope (harness API: it deletes the sandbox and the saved config and revokes the managed key). `box.kill()` does the same, and resolves `false` if the session is already gone.
 - **Errors:** harness errors come back as the sandbox error classes (`NotFoundError`, `ConflictError`, `SandboxTimeoutError`, and so on), so one `catch` covers both APIs.
-- **Differences from a bare sandbox:** `box.status` is the raw `SESSION_STATUS_*` string, and `box.agent` and `box.trigger` exist. The sandbox calls are the same.
+- **Differences from a bare sandbox:** `box.status` is the raw `SESSION_STATUS_*` string, and `box.agent` and `box.trigger` exist. The sandbox API calls are mapped or refused as above.
 
 - **Triggers:** run an agent on a schedule or from a webhook. `Sandbox.trigger({ name, prompt, agent | manifest, cron | webhook })` starts a fresh session for each run. `box.trigger({ name, prompt, cron | webhook, pause? })` binds the trigger to that session, so each run resumes it with its files and history; a bound session must be paused when a run fires, and `pause: true` pauses it first. `cron` takes an expression and an optional `timezone` (default `"UTC"`) and returns the trigger. `webhook` (`"github"`, `"gitlab"` or `"custom"`) returns `{ trigger, setup }`; `setup.secret` is shown once. Options are checked before any request, and the call fails with a sandbox error. A trigger's fresh sessions get no managed inference key, so put the agent's key in `secrets`. The returned trigger is the harness `TriggerHandle` (`executions()`, `pause()`, `resume()`, `rotateSecret()`, `delete()`), and its errors are harness errors. A bare sandbox has no `trigger`.
 
@@ -492,14 +494,14 @@ await using sbx = await Sandbox.create({
     }),
 });
 await sbx.agent.run("Fix the failing test", { onText: (t) => process.stdout.write(t), onApproval: (req) => req.approve() });
-for await (const c of sbx.execStream("pytest -q")) process.stdout.write(c.text);
+console.log((await sbx.exec("pytest -q")).stdout); // mapped to the harness exec
 ```
 
 | Spec | Status |
 | --- | --- |
 | `Sandbox.create({ agent })`, `sbx.agent.run/send/events/history/cancel`, `sbx.agent.approve/reject/defer(id)`, `sbx.agent.onApproval(fn)`, `req.tool` | Built. `sbx.agent` is a property, and `sbx.agent()` is the same handle |
 | `Permissions`, `Bash`, `egress` (host list, `"none"`, `"unrestricted"`, `{ allowHosts, allowIps }`), plain `secrets`, `image` (a name, `Image.coding()`) | Built on an agent. A bare sandbox takes `egress` as `"none"`, `[]` or `"unrestricted"` only, and `secrets` as env vars |
-| `execStream`, `spawn`, `processes.list()`, `delete()`, `pauseReason` | Built on a bare sandbox. On an agent `processes.list()` is refused (no API), and `purgeHistory` is refused on both |
+| `execStream`, `spawn`, `processes.list()`, `delete()`, `pauseReason` | Built on a bare sandbox. On an agent `execStream`, `spawn` and `processes` are refused (use `box.agent.spawn`), and `purgeHistory` is refused on both |
 | `Trigger.create`, `Trigger.cron`, `Email`, `Slack` | Built, over `Sandbox.trigger` and `box.trigger` |
 | `Image.fromRegistry(ref).build(name)`, `Image.list()`, `BuildError` | Built |
 | `Image.ubuntu`, `fromDockerfile`, `aptInstall`, `pipInstall`, `run`, `withHarness`, the other ready-made environments | Not built: they throw when used to create or build |

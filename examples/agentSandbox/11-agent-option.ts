@@ -24,7 +24,7 @@ await using box = await Sandbox.create({
 console.log(`${box.kind} ${box.sessionId} on sandbox ${box.sandboxId}`);
 
 // box.agent is the agent and nothing else. The sandbox calls stay on box and do not wait for a run:
-// box.exec, box.files, box.pause (the sandbox API). box.kill destroys the session. box.agent is the harness API.
+// box.exec, box.pause and box.resume map to the harness. box.kill destroys the session.
 const agent = box.agent;
 
 // run sends a prompt and resolves when the turn ends. onApproval answers the shell-command requests the

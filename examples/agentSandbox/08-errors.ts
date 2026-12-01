@@ -40,13 +40,15 @@ try {
 
 await using box = await Sandbox.create({ manifest });
 
-// 5. exec options are checked before the request: there is no `via`, and `env` and `envVars` are one option.
-await show("5. via", () => box.exec("ls", { via: "sandbox" } as never));
-await show("6. env and envVars", () => box.exec("ls", { env: {}, envVars: {} }));
+// 5. box.exec runs through the harness exec: options it cannot honor are refused before the request.
+await show("5. env", () => box.exec("ls", { env: { CI: "1" } }));
+await show("6. exec.start", () => box.exec.start());
 
-// 7. box.exec is the sandbox API, so it has exec.start (a PTY). The harness API's exec has none: box.agent.exec.
-console.log(`7. box.exec.start: ${typeof box.exec.start}, box.agent.exec.start: ${typeof (box.agent.exec as unknown as { start?: unknown }).start}`);
+// 7. The sandbox API members are refused too. The message names the box.agent call to use, when there is one.
+await show("7. files", () => box.files);
+await show("8. getInfo", () => box.getInfo());
+await show("9. commands", () => box.commands);
 
-// 8. A bare sandbox is the mirror image: its `agent` calls reject with UnsupportedError (see examples/sandbox).
+// 10. A bare sandbox is the mirror image: its `agent` calls reject with UnsupportedError (see examples/sandbox).
 await using bare = await Sandbox.create();
 await show("8. bare.agent", () => bare.agent);
