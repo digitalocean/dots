@@ -3,8 +3,9 @@
  *
  * Two APIs, split by where you call from:
  * - `box.<call>` is the sandbox API (`/v2/sandboxes/{sandboxId}/...`), keyed by the session's `sandboxId`:
- *   `exec`, `execStream`, `spawn`, `commands`, `files`, `pause`, `resume`, `kill`, `createSnapshot`, `getInfo`.
- *   It is the same code a bare `Sandbox` runs.
+ *   `exec`, `execStream`, `spawn`, `commands`, `files`, `pause`, `resume`, `createSnapshot`, `getInfo`.
+ *   It is the same code a bare `Sandbox` runs. The one exception is `kill` (and `delete`): a session owns its
+ *   sandbox, so deleting it destroys the session, through the harness API.
  * - `box.agent.<call>` is the harness API (`/v2/harness-runtime/sessions/{sessionId}/...`).
  * `box.agent` and `box.trigger` have no sandbox API, so they call the harness API. A bare `Sandbox` has no
  * session operations. `kind` tells the two apart.
@@ -24,7 +25,7 @@ import { Commands, type Command, type CommandStartOptions } from "./commands.js"
 import { createExec, type ExecCallable, type ExecCallOptions, type ExecCommand, type ExecResult } from "./exec.js";
 import { Files } from "./files.js";
 import { NotFoundError, SandboxError, UnsupportedError, viaHarness } from "./errors.js";
-import { deleteSandbox, fetchInfo, pauseSandbox, resumeSandbox } from "./sandboxApi.js";
+import { fetchInfo, pauseSandbox, resumeSandbox } from "./sandboxApi.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { ExecStream } from "./spec.js";
 import type { SandboxInfo } from "./types.js";
@@ -273,31 +274,33 @@ export class AgentSandbox {
     }
 
     /**
-     * Deletes the sandbox through the sandbox API. Resolves `false` when it is already gone. This does not
-     * delete the session or the config saved for its manifest (and so does not revoke the managed key): for that
-     * call `box.agent.destroy()`, or use `await using`.
+     * Deletes the agent sandbox for good. This is the one call that goes to the harness API instead of the sandbox
+     * API: it destroys the session, which deletes its sandbox and the config saved for its manifest, and revokes the
+     * managed key. Deleting only the sandbox would leave the session and the key behind. Resolves `false` when the
+     * session is already gone.
      */
-    kill(): Promise<boolean> {
-        return deleteSandbox(this.conn.client, this.sandboxId);
+    async kill(): Promise<boolean> {
+        try {
+            await viaHarness(() => this.harnessSession.destroy());
+            return true;
+        } catch (err) {
+            if (!(err instanceof NotFoundError)) throw err;
+            // Already gone. Still remove the saved config, so the managed key is revoked.
+            await viaHarness(() => this.harnessSession[Symbol.asyncDispose]());
+            return false;
+        }
     }
 
     /**
-     * The same as {@link kill}. `purgeHistory` is refused: the sandbox API cannot purge a session's records.
+     * The same as {@link kill}. `purgeHistory` is refused: no API purges a session's records yet.
      */
     async delete(opts: { purgeHistory?: boolean } = {}): Promise<boolean> {
-        if (opts.purgeHistory) throw new UnsupportedError("box.delete: `purgeHistory` is not supported: the sandbox API cannot purge a session's records");
+        if (opts.purgeHistory) throw new UnsupportedError("box.delete: `purgeHistory` is not supported: no API purges a session's records yet");
         return this.kill();
     }
 
-    /**
-     * `await using box = await Sandbox.create({ agent })` destroys the session at the end of the scope, which is
-     * the harness API: it deletes the sandbox and the config saved for the manifest, and revokes the managed key.
-     */
+    /** `await using box = await Sandbox.create({ agent })` calls {@link kill} at the end of the scope. */
     async [Symbol.asyncDispose](): Promise<void> {
-        try {
-            await viaHarness(() => this.harnessSession[Symbol.asyncDispose]());
-        } catch (err) {
-            if (!(err instanceof NotFoundError)) throw err;
-        }
+        await this.kill();
     }
 }

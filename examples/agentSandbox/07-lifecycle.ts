@@ -26,10 +26,9 @@ console.log(`resume    state ${(await box.resume()).state}`);
 await box.agent.refresh();
 console.log(`session   status ${box.status}, sandbox ${box.sandboxId}`);
 
-// kill() deletes the sandbox through the sandbox API and resolves false when it is already gone. It leaves the
-// session and its saved config, so destroy the session too, which also revokes the managed key.
+// kill() destroys the session, which deletes its sandbox and the saved config and revokes the managed key.
+// It resolves false when the session is already gone.
 console.log(`kill      ${await box.kill()}`);
 console.log(`kill again ${await box.kill()}`);
-await box.agent.destroy();
 
 // `await using box = await Sandbox.create({ manifest })` calls session.destroy at the end of a scope.

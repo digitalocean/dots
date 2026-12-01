@@ -517,13 +517,21 @@ describe("unified Sandbox", () => {
             expect(nock.isDone()).toBe(true);
         });
 
-        it("kill deletes the sandbox through the sandbox API only, and is false when it is gone", async () => {
+        it("kill destroys the session, and is false when it is gone", async () => {
             const box = await agent();
-            api().delete("/v2/sandboxes/sb-9").reply(204);
+            api().delete("/v2/harness-runtime/sessions/s1").reply(204);
             expect(await box.kill()).toBe(true);
-            api().delete("/v2/sandboxes/sb-9").reply(404, { id: "not_found", message: "gone" });
+            // The sandbox is not deleted on its own: the session owns it. This answer would fail the call.
+            api().persist().delete("/v2/sandboxes/sb-9").reply(500, { id: "server_error", message: "must not be called" });
+            api().delete("/v2/harness-runtime/sessions/s1").times(2).reply(404, { id: "not_found", message: "gone" });
             expect(await box.kill()).toBe(false);
-            expect(nock.isDone()).toBe(true); // no session or config delete was made
+        });
+
+        it("delete is kill, and refuses purgeHistory before any request", async () => {
+            const box = await agent();
+            await expect(box.delete({ purgeHistory: true })).rejects.toBeInstanceOf(UnsupportedError);
+            api().delete("/v2/harness-runtime/sessions/s1").reply(204);
+            expect(await box.delete()).toBe(true);
         });
 
         it("box.agent.destroy is the harness API", async () => {

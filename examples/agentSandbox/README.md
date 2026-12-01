@@ -31,7 +31,7 @@ on a DigitalOcean model.
 | [`04-files.ts`](04-files.ts) | `box.files` (sandbox API): `write`, `readText`, `list`, `move`, `exists`, `makeDir`, `remove`; `box.agent.files` (harness API): `copyFromLocal`, `copyToLocal` |
 | [`05-run-send-events.ts`](05-run-send-events.ts) | `box.agent.run`, `box.agent.send`, `box.agent.events` (starts the agent, which uses inference) |
 | [`06-spawn.ts`](06-spawn.ts) | `box.spawn` and `box.processes` (sandbox API): a background server; `box.agent.spawn` (harness API): live stdin |
-| [`07-lifecycle.ts`](07-lifecycle.ts) | `getInfo`, `pause`, `resume`, `kill` (true, then false) on the sandbox API; `box.agent.refresh`, `destroy` and `await using` on the harness API |
+| [`07-lifecycle.ts`](07-lifecycle.ts) | `getInfo`, `pause`, `resume` on the sandbox API; `kill` (true, then false), which destroys the session; `box.agent.refresh` and `await using` on the harness API |
 | [`08-errors.ts`](08-errors.ts) | the sandbox error classes for harness failures, `UnsupportedError`, refused options |
 | [`09-client.ts`](09-client.ts) | `SandboxClient`: bind the token once |
 | [`10-approvals.ts`](10-approvals.ts) | human in the loop: `onApproval` on `run` (you answer on the terminal), and `events` with `box.agent.approve` (a policy answers from code) |

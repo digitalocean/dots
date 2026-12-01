@@ -195,7 +195,7 @@ describe("Agent Sandbox spec surface", () => {
             api().get("/v2/sandboxes/sb-9/commands").reply(200, { commands: [] });
             expect(await b.processes.list()).toEqual([]); // the sandbox API
             expect(b.pauseReason).toBeUndefined();
-            api().delete("/v2/sandboxes/sb-9").reply(204);
+            api().delete("/v2/harness-runtime/sessions/s1").reply(204); // delete destroys the session
             expect(await b.delete()).toBe(true);
         });
     });
