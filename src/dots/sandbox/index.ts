@@ -2,7 +2,35 @@
  * `@digitalocean/dots/sandbox`: DigitalOcean Sandboxes on `/v2/sandboxes`.
  * Hand-written. `make generate` does not touch this folder.
  */
+export {
+    AgentHandle,
+    AgentSandbox,
+    type AgentAccessor,
+    type AgentApproval,
+    type AgentRunOptions,
+} from "./agentSandbox.js";
+export { Trigger, type TriggerCreateOptions, type TriggerRuns } from "./trigger.js";
+export {
+    Bash,
+    Email,
+    ExecStream,
+    Image,
+    Permissions,
+    Secret,
+    Slack,
+    type Egress,
+    type PermissionAction,
+    type PermissionsOptions,
+    type StreamChunk,
+    type ToolRule,
+} from "./spec.js";
 export { SandboxClient } from "./client.js";
+export type {
+    CronSchedule,
+    TriggerBase,
+    WebhookSchedule,
+    WebhookTriggerResult,
+} from "./triggers.js";
 export { Pages } from "./pages.js";
 export {
     Snapshot,
@@ -62,6 +90,11 @@ export {
 export type { ClientOptions } from "./config.js";
 export {
     AuthenticationError,
+    AuthError,
+    BuildError,
+    CommandTimeoutError,
+    NotSupportedError,
+    StateError,
     ConflictError,
     InvalidRequestError,
     NotFoundError,
@@ -71,14 +104,23 @@ export {
     CommandError,
     SandboxTimeoutError,
     ServiceError,
+    UnsupportedError,
 } from "./errors.js";
 export {
+    Agent,
     DEFAULT_SIZE,
     DEFAULT_TEMPLATE,
     Sandbox,
     SandboxPaginator,
+    type AgentOptions,
+    type AgentSandboxCreateOptions,
     type SandboxCreateOptions,
+    type SandboxGetOptions,
+    type SandboxKind,
     type SandboxListOptions,
+    type SandboxTriggerOptions,
+    type SessionGetOptions,
+    type SessionListOptions,
     type WaitOptions,
 } from "./sandbox.js";
 export type { SandboxInfo, SandboxState } from "./types.js";
