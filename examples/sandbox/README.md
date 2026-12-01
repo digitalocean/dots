@@ -173,20 +173,23 @@ Try this: `Sandbox.list({ state: "SANDBOX_STATE_PAUSED" })`.
 ## 6. Files
 
 ```ts
-await sbx.files.write("/tmp/demo/hello.txt", "hello\n");
-await sbx.files.readText("/tmp/demo/hello.txt");
-await sbx.files.list("/tmp/demo");   // also exists, makeDir, move, remove
+await sbx.files.makeDir("/workspace/demo");
+await sbx.files.write("/workspace/demo/hello.txt", "hello\n");
+await sbx.files.readText("/workspace/demo/hello.txt");
+await sbx.files.list("/workspace/demo");   // also exists, getInfo, move, remove
 ```
 
-On the test API every `files` call fails (see known issues). The script catches
-`ConflictError` and `NotFoundError`, prints "The files API is not available on this
-template yet", and shows the same idea with `exec`: it sends the content as base64 in an
-environment variable, so quoting never breaks it.
+The files API only reaches paths inside `/workspace`. Anything else, such as `/tmp`, is
+refused with `PermissionDeniedError` (403, "path is outside the workspace"), and the script
+shows that at the end. If a template has no files support, the calls raise `ConflictError`
+or `NotFoundError`; the script then prints "The files API is not available on this template
+yet" and shows the same idea with `exec`: it sends the content as base64 in an environment
+variable, so quoting never breaks it.
 
-Expected: the "not available" message, then `read back: "hello from the fallback\n"` and an `ls -l`.
-When the files API works you see the read, exists, list, move and remove steps instead.
+Expected: `read_text`, `exists: true`, the `list` line with the renamed file, `exists after
+remove: false`, "files API works", then the refused `/tmp` write.
 
-Try this: write a file with quotes and newlines in it.
+Try this: write a file with quotes and newlines in it, or write a 1 MiB string and read it back.
 
 ## 7. Snapshots
 
@@ -198,10 +201,11 @@ await Snapshot.delete(snapshot.snapshotId);
 ```
 
 The name is 1 to 63 characters of lowercase letters, digits and hyphens, so the script adds
-a timestamp suffix. `Snapshot.list` does not work on the test API; the script prints
-"Snapshot.list is not available yet" and goes on. The snapshot is deleted in a `finally`.
+a timestamp suffix. The script lists the sandbox's snapshots and finds the new one. If an API
+cannot list snapshots, it prints "Snapshot.list is not available yet" and goes on. The snapshot
+is deleted in a `finally`.
 
-Expected: `SNAPSHOT_STATE_CREATING`, then `SNAPSHOT_STATE_COMPLETE`, `get`, the list note, `deleted: true`.
+Expected: `SNAPSHOT_STATE_CREATING`, then `SNAPSHOT_STATE_COMPLETE`, `get`, `found in list: true`, `deleted: true`.
 
 Try this: change `ttl` to `"168h"`.
 
@@ -244,7 +248,7 @@ Every failure is a subclass of `SandboxError` with `status`, `code`, `requestId`
 (an unknown size, 422), a plain `SandboxError` (a bad snapshot name such as `"Bad Name"`,
 rejected by the SDK before any request, status 0) and `AuthenticationError` (a wrong token,
 401). The wrong token is passed as `{ token }` to that one call; your environment is untouched.
-`requestId` is empty on the test API.
+`requestId` is the `x-request-id` response header, which the API sends on every response.
 
 Expected: four blocks, each with the class, message, status, code and requestId.
 
@@ -289,16 +293,14 @@ Expected: one line per old sandbox with its state and age, and a count.
 Working on the test API: create, get, list, connect, pause, resume, kill; `sbx.exec(...)`
 with every option, `exec.run`, `exec.start` sessions (`writeStdin`, `closeStdin`, `wait`,
 iteration, `close`); `sbx.commands.list/start/kill`; snapshot create, `waitUntilReady`,
-get and delete; template list, create, wait and delete.
+get, list and delete; template list, create, wait and delete; `sbx.files.*` under `/workspace`;
+`exec.start(..., { pty: true })`.
 
 Not working yet, and how the examples cope:
 
 | Call | What you get | Workaround |
 | --- | --- | --- |
-| `sbx.files.upload` and `download` (`write`, `read`, `readText`) | `NotFoundError` (404) | Write and read through `exec` and base64 (example 6) |
-| Other `sbx.files.*` (`list`, `exists`, `makeDir`, `move`, `remove`, `getInfo`) | `ConflictError`: "this sandbox's template image does not support file system operations" | Same |
-| `Snapshot.list` | `NotFoundError` (404) | Keep the snapshot ids you create (example 7) |
-| `exec.start(..., { pty })` | `InvalidRequestError` | Use pipes; `exec.start` without `pty` works |
+| `sbx.files.*` with a path outside `/workspace` | `PermissionDeniedError` (403): "path is outside the workspace" | Use `/workspace/...` paths (example 6) |
 | `commands.connect(pid).writeStdin` | 404 | Use `exec.start` and `writeStdin` (example 4) |
 | `commands.run` for a command that exits instantly | fails (output is readable only while the command runs) | Use `sbx.exec` |
 | `exec` with a `timeout` that the command exceeds | `ServiceError` (HTTP 504) after about ten seconds, not a result with a non-zero exit | Catch `SandboxError`; keep commands inside the timeout |

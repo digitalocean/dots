@@ -5,7 +5,7 @@
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
  * You should see the snapshot go from SNAPSHOT_STATE_CREATING to SNAPSHOT_STATE_COMPLETE, then be deleted.
- * Snapshot.list is not available on the internal test API yet; the script says so and goes on.
+ * The script lists the sandbox's snapshots and finds the new one. If an API cannot list them, it says so and goes on.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
 import { NotFoundError, Sandbox, Snapshot } from "../../src/dots/sandbox/index.js";
