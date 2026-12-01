@@ -48731,15 +48731,9 @@ export function deserializeIntoSession_config_permissions_changes(session_config
 // @ts-ignore
 export function deserializeIntoSession_config_permissions_changes_rules(session_config_permissions_changes_rules: Partial<Session_config_permissions_changes_rules> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-<<<<<<< HEAD
         "added": n => { session_config_permissions_changes_rules.added = n.getCollectionOfPrimitiveValues<string>("string"); },
         "changed": n => { session_config_permissions_changes_rules.changed = n.getCollectionOfPrimitiveValues<string>("string"); },
         "removed": n => { session_config_permissions_changes_rules.removed = n.getCollectionOfPrimitiveValues<string>("string"); },
-=======
-        "added": n => { session_config_permissions_changes_rules.added = n.getCollectionOfPrimitiveValues<string>(); },
-        "changed": n => { session_config_permissions_changes_rules.changed = n.getCollectionOfPrimitiveValues<string>(); },
-        "removed": n => { session_config_permissions_changes_rules.removed = n.getCollectionOfPrimitiveValues<string>(); },
->>>>>>> f06ee31a0 (Update client from openapi-c661e4b)
     }
 }
 /**
