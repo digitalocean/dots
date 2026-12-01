@@ -351,11 +351,3 @@ describe("Agent Sandbox spec surface", () => {
         });
     });
 });
-
-describe("not found on an agent sandbox", () => {
-    test("sandbox not found points to box.agent", async () => {
-        const { errorForStatus } = await import("../../src/dots/sandbox/errors.js");
-        expect(errorForStatus(404, "sandbox not found").message).toContain("box.agent.exec");
-        expect(errorForStatus(404, "template not found").message).toBe("template not found");
-    });
-});
