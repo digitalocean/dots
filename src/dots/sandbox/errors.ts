@@ -75,8 +75,17 @@ const BY_STATUS: Record<number, typeof SandboxError> = {
     429: RateLimitError,
 };
 
+const AGENT_HINT =
+    " If this is an agent sandbox (created with an agent), the sandbox API does not serve it yet: use box.agent.exec, box.agent.files or box.agent.spawn instead.";
+
+/** The API answers "sandbox not found" for an agent session's sandbox id too. Tell the caller where to go. */
+function withAgentHint(status: number, message: string): string {
+    return status === 404 && /^sandbox not found\.?$/i.test(message.trim()) ? message.trim().replace(/\.$/, "") + "." + AGENT_HINT : message;
+}
+
 /** Builds the typed error for an HTTP status. */
 export function errorForStatus(status: number, message: string, code?: string, requestId?: string, retryAfter?: number): SandboxError {
+    message = withAgentHint(status, message);
     const Type = BY_STATUS[status] ?? (status >= 500 ? ServiceError : SandboxError);
     return new Type(message, status, code, requestId, retryAfter);
 }
@@ -107,7 +116,7 @@ export function toSandboxError(err: unknown): unknown {
         if (name === "x-request-id" && v[0]) headerRequestId = v[0];
     }
     const Type = BY_STATUS[status] ?? (status >= 500 ? ServiceError : SandboxError);
-    const message = api.messageEscaped || api.message || `HTTP ${status}`;
+    const message = withAgentHint(status, api.messageEscaped || api.message || `HTTP ${status}`);
     // The body has no request ID; the API sends it in the x-request-id header.
     return new Type(message, status, api.id ?? undefined, api.requestId ?? headerRequestId ?? undefined, retryAfter);
 }
