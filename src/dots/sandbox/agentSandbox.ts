@@ -4,8 +4,10 @@
  * Everything runs through the harness API (`/v2/harness-runtime/sessions/{sessionId}/...`): the sandbox API does not
  * serve a session's sandbox. A bare `Sandbox` has no session operations. `kind` tells the two apart.
  * - `box.exec`, `box.pause` and `box.resume` are the same names as on a bare sandbox, mapped to `box.agent.exec`,
- *   `box.agent.pause` and `box.agent.resume`. `exec` takes a shell string or an argv array, and `cwd`, `timeout` and
- *   `check`. `env`, `stdin`, callbacks, a PTY and `exec.start` are refused: use `box.agent.exec` or `box.agent.spawn`.
+ *   `box.agent.pause` and `box.agent.resume`. `exec` takes a shell string or an argv array, and `cwd`, `timeout`,
+ *   `check` and `user`. The harness exec runs as root, so `exec` runs the command as the agent user by default
+ *   (`user: "root"` skips that), which keeps files it creates writable by the agent. `env`, `stdin`, callbacks, a PTY
+ *   and `exec.start` are refused: use `box.agent.exec` or `box.agent.spawn`.
  * - `commands`, `processes`, `files`, `execStream`, `spawn`, `getInfo`, `isRunning` and `createSnapshot` are refused
  *   with an `UnsupportedError` that names the `box.agent` call to use, when there is one. No request is made.
  * - `kill` (and `delete`) destroys the session, which owns its sandbox.
@@ -144,10 +146,22 @@ function agentAccessor(handle: AgentHandle, session: Session): AgentAccessor {
     }) as unknown as AgentAccessor;
 }
 
+/**
+ * The user the agent runs as in the harness template (`opencode serve`). The harness exec runs as root, so
+ * `box.exec` switches to this user by default. Change it here if a template names its agent user differently.
+ */
+export const AGENT_USER = "agent";
+
+/** The options of `box.exec` on an agent sandbox: the sandbox exec options the harness can honor, and `user`. */
+export type AgentExecOptions = ExecCallOptions & {
+    /** Run as this user. Default `"agent"` (the user the agent runs as). `"root"` or `"0"` runs as the harness does, with no wrapper. */
+    user?: string;
+};
+
 /** `box.exec` on an agent sandbox: the call, and `run` (the same call). */
 export interface AgentExec {
-    (command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
-    run(command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
+    (command: ExecCommand, opts?: AgentExecOptions): Promise<ExecResult>;
+    run(command: ExecCommand, opts?: AgentExecOptions): Promise<ExecResult>;
     start(): never;
 }
 
@@ -203,23 +217,33 @@ export class AgentSandbox {
 
     /**
      * Runs a command through the harness exec: `await box.exec("pytest -x", { check: true })`. A string runs as
-     * `bash -lc <command>`, an array as is. Takes `cwd`, `timeout` and `check`; the result is the sandbox `ExecResult`.
+     * `bash -lc <command>`, an array as is. Takes `cwd`, `timeout`, `check` and `user`; the result is the sandbox
+     * `ExecResult`.
+     *
+     * The harness exec runs as root, but the agent runs as the `agent` user and cannot write root's files. So the
+     * command runs as `agent` by default (`runuser -u agent -- ...`; live, HOME is then the agent home). Pass `user: "root"`
+     * (or `"0"`) to run it as the harness does, or another user name. This assumes the template's agent user is named
+     * `agent` ({@link AGENT_USER}).
      */
     get exec(): AgentExec {
-        const invoke = (command: ExecCommand, opts: ExecCallOptions = {}) => this.runExec(command, opts);
+        const invoke = (command: ExecCommand, opts: AgentExecOptions = {}) => this.runExec(command, opts);
         const start = (): never => {
             throw new UnsupportedError("an agent sandbox (kind \"session\") has no box.exec.start: use box.agent.spawn");
         };
         return Object.assign(invoke, { run: invoke, start });
     }
 
-    private async runExec(command: ExecCommand, opts: ExecCallOptions): Promise<ExecResult> {
-        rejectUnknownOptions(opts, ["cwd", "timeout", "check", "env", "stdin", "onStdout", "onStderr", "keepStdinOpen", "pty"], "exec");
+    private async runExec(command: ExecCommand, opts: AgentExecOptions): Promise<ExecResult> {
+        rejectUnknownOptions(opts, ["cwd", "timeout", "check", "user", "env", "stdin", "onStdout", "onStderr", "keepStdinOpen", "pty"], "exec");
         for (const name of ["env", "stdin", "onStdout", "onStderr", "pty", "keepStdinOpen"] as const) {
             if ((opts as Record<string, unknown>)[name] !== undefined) throw new UnsupportedError(`box.exec: \`${name}\` is not supported on an agent sandbox: use box.agent.exec or box.agent.spawn`);
         }
         const timeoutMs = opts.timeout === undefined ? undefined : parseDuration(opts.timeout, "exec") * 1000;
-        const argv = typeof command === "string" ? ["bash", "-lc", command] : command;
+        const user = opts.user ?? AGENT_USER;
+        if (typeof user !== "string" || !user || /\s/.test(user)) throw new SandboxError("box.exec: `user` must be a non-empty name with no spaces");
+        const inner = typeof command === "string" ? ["bash", "-lc", command] : command;
+        const asRoot = user === "root" || user === "0";
+        const argv = asRoot ? inner : ["runuser", "-u", user, "--", ...inner];
         const started = Date.now();
         const r = await viaHarness(() => this.harnessSession.exec(argv, { cwd: opts.cwd, timeoutMs }));
         const result: ExecResult = {

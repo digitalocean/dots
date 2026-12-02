@@ -445,7 +445,8 @@ await using box = await Sandbox.create({
 await using fromFile = await Sandbox.create({ manifest: readFileSync("agent.yaml", "utf8") });
 
 // box.exec, pause and resume are mapped to the harness. box.agent.<call> is the harness API itself.
-await box.exec("pytest -x", { cwd: "/workspace", timeout: "2m", check: true }); // harness exec, same result as a bare sandbox
+await box.exec("pytest -x", { cwd: "/workspace", timeout: "2m", check: true }); // harness exec, runs as the agent user
+await box.exec("id", { user: "root" });           // user: "root" runs as the harness does, root
 await box.agent.files.copyFromLocal("./a.txt", "a.txt"); // harness API: box.files is refused
 await box.agent.run("Fix the failing test", { onText: (t) => process.stdout.write(t) }); // harness API
 await box.pause(); await box.resume();            // harness session pause and resume
@@ -456,7 +457,7 @@ The sandbox API (`/v2/sandboxes/{id}/...`) does not serve a session's sandbox id
 
 | Call | API | Notes |
 | --- | --- | --- |
-| `box.exec` (and `exec.run`) | harness exec, mapped | a string runs as `bash -lc`, an array as is. Takes `cwd`, `timeout` and `check`, and returns the same result as a bare sandbox (`ok`, `durationMs` measured locally). `env`, `stdin`, `onStdout`, `onStderr`, `pty` and `exec.start` throw `UnsupportedError`: use `box.agent.exec` or `box.agent.spawn` |
+| `box.exec` (and `exec.run`) | harness exec, mapped | a string runs as `bash -lc`, an array as is. Takes `cwd`, `timeout`, `check` and `user`, and returns the same result as a bare sandbox (`ok`, `durationMs` measured locally). `env`, `stdin`, `onStdout`, `onStderr`, `pty` and `exec.start` throw `UnsupportedError`: use `box.agent.exec` or `box.agent.spawn`. The harness exec runs as root but the agent runs as user `agent`, so by default the command runs as `agent` (`runuser -u agent -- ...`): files it creates under `/workspace`, such as a `git clone`, are writable by the agent. `user: "root"` (or `"0"`) runs it as root with no wrapper, and any other name is passed through. `user` must be a non-empty name with no spaces. This assumes the harness template's agent user is named `agent` (the `AGENT_USER` constant) |
 | `box.pause()`, `resume()` | harness, mapped | the same as `box.agent.pause()` and `resume()`. They resolve with nothing |
 | `box.files`, `spawn`, `getInfo()`, `isRunning()` | refused | `UnsupportedError` naming the equivalent: `box.agent.files`, `box.agent.spawn`, `box.agent.refresh()` (or `box.status`) |
 | `box.commands`, `processes`, `execStream`, `createSnapshot` | refused | `UnsupportedError`: not supported on an agent sandbox. No request is made |

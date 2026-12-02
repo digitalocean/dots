@@ -24,7 +24,8 @@ await using sbx = await Sandbox.create({
 });
 
 // The agent is a property: sbx.agent.run, sbx.agent.events, sbx.agent.approve(id). Calling sbx.agent() gives the same handle.
-await sbx.exec("git init /workspace/app", { check: true });
+// exec runs as the agent user, so the agent can write what the clone creates.
+await sbx.exec("git clone https://github.com/digitalocean/dots /workspace/app", { check: true });
 await sbx.agent.run("Create a file hello.txt in /workspace/app with one line of text, then run git status.", {
     onText: (t) => process.stdout.write(t),
     onApproval: (req) => (req.tool === "bash" ? req.approve() : req.reject("not allowed")), // `tool` is the tool the agent wants

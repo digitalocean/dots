@@ -5,8 +5,10 @@
 `Sandbox.create()` with no manifest is a bare sandbox on the sandbox API, covered in the
 [sandbox examples](../sandbox/README.md).
 
-On an `AgentSandbox`, `box.<call>` (`exec`, `files`, `spawn`, `pause`, `kill`) is the **sandbox API** on the session's
-sandbox, and `box.agent.<call>` (`run`, `send`, `events`, `checkpoint`, `fork`, `destroy`) is the **harness API**.
+On an `AgentSandbox`, `box.exec`, `pause`, `resume` and `kill` are mapped to the **harness API**, and `box.agent.<call>`
+(`run`, `send`, `events`, `checkpoint`, `fork`, `destroy`) is the harness API itself. The sandbox API is never called.
+`box.exec` runs as the `agent` user by default (the user the agent runs as), so files it creates, such as a `git clone`,
+are writable by the agent; `user: "root"` runs it as root.
 A bare `Sandbox` has no agent: calls on its `agent` reject with `UnsupportedError`.
 
 Set up the same way as the [sandbox examples](../sandbox/README.md#set-up): Node.js 20.10 or later,
@@ -27,7 +29,7 @@ on a DigitalOcean model.
 | --- | --- |
 | [`01-create.ts`](01-create.ts) | `Sandbox.create({ manifest })`: YAML or object, `name`, `wait`, `timeoutMs`, `manageModelAccessKey`, and what it refuses |
 | [`02-get-session.ts`](02-get-session.ts) | `Sandbox.getSession(id)`, and how it differs from `get` and `connect` |
-| [`03-exec.ts`](03-exec.ts) | `box.exec` (mapped to the harness exec): string vs argv, `cwd`, `timeout`, `check`, the refused options, and `box.agent.exec` with `env` and `stdin` |
+| [`03-exec.ts`](03-exec.ts) | `box.exec` (mapped to the harness exec): string vs argv, `cwd`, `timeout`, `check`, `user`, the refused options, and `box.agent.exec` with `env` and `stdin` |
 | [`04-files.ts`](04-files.ts) | `box.files` is refused; `box.agent.files` (harness API): `copyFromLocal`, `copyToLocal` |
 | [`05-run-send-events.ts`](05-run-send-events.ts) | `box.agent.run`, `box.agent.send`, `box.agent.events` (starts the agent, which uses inference) |
 | [`06-spawn.ts`](06-spawn.ts) | `box.agent.spawn` (harness API): a background server and live stdin; `box.spawn` and `box.processes` are refused |

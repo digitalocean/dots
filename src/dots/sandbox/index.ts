@@ -4,9 +4,11 @@
  */
 export {
     AgentHandle,
+    AGENT_USER,
     AgentSandbox,
     type AgentAccessor,
     type AgentApproval,
+    type AgentExecOptions,
     type AgentRunOptions,
 } from "./agentSandbox.js";
 export { Trigger, type TriggerCreateOptions, type TriggerRuns } from "./trigger.js";

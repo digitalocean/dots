@@ -427,7 +427,7 @@ describe("unified Sandbox", () => {
                 .post(EXEC, (b) => ((body = b), true))
                 .reply(200, { exit_code: 3, stdout: "out\n", stderr: "err\n", duration_ms: 12 });
             const r = await box.exec("exit 3", { cwd: "/tmp", timeout: "30s" });
-            expect(body).toEqual({ argv: ["bash", "-lc", "exit 3"], workdir: "/tmp", timeout_seconds: 30 });
+            expect(body).toEqual({ argv: ["runuser", "-u", "agent", "--", "bash", "-lc", "exit 3"], workdir: "/tmp", timeout_seconds: 30 });
             expect(r).toEqual({ exitCode: 3, ok: false, stdout: "out\n", stderr: "err\n", durationMs: 12 });
             expect(nock.isDone()).toBe(true); // and no sandbox API request was made
         });
@@ -439,13 +439,38 @@ describe("unified Sandbox", () => {
                 .post(EXEC, (b) => ((body = b), true))
                 .reply(200, { exit_code: 0, stdout: "hi\n" });
             const r = await box.exec.run(["echo", "hi"]);
-            expect(body).toEqual({ argv: ["echo", "hi"] });
+            expect(body).toEqual({ argv: ["runuser", "-u", "agent", "--", "echo", "hi"] });
             expect(r).toMatchObject({ ok: true, stdout: "hi\n", stderr: "" });
             expect(typeof r.durationMs).toBe("number");
             api().post(EXEC).reply(200, { exit_code: 2, stdout: "" });
             const err = await box.exec(["false"], { check: true }).catch((e) => e);
             expect(err).toBeInstanceOf(CommandError);
             expect(err.result).toMatchObject({ exitCode: 2, ok: false });
+        });
+
+        it("box.exec user: root adds no wrapper, another name is passed through", async () => {
+            const box = await agent();
+            const bodies: unknown[] = [];
+            api()
+                .post(EXEC, (b) => (bodies.push(b), true))
+                .times(3)
+                .reply(200, { exit_code: 0, stdout: "" });
+            await box.exec("id", { user: "root" });
+            await box.exec(["id"], { user: "0" });
+            await box.exec("id", { user: "bob", cwd: "/srv" });
+            expect(bodies).toEqual([
+                { argv: ["bash", "-lc", "id"] },
+                { argv: ["id"] },
+                { argv: ["runuser", "-u", "bob", "--", "bash", "-lc", "id"], workdir: "/srv" },
+            ]);
+        });
+
+        it("box.exec refuses a bad user before any request", async () => {
+            const box = await agent();
+            for (const user of ["", "a b", " agent"]) {
+                await expect(box.exec("ls", { user })).rejects.toThrow(/`user` must be a non-empty name/);
+            }
+            expect(nock.pendingMocks()).toEqual([]);
         });
 
         it("box.exec refuses what the harness exec cannot honor, before any request", async () => {

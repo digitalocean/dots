@@ -1,6 +1,6 @@
 /**
- * box.exec: run a command in the agent session's sandbox. It is the sandbox API (`/v2/sandboxes/{sandboxId}/exec`),
- * the same call a bare sandbox makes. For the harness API's exec use `box.agent.exec`.
+ * box.exec: run a command in the agent session's sandbox. It is mapped to the harness exec and returns the same result
+ * as a bare sandbox. It runs as the agent user by default (`user: "root"` for root). For the harness result use `box.agent.exec`.
  *
  *   npx tsx examples/agentSandbox/03-exec.ts
  *
@@ -18,6 +18,9 @@ await using box = await Sandbox.create({ manifest });
 const hello = await box.exec("echo hello; echo oops >&2; exit 3");
 console.log(hello.stdout.trim(), "|", hello.stderr.trim());
 console.log(`exitCode ${hello.exitCode}, ok ${hello.ok}`);
+
+// The harness exec runs as root, so box.exec runs the command as the agent user by default. user: "root" skips that.
+console.log((await box.exec("id -un")).stdout.trim(), "/", (await box.exec("id -un", { user: "root" })).stdout.trim());
 
 // An array runs as given, with no shell.
 console.log((await box.exec(["python3", "--version"])).stdout.trim());
