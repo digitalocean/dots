@@ -44064,7 +44064,7 @@ export function deserializeIntoLog_export_policy(log_export_policy: Partial<Log_
         "enabled": n => { log_export_policy.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy.name = n.getStringValue(); },
         "region": n => { log_export_policy.region = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { log_export_policy.updatedAt = n.getDateValue(); },
         "uuid": n => { log_export_policy.uuid = n.getGuidValue(); },
     }
@@ -44081,7 +44081,7 @@ export function deserializeIntoLog_export_policy_create_request(log_export_polic
         "enabled": n => { log_export_policy_create_request.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy_create_request.name = n.getStringValue(); },
         "region": n => { log_export_policy_create_request.region = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy_create_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy_create_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -44095,7 +44095,7 @@ export function deserializeIntoLog_export_policy_update_request(log_export_polic
         "destination_uuid": n => { log_export_policy_update_request.destinationUuid = n.getGuidValue(); },
         "enabled": n => { log_export_policy_update_request.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy_update_request.name = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy_update_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy_update_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48062,7 +48062,7 @@ export function deserializeIntoSandbox_command_signal_request(sandbox_command_si
 // @ts-ignore
 export function deserializeIntoSandbox_command_start(sandbox_command_start: Partial<Sandbox_command_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "args": n => { sandbox_command_start.args = n.getCollectionOfPrimitiveValues<string>(); },
+        "args": n => { sandbox_command_start.args = n.getCollectionOfPrimitiveValues<string>("string"); },
         "cmd": n => { sandbox_command_start.cmd = n.getStringValue(); },
         "cwd": n => { sandbox_command_start.cwd = n.getStringValue(); },
         "env_vars": n => { sandbox_command_start.envVars = n.getObjectValue<Sandbox_command_start_env_vars>(createSandbox_command_start_env_varsFromDiscriminatorValue); },
@@ -48199,7 +48199,7 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 // @ts-ignore
 export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sandbox_exec_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>(); },
+        "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
         "keep_stdin_open": n => { sandbox_exec_start.keepStdinOpen = n.getBooleanValue(); },
         "pty": n => { sandbox_exec_start.pty = n.getObjectValue<Sandbox_exec_pty>(createSandbox_exec_ptyFromDiscriminatorValue); },
@@ -48706,9 +48706,9 @@ export function deserializeIntoSession_config_changes(session_config_changes: Pa
 // @ts-ignore
 export function deserializeIntoSession_config_egress_changes(session_config_egress_changes: Partial<Session_config_egress_changes> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "added": n => { session_config_egress_changes.added = n.getCollectionOfPrimitiveValues<string>(); },
+        "added": n => { session_config_egress_changes.added = n.getCollectionOfPrimitiveValues<string>("string"); },
         "mode": n => { session_config_egress_changes.mode = n.getEnumValue<Session_config_egress_changes_mode>(Session_config_egress_changes_modeObject); },
-        "removed": n => { session_config_egress_changes.removed = n.getCollectionOfPrimitiveValues<string>(); },
+        "removed": n => { session_config_egress_changes.removed = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
