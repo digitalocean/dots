@@ -309,7 +309,9 @@ export class Files {
             body,
             signal,
         );
-        const text = await response.text();
+        const text = await response.text().catch((err) => {
+            throw toSandboxError(err);
+        });
         let parsed: { path?: string; bytes_written?: string | number };
         try {
             parsed = text ? JSON.parse(text) : {};
@@ -328,7 +330,13 @@ export class Files {
             undefined,
             signal,
         );
-        return stripFooter(new Uint8Array(await response.arrayBuffer()));
+        return stripFooter(
+            new Uint8Array(
+                await response.arrayBuffer().catch((err) => {
+                    throw toSandboxError(err);
+                }),
+            ),
+        );
     }
 
     /** Sends one transfer, retrying a `503` with backoff, and maps a failure to a typed error. */

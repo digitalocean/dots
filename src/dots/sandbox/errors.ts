@@ -70,6 +70,8 @@ export function errorForStatus(status: number, message: string, code?: string, r
 /** Converts what the generated client throws into a typed error. Other errors pass through. */
 export function toSandboxError(err: unknown): unknown {
     if (err instanceof SandboxError) return err;
+    const network = networkError(err);
+    if (network) return network;
     if (err instanceof HarnessStreamError) {
         const Type = BY_STATUS[err.status] ?? (err.status >= 500 ? ServiceError : SandboxError);
         return new Type(err.message, err.status, undefined, err.requestId, err.retryAfter);
@@ -96,6 +98,46 @@ export function toSandboxError(err: unknown): unknown {
     const message = api.messageEscaped || api.message || `HTTP ${status}`;
     // The body has no request ID; the API sends it in the x-request-id header.
     return new Type(message, status, api.id ?? undefined, api.requestId ?? headerRequestId ?? undefined, retryAfter);
+}
+
+const TIMEOUT_CODES = new Set([
+    "ETIMEDOUT",
+    "ESOCKETTIMEDOUT",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT",
+]);
+
+/** The chain of `cause`s of an error, itself first. */
+function causes(err: unknown): any[] {
+    const chain: any[] = [];
+    for (let e: any = err; e && typeof e === "object" && chain.length < 5; e = e.cause) chain.push(e);
+    return chain;
+}
+
+/**
+ * Converts a request that got no HTTP response (refused or reset connection, DNS
+ * failure, timeout, dropped stream) into a {@link SandboxTimeoutError} for a
+ * timeout or a {@link SandboxError} otherwise. Returns undefined for anything
+ * else, including an abort the caller asked for with their own `signal`.
+ */
+function networkError(err: unknown): SandboxError | undefined {
+    const chain = causes(err);
+    const first = chain[0];
+    if (!first) return undefined;
+    // A plain AbortError is the caller's own abort. A deadline raises TimeoutError.
+    if (first.name === "AbortError") return undefined;
+    const codes = chain.map((e) => String(e.code ?? ""));
+    const timedOut = first.name === "TimeoutError" || chain.some((e) => e.name === "TimeoutError" || e.name === "HeadersTimeoutError" || e.name === "BodyTimeoutError" || e.name === "ConnectTimeoutError") || codes.some((c) => TIMEOUT_CODES.has(c));
+    const isFetchFailure = first.name === "TypeError" && chain.length > 1; // by name: fetch may come from another realm
+    const hasNetCode = codes.some((c) => /^(E[A-Z]+|UND_ERR_[A-Z_]+)$/.test(c));
+    if (!timedOut && !isFetchFailure && !hasNetCode) return undefined;
+    const inner = chain[chain.length - 1];
+    const detail = (chain.length > 1 ? inner.message || inner.code : first.message || first.name || "unknown error");
+    const text = String(detail || first.message || "unknown error").replace(/\s+/g, " ").trim().slice(0, 200);
+    return timedOut
+        ? new SandboxTimeoutError(`the request to the sandbox API timed out: ${text}`)
+        : new SandboxError(`could not complete the request to the sandbox API: ${text}`);
 }
 
 /** Runs a generated-client call and rethrows its failure as a typed error. */
