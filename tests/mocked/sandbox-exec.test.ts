@@ -190,6 +190,43 @@ describe("Sandbox exec", () => {
         await expect(sb.exec.run("x")).rejects.toThrow(/unexpected text\/html response \(HTTP 200\)/);
     });
 
+    describe("readUntilStarted", () => {
+        it("a second call resolves at once and no output is lost", async () => {
+            const sb = await sandbox();
+            const stream = new Readable({ read() {} });
+            execReply(stream);
+            stream.push(line({ started: { exec_id: "ex-1" } }));
+            const session = await sb.exec.start(["cat"]);
+            await session.readUntilStarted();
+            await session.readUntilStarted();
+            api().post(`/v2/sandboxes/${ID}/exec/ex-1/stdin`, { data: b64("hi\n"), offset: "0", eof: true }).reply(200, { offset: "3" });
+            await session.writeStdin("hi\n", { eof: true });
+            stream.push(line({ stdout: b64("hi\n") }));
+            stream.push(line({ exit: { duration_ms: "1" } }));
+            stream.push(null);
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            const result = await session.wait();
+            expect(result.stdout).toBe("hi\n");
+        });
+
+        it("concurrent calls share one read", async () => {
+            const sb = await sandbox();
+            const stream = new Readable({ read() {} });
+            execReply(stream);
+            const session = await sb.exec.start(["cat"], { keepStdinOpen: false });
+            const [a, b] = [session.readUntilStarted(), session.readUntilStarted()];
+            expect(a).toBe(b);
+            stream.push(line({ started: { exec_id: "ex-9" } }));
+            await Promise.all([a, b]);
+            expect(session.execId).toBe("ex-9");
+            stream.push(line({ stdout: b64("x") }));
+            stream.push(line({ exit: { duration_ms: "1" } }));
+            stream.push(null);
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            expect((await session.wait()).stdout).toBe("x");
+        });
+    });
+
     it("start keeps stdin open, reads started, and tracks the stdin offset", async () => {
         const sb = await sandbox();
         const seen: { body?: unknown } = {};

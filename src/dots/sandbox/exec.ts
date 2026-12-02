@@ -316,6 +316,7 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
     private readonly source: AsyncGenerator<ExecEvent>;
     private readonly early: ExecEvent[] = [];
     private consumed = false;
+    private startedRead?: Promise<void>;
     private offset = 0;
     private writes: Promise<unknown> = Promise.resolve();
 
@@ -331,8 +332,16 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
         this.source = toEvents(readJsonObjects(body, controller.signal, () => watchdog?.reset()));
     }
 
-    /** @internal Reads events until `started`, keeping them all for the consumer. */
-    async readUntilStarted(): Promise<void> {
+    /**
+     * @internal Reads events until `started`, keeping them all for the consumer.
+     * Idempotent: later and concurrent calls share the first call's result.
+     */
+    readUntilStarted(): Promise<void> {
+        this.startedRead ??= this.readEarly();
+        return this.startedRead;
+    }
+
+    private async readEarly(): Promise<void> {
         try {
             for (;;) {
                 const next = await this.source.next();
