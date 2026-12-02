@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import nock from "nock";
-import { CommandError, InvalidRequestError, Sandbox, SandboxError, ServiceError } from "../../src/dots/sandbox/index.js";
+import { CommandError, InvalidRequestError, Sandbox, SandboxError, SandboxTimeoutError, ServiceError } from "../../src/dots/sandbox/index.js";
+import { EXEC_TIMEOUT_GRACE } from "../../src/dots/sandbox/exec.js";
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
@@ -302,5 +303,72 @@ describe("Sandbox exec", () => {
         session.close();
         await done;
         expect(types).toEqual(["started"]);
+    });
+
+    describe("client deadline for an exec with a timeout", () => {
+        const STALLED = /sent nothing after the command's timeout.*may still be running/;
+        const graceWas = EXEC_TIMEOUT_GRACE.ms;
+        beforeEach(() => {
+            EXEC_TIMEOUT_GRACE.ms = 100;
+        });
+        afterEach(() => {
+            EXEC_TIMEOUT_GRACE.ms = graceWas;
+        });
+
+        it("gives up when the server sends no response headers", async () => {
+            const sb = await sandbox();
+            api().post(EXEC).delay(1400).reply(200, "", JSON_TYPE);
+            const start = Date.now();
+            const err = await sb.exec(["sleep", "30"], { timeout: 1 }).catch((e) => e);
+            expect(err).toBeInstanceOf(SandboxTimeoutError);
+            expect(err.message).toMatch(STALLED);
+            expect(Date.now() - start).toBeLessThan(1400);
+            await new Promise((r) => setTimeout(r, 500)); // let the late mock reply land inside this test
+        });
+
+        it("gives up when the stream goes quiet after the timeout", async () => {
+            const sb = await sandbox();
+            const stream = new Readable({ read() {} });
+            execReply(stream);
+            stream.push(line({ stdout: b64("partial\n") }));
+            const err = await sb.exec("sleep 30", { timeout: 1 }).catch((e) => e);
+            expect(err).toBeInstanceOf(SandboxTimeoutError);
+            expect(err.message).toMatch(STALLED);
+        });
+
+        it("each chunk resets the deadline, so a stream that keeps talking is not cut off", async () => {
+            const sb = await sandbox();
+            const stream = new Readable({ read() {} });
+            execReply(stream);
+            const feed = (async () => {
+                for (let i = 0; i < 4; i++) {
+                    stream.push(line({ stdout: b64("x") }));
+                    await new Promise((r) => setTimeout(r, 700));
+                }
+                stream.push(line({ exit: { duration_ms: "1" } }));
+            })();
+            const result = await sb.exec("work", { timeout: 1 });
+            await feed;
+            expect(result.stdout).toBe("xxxx");
+        });
+
+        it("without a timeout there is no deadline", async () => {
+            const sb = await sandbox();
+            api().post(EXEC).delay(1500).reply(200, () => line({ exit: { duration_ms: "1" } }), JSON_TYPE);
+            const result = await sb.exec(["true"]);
+            expect(result.ok).toBe(true);
+        });
+
+        it("the caller's own signal still aborts first", async () => {
+            const sb = await sandbox();
+            const stream = new Readable({ read() {} });
+            execReply(stream);
+            stream.push(line({ stdout: b64("a") }));
+            const ac = new AbortController();
+            setTimeout(() => ac.abort(), 30);
+            const err = await sb.exec("x", { timeout: 60, signal: ac.signal }).catch((e) => e);
+            expect(err).not.toBeInstanceOf(SandboxTimeoutError);
+            stream.destroy();
+        });
     });
 });
