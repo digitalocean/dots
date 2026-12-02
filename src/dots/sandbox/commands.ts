@@ -265,9 +265,13 @@ export class Command {
             throw converted;
         }
 
-        for await (const raw of readJsonObjects(body, signal)) {
-            const event = toEvent(raw);
-            if (event) yield event;
+        try {
+            for await (const raw of readJsonObjects(body, signal)) {
+                const event = toEvent(raw);
+                if (event) yield event;
+            }
+        } catch (err) {
+            throw toSandboxError(err);
         }
     }
 }
