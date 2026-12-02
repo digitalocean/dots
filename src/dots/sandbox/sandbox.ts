@@ -86,6 +86,11 @@ export class Sandbox {
         this.exec = createExec(conn, info.sandboxId);
     }
 
+    /** @internal Construct from an existing connection (paginator / helpers). */
+    static _at(conn: Connection, info: SandboxInfo): Sandbox {
+        return new Sandbox(conn, info);
+    }
+
     get sandboxId(): string {
         return this.info.sandboxId;
     }
@@ -255,7 +260,7 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
         );
         this.started = true;
         this.token = res?.nextPageToken || undefined;
-        return (res?.sandboxes ?? []).map((m) => new (Sandbox as any)(this.conn, toInfo(m)) as Sandbox);
+        return (res?.sandboxes ?? []).map((m) => Sandbox._at(this.conn, toInfo(m)));
     }
 
     async *[Symbol.asyncIterator](): AsyncGenerator<Sandbox> {

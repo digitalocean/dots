@@ -272,13 +272,25 @@ export class Command {
     }
 }
 
+type CommandStreamEnvelope = {
+    error?: { message?: string; http_code?: number | string };
+    result?: {
+        started?: { pid?: number | string };
+        stdout?: string;
+        stderr?: string;
+        exit?: { exit_code?: number | string; status?: string; error?: string };
+    };
+};
+
 /** Decodes one `{result}` or `{error}` envelope. Keepalives and unknown events are dropped. */
-function toEvent(raw: any): CommandEvent | undefined {
-    if (raw?.error) {
-        const e = raw.error;
+function toEvent(raw: unknown): CommandEvent | undefined {
+    if (!raw || typeof raw !== "object") return undefined;
+    const envelope = raw as CommandStreamEnvelope;
+    if (envelope.error) {
+        const e = envelope.error;
         throw new SandboxError(e.message ?? "the command stream failed", Number(e.http_code ?? 0));
     }
-    const r = raw?.result;
+    const r = envelope.result;
     if (!r) return undefined;
     if (r.started) return { type: "started", pid: Number(r.started.pid) };
     if (typeof r.stdout === "string" && r.stdout !== "") return output("stdout", r.stdout);

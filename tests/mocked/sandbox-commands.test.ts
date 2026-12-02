@@ -176,6 +176,7 @@ describe("Sandbox commands", () => {
         await cmd.kill();
         api().post(`/v2/sandboxes/${ID}/commands/42/signal`, { signal: "SANDBOX_COMMAND_SIGNAL_SIGKILL" }).reply(200, {});
         await cmd.kill("SIGKILL");
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- force an unsupported signal through the type checker
         await expect(cmd.kill("SIGHUP" as any)).rejects.toThrow(/unsupported signal/);
         expect(nock.isDone()).toBe(true);
     });
