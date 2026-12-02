@@ -20,6 +20,7 @@ import { createExec, type ExecCallable } from "./exec.js";
 import { Files } from "./files.js";
 import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
+import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
@@ -197,6 +198,14 @@ export class Sandbox {
             await new Promise((r) => setTimeout(r, opts.pollIntervalMs ?? 1_000));
             await this.getInfo();
         }
+    }
+
+    /**
+     * Open an interactive shell in this sandbox on your terminal and return
+     * its exit code. Needs a TTY; the terminal is restored when the shell ends.
+     */
+    async shell(opts: ShellOptions = {}): Promise<number> {
+        return attachShell(this.exec, opts);
     }
 
     /** `await using sandbox = await Sandbox.create(...)` kills the sandbox at scope exit. */

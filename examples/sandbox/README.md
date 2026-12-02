@@ -67,6 +67,7 @@ npx tsx check.ts && rm check.ts
 | [`14-archive.ts`](14-archive.ts) | `writeArchive` and `readArchive`: move a directory as a tar |
 | [`15-network.ts`](15-network.ts) | No internet (`allowInternetAccess: false`) vs default, and `envVars` as secrets |
 | [`16-client.ts`](16-client.ts) | `SandboxClient` with a token and API address from the environment |
+| [`17-shell.ts`](17-shell.ts) | `sbx.shell()`: an interactive shell on your own terminal, returns the exit code |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -394,6 +395,24 @@ and gets `AuthenticationError`, and the client's own token still works afterward
 Expected: create, get, `found in list: true`, `AuthenticationError, status 401`, `deleted: true`.
 
 Try this: build two clients with two tokens and compare `list` results.
+
+## 17. Shell
+
+```ts
+const exitCode = await sbx.shell({ cwd: "/workspace" });
+```
+
+`shell()` opens a shell in the sandbox on your terminal. It is `exec.start` with a PTY and
+no command (the guest's default shell) plus a bridge to your terminal: keys go to the guest
+in raw mode, so Ctrl-C reaches the guest, output is written as raw bytes, and window resizes
+are forwarded. Your terminal is restored when the shell ends, also on errors. It returns the
+shell's exit code; a non-zero code is not an error. It needs a real TTY and throws
+`SandboxError` ("shell requires a local TTY") in a pipe. Options: `argv`, `cwd`, `envVars`,
+`timeoutSeconds`, `rows`, `cols`, `term`.
+
+Expected: a prompt; try `ls /workspace`, then `exit`, then `shell exited with 0`.
+
+Try this: pass `argv: ["python3"]` and type into it.
 
 ## What works today and known issues
 
