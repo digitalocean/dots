@@ -24,7 +24,7 @@
 import { HttpMethod, openStream, prepareRequest } from "../streaming/harnessStream.js";
 import { ExecRequestBuilderUriTemplate } from "../v2/sandboxes/item/exec/index.js";
 import { rejectUnknownOptions, type Connection } from "./config.js";
-import { call, CommandError, errorForStatus, SandboxError, toSandboxError } from "./errors.js";
+import { call, CommandError, errorForStatus, SandboxError, SandboxTimeoutError, toSandboxError } from "./errors.js";
 import { readJsonObjects } from "./jsonStream.js";
 
 /** What to run: a shell string (run as `bash -lc <command>`) or an argv array run as is. */
@@ -104,6 +104,46 @@ export type ExecEvent =
     | { type: "stdout"; data: Uint8Array; text: string }
     | { type: "stderr"; data: Uint8Array; text: string }
     | { type: "exit"; exitCode: number; durationMs: number; status?: string; error?: string };
+
+/**
+ * @internal How long the server may stay silent after the command's timeout
+ * before the call gives up. The backend does not always end the stream at the
+ * command timeout, so without this the call would wait on the network's own
+ * limit. Tests lower `ms`.
+ */
+export const EXEC_TIMEOUT_GRACE = { ms: 15_000 };
+
+function stalledError(): SandboxTimeoutError {
+    return new SandboxTimeoutError(
+        "the sandbox sent nothing after the command's timeout, so the call gave up; the command may still be running",
+    );
+}
+
+/** A deadline that is pushed back on each received chunk. Aborts the request when it fires. */
+class Watchdog {
+    stalled = false;
+    private timer?: ReturnType<typeof setTimeout>;
+
+    constructor(
+        private readonly ms: number,
+        private readonly controller: AbortController,
+    ) {}
+
+    /** Starts or restarts the countdown. */
+    reset(): void {
+        this.stop();
+        this.timer = setTimeout(() => {
+            this.stalled = true;
+            this.controller.abort(stalledError());
+        }, this.ms);
+        this.timer.unref?.();
+    }
+
+    stop(): void {
+        if (this.timer) clearTimeout(this.timer);
+        this.timer = undefined;
+    }
+}
 
 const BASE_KEYS = ["cwd", "envVars", "timeoutSeconds", "stdin", "signal"];
 const RUN_KEYS = [...BASE_KEYS, "onStdout", "onStderr"];
@@ -213,6 +253,12 @@ export class Exec {
         if (outer?.aborted) controller.abort(outer.reason);
         else outer?.addEventListener("abort", onAbort, { once: true });
         const transport = { ...this.conn.transport, signal: controller.signal };
+        // With a command timeout, allow it plus a grace for the server to answer, and for each later gap.
+        const timeoutSeconds = opts.timeoutSeconds;
+        const watchdog = timeoutSeconds
+            ? new Watchdog(timeoutSeconds * 1000 + EXEC_TIMEOUT_GRACE.ms, controller)
+            : undefined;
+        watchdog?.reset();
 
         let stream: ReadableStream<Uint8Array>;
         try {
@@ -238,11 +284,20 @@ export class Exec {
             stream = response.body!;
         } catch (err) {
             outer?.removeEventListener("abort", onAbort);
-            throw toSandboxError(err);
+            watchdog?.stop();
+            throw watchdog?.stalled ? stalledError() : toSandboxError(err);
         }
 
-        const session = new ExecSession(this.conn, this.sandboxId, stream, controller, () =>
-            outer?.removeEventListener("abort", onAbort),
+        const session = new ExecSession(
+            this.conn,
+            this.sandboxId,
+            stream,
+            controller,
+            () => {
+                outer?.removeEventListener("abort", onAbort);
+                watchdog?.stop();
+            },
+            watchdog,
         );
         if (interactive) await session.readUntilStarted();
         return session;
@@ -271,8 +326,9 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
         body: ReadableStream<Uint8Array>,
         private readonly controller: AbortController,
         private readonly cleanup: () => void,
+        private readonly watchdog?: Watchdog,
     ) {
-        this.source = toEvents(readJsonObjects(body, controller.signal));
+        this.source = toEvents(readJsonObjects(body, controller.signal, () => watchdog?.reset()));
     }
 
     /** @internal Reads events until `started`, keeping them all for the consumer. */
@@ -280,7 +336,10 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
         try {
             for (;;) {
                 const next = await this.source.next();
-                if (next.done) return;
+                if (next.done) {
+                    if (this.watchdog?.stalled) throw stalledError();
+                    return;
+                }
                 this.early.push(next.value);
                 if (next.value.type === "started") {
                     this.execId = next.value.execId;
@@ -318,6 +377,7 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
                     }
                 }
             }
+            if (!exited && this.watchdog?.stalled) throw stalledError();
             if (!exited && !this.controller.signal.aborted) {
                 throw new SandboxError("the exec stream ended before the process exited; its outcome is unknown");
             }

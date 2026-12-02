@@ -50,9 +50,9 @@ export class JsonObjectReader {
 
 /**
  * Yields each JSON object of a streaming body as it arrives. Ends quietly when
- * `signal` aborts the read. The body is cancelled when the iteration ends.
+ * `signal` aborts the read. `onChunk` runs for each network chunk. The body is cancelled when the iteration ends.
  */
-export async function* readJsonObjects(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<unknown> {
+export async function* readJsonObjects(body: ReadableStream<Uint8Array>, signal?: AbortSignal, onChunk?: () => void): AsyncGenerator<unknown> {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     const objects = new JsonObjectReader();
@@ -66,6 +66,7 @@ export async function* readJsonObjects(body: ReadableStream<Uint8Array>, signal?
                 throw err;
             }
             if (chunk.done) break;
+            onChunk?.();
             yield* objects.push(decoder.decode(chunk.value, { stream: true }));
         }
     } finally {
