@@ -68,6 +68,7 @@ describe("Sandbox", () => {
 
     it("rejects an empty template and unsupported options before sending", async () => {
         await expect(Sandbox.create({ ...OPTS, template: " " })).rejects.toThrow(/template/);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- force an unsupported option through the type checker
         await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as any)).rejects.toThrow(/unsupported option timeoutMs/);
         await expect(Sandbox.create({ template: "b" })).rejects.toBeInstanceOf(AuthenticationError);
     });

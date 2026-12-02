@@ -15,11 +15,13 @@
  */
 
 import type { DigitalOceanClient } from "../digitalOceanClient.js";
+import { CodeInterpreter } from "./codeInterpreter.js";
 import { Commands } from "./commands.js";
 import { createExec, type ExecCallable } from "./exec.js";
 import { Files } from "./files.js";
 import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
+import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
@@ -82,6 +84,11 @@ export class Sandbox {
         this.commands = new Commands(conn, info.sandboxId);
         this.files = new Files(conn, info.sandboxId);
         this.exec = createExec(conn, info.sandboxId);
+    }
+
+    /** @internal Construct from an existing connection (paginator / helpers). */
+    static _at(conn: Connection, info: SandboxInfo): Sandbox {
+        return new Sandbox(conn, info);
     }
 
     get sandboxId(): string {
@@ -199,6 +206,22 @@ export class Sandbox {
         }
     }
 
+    /**
+     * Attach the local terminal to a PTY in this sandbox (MSANDBOX-777).
+     * Requires a real TTY. Convenience wrapper over `exec.start` with a PTY.
+     */
+    async shell(opts: ShellOptions = {}): Promise<void> {
+        await attachShell(this.exec, opts);
+    }
+
+    /**
+     * Return a persistent Python interpreter for this sandbox (MSANDBOX-775 MVP).
+     * Globals persist across `run` calls while the client keeps the exec stream open.
+     */
+    codeInterpreter(): CodeInterpreter {
+        return new CodeInterpreter(this.exec);
+    }
+
     /** `await using sandbox = await Sandbox.create(...)` kills the sandbox at scope exit. */
     async [Symbol.asyncDispose](): Promise<void> {
         await this.kill();
@@ -237,7 +260,7 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
         );
         this.started = true;
         this.token = res?.nextPageToken || undefined;
-        return (res?.sandboxes ?? []).map((m) => new (Sandbox as any)(this.conn, toInfo(m)) as Sandbox);
+        return (res?.sandboxes ?? []).map((m) => Sandbox._at(this.conn, toInfo(m)));
     }
 
     async *[Symbol.asyncIterator](): AsyncGenerator<Sandbox> {

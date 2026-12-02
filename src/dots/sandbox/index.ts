@@ -81,5 +81,7 @@ export {
     type SandboxListOptions,
     type WaitOptions,
 } from "./sandbox.js";
+export { CodeInterpreter, type CodeResult } from "./codeInterpreter.js";
+export { attachShell, type ShellOptions } from "./shell.js";
 export type { SandboxInfo, SandboxState } from "./types.js";
 export { Sandbox as default } from "./sandbox.js";

@@ -47,6 +47,7 @@ describe("Snapshot", () => {
         }
         await expect(Snapshot.create("sb-1", { ...OPTS, ttl: " " })).rejects.toThrow(/ttl/);
         await expect(Snapshot.create(" ", OPTS)).rejects.toThrow(/sandboxId/);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- force an unsupported option through the type checker
         await expect(Snapshot.create("sb-1", { ...OPTS, timeoutMs: 5 } as any)).rejects.toThrow(
             /unsupported option timeoutMs/,
         );
@@ -128,6 +129,7 @@ describe("Snapshot", () => {
     });
 
     it("list rejects unsupported options", () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- force an unsupported option through the type checker
         expect(() => Snapshot.list({ ...OPTS, state: "x" } as any)).toThrow(/unsupported option state/);
     });
 
