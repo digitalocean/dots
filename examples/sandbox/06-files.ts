@@ -26,7 +26,7 @@ try {
     console.log("files API works: write, read, list, move and remove all succeeded");
 } catch (err) {
     if (!(err instanceof ConflictError || err instanceof NotFoundError)) throw err;
-    console.log(`The files API is not available on this template yet (${err.name}: ${err.message}).`);
+    console.log(`The files API is not available on this template yet (${err.name}: ${err.message}, requestId ${err.requestId ?? "none"}).`);
     console.log("Fallback: write and read a file through exec and base64.");
     await fallback();
 }

@@ -33,7 +33,7 @@ try {
     await sbx.exec("sleep 60", { timeout: "2s" });
 } catch (err) {
     if (!(err instanceof SandboxError)) throw err;
-    console.log(`timeout 2s on sleep 60: ${err.constructor.name}, status ${err.status}`);
+    console.log(`timeout 2s on sleep 60: ${err.constructor.name}, status ${err.status}, requestId ${err.requestId ?? "none"}`);
 }
 
 // A failing command does not throw. Look at ok and exitCode.

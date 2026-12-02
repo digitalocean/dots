@@ -33,7 +33,7 @@ try {
         console.log(`list      found in list: ${mine}`);
     } catch (err) {
         if (!(err instanceof NotFoundError)) throw err;
-        console.log("list      Snapshot.list is not available yet");
+        console.log(`list      Snapshot.list is not available yet (requestId ${err.requestId ?? "none"})`);
     }
 } finally {
     if (snapshotId) console.log(`delete    deleted: ${await Snapshot.delete(snapshotId)}`);

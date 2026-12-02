@@ -42,5 +42,5 @@ try {
     console.log("get       still there");
 } catch (err) {
     if (!(err instanceof NotFoundError)) throw err;
-    console.log("get       NotFoundError, the sandbox is gone");
+    console.log(`get       NotFoundError, the sandbox is gone (requestId ${err.requestId ?? "none"})`);
 }

@@ -58,10 +58,15 @@ npx tsx check.ts && rm check.ts
 | [`05-lifecycle.ts`](05-lifecycle.ts) | `list`, `get`, `pause`, `resume`, `connect`, `getInfo`, `isRunning`, delete |
 | [`06-files.ts`](06-files.ts) | The files API, with an `exec` and base64 fallback |
 | [`07-snapshots.ts`](07-snapshots.ts) | Creates a snapshot, waits for it, gets it, deletes it |
-| [`08-templates.ts`](08-templates.ts) | Lists your templates; with `TEMPLATE_IMAGE`, builds one and runs a sandbox from it |
+| [`08-templates.ts`](08-templates.ts) | Lists your templates; with `TEMPLATE_IMAGE`, builds one, shows `get`, `builds`, `build(id)` and runs a sandbox from it |
 | [`09-errors.ts`](09-errors.ts) | Triggers and catches `NotFoundError`, `InvalidRequestError`, `AuthenticationError`, `SandboxError` |
 | [`10-parallel.ts`](10-parallel.ts) | Runs three sandboxes at the same time |
 | [`11-cleanup.ts`](11-cleanup.ts) | Lists (and with `DELETE=1`, deletes) sandboxes older than `MAX_AGE_HOURS` |
+| [`12-commands.ts`](12-commands.ts) | Background commands: `start`, `list`, `connect` by pid, `kill`, `wait` |
+| [`13-pty.ts`](13-pty.ts) | An interactive shell on a PTY: input, output, `resize`, close |
+| [`14-archive.ts`](14-archive.ts) | `writeArchive` and `readArchive`: move a directory as a tar |
+| [`15-network.ts`](15-network.ts) | No internet (`allowInternetAccess: false`) vs default, and `envVars` as secrets |
+| [`16-client.ts`](16-client.ts) | `SandboxClient` with a token and API address from the environment |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -177,7 +182,7 @@ await sbx.files.readText("/tmp/demo/hello.txt");
 await sbx.files.list("/tmp/demo");   // also exists, makeDir, move, remove
 ```
 
-On the test API every `files` call fails (see known issues). The script catches
+Outside `/workspace` the `files` calls fail (see known issues), and this script writes to `/tmp`. The script catches
 `ConflictError` and `NotFoundError`, prints "The files API is not available on this
 template yet", and shows the same idea with `exec`: it sends the content as base64 in an
 environment variable, so quoting never breaks it.
@@ -224,7 +229,14 @@ prints this hint and exits 0.
 Expected without the variable: your templates and the hint. With it: the template becomes
 `TEMPLATE_STATUS_READY`, a command runs in a sandbox made from it, both are deleted.
 
-Try this: `template.builds().nextItems()` shows the build history.
+After the build, the script calls `Template.get(id)`, lists the builds with
+`template.builds().nextItems()` and reads each with `template.build(buildId)`. A build has a
+status and, if it failed, an `error` text; there is no separate build log. Set
+`TEMPLATE_UPDATE=1` to also call `template.update({ sourceOciRef })`, which starts a second
+build (slow, so it is optional). This SDK has no `Image` helper such as `Image.coding()`: a
+template is always built from an OCI reference.
+
+Try this: `TEMPLATE_UPDATE=1` shows two builds in the list afterwards.
 
 ## 9. Errors
 
@@ -283,21 +295,121 @@ account, so read the dry run first.
 
 Expected: one line per old sandbox with its state and age, and a count.
 
+## 12. Commands
+
+```ts
+const server = await sbx.commands.start("bash", { args: ["-lc", "python3 -u -m http.server 8000 2>&1"] });
+await sbx.commands.list();                    // [{ pid, cmd, cwd }]
+for await (const event of sbx.commands.connect(server.pid).stream()) { /* stdout, stderr, exit */ }
+await server.kill("SIGTERM");                 // or "SIGKILL"
+const job = await sbx.commands.start("bash", { args: ["-lc", "sleep 1; echo done"] });
+const result = await job.wait();              // stdout, exitCode
+```
+
+`commands` is for processes that keep running after the call returns. `start` takes an
+executable and `args`; use `bash` with `["-lc", "..."]` for a shell string. `connect(pid)`
+makes no request and gives a handle. An attach shows output from the moment it connects, not
+what was printed before, so attach first and then trigger the output. Leaving the loop
+disconnects; the command keeps running.
+
+Known limits: output is readable only while the command runs, so `commands.run` on a command
+that exits at once can fail with `NotFoundError`; use long commands or `sbx.exec`. Stdin on
+commands answers 404: use `exec.start` (example 4).
+
+Expected: `started pid ...`, the pid in the list, two lines of the server log, `running now: 0`
+after the kill, then the job's two lines and `exit 0`.
+
+Try this: send `SIGKILL` instead of `SIGTERM`.
+
+## 13. PTY
+
+```ts
+const session = await sbx.exec.start("bash", { pty: { rows: 24, cols: 80 } });
+await session.writeStdin("echo size: $(stty size)\n");
+await session.resize(40, 120);
+await session.writeStdin("exit\n");
+```
+
+With `pty` the process runs in a terminal. Output arrives as one stream (a terminal merges
+stdout and stderr), your input is echoed back, and the shell prints its prompt and escape
+codes, which show raw in the terminal. `resize(rows, cols)` changes the size; the next
+`stty size` shows it. Read the session once, here in a background loop.
+
+Expected: `size: 24 80`, then `size: 40 120`, then `[shell exited with 0]`.
+
+Try this: run `["python3"]` on a PTY and type into it.
+
+## 14. Archive
+
+```ts
+await sbx.files.writeArchive("/workspace/project", tarBytes);   // extracts into the directory
+const tar = await sbx.files.readArchive("/workspace/project/app"); // a directory, as tar
+```
+
+`writeArchive` uploads a tar (up to 50 MiB) and extracts it into a directory. `readArchive`
+downloads a directory as a tar. A single file is not accepted (400: "as_archive requires a
+directory path"); use `read` or `readText` for a file. Paths must be under `/workspace`. The
+script builds and reads the tar with a few lines of its own code, so it needs no package.
+
+Expected: the tar size, the two uploaded files in `find`, the downloaded directory with the
+extra file made in the sandbox, and the text of one file.
+
+Try this: upload a tar with a larger file and `sha256sum` it in the sandbox.
+
+## 15. Network and secrets
+
+```ts
+await using locked = await Sandbox.create({ allowInternetAccess: false });
+await using open = await Sandbox.create({ envVars: { API_SECRET: "s3cr3t-value" } });
+await open.exec('echo "API_SECRET is $API_SECRET"');
+```
+
+With `allowInternetAccess: false` the sandbox can run commands but outbound requests fail
+(curl reports `CONNECT tunnel failed, response 403`). A default sandbox reaches the internet.
+`envVars` are the way to pass secrets: the API never returns them, so read them inside the
+sandbox. A bare sandbox takes only this on/off switch; host allowlists need an agent sandbox,
+and this SDK has no separate `secrets` option for a bare sandbox.
+
+Expected: `exec works without internet`, a failing `curl`, `HTTP 200` for the default one, and
+the secret echoed back.
+
+Try this: print `env` in the offline sandbox to see which variables it has.
+
+## 16. Client
+
+```ts
+const client = new SandboxClient({ token, apiUrl: process.env.DIGITALOCEAN_API_URL });
+const sbx = await client.Sandbox.create();
+await client.Sandbox.get(sbx.sandboxId);
+for await (const s of client.Sandbox.list()) { /* ... */ }
+await client.Sandbox.kill(sbx.sandboxId);
+await client.Sandbox.get(id, { token: "other" });   // a per-call token wins
+```
+
+`SandboxClient` binds the token and API address once, so you do not repeat them on each call.
+It also has `Template` and `Snapshot` groups. The script reads both values from the
+environment. A token passed to one call overrides the client's; the example passes a wrong one
+and gets `AuthenticationError`, and the client's own token still works afterwards.
+
+Expected: create, get, `found in list: true`, `AuthenticationError, status 401`, `deleted: true`.
+
+Try this: build two clients with two tokens and compare `list` results.
+
 ## What works today and known issues
 
 Working on the test API: create, get, list, connect, pause, resume, kill; `sbx.exec(...)`
 with every option, `exec.run`, `exec.start` sessions (`writeStdin`, `closeStdin`, `wait`,
-iteration, `close`); `sbx.commands.list/start/kill`; snapshot create, `waitUntilReady`,
+iteration, `close`, `pty` with `resize`); archive upload and download under `/workspace`; `sbx.commands.list/start/kill`; snapshot create, `waitUntilReady`,
 get and delete; template list, create, wait and delete.
 
 Not working yet, and how the examples cope:
 
 | Call | What you get | Workaround |
 | --- | --- | --- |
-| `sbx.files.upload` and `download` (`write`, `read`, `readText`) | `NotFoundError` (404) | Write and read through `exec` and base64 (example 6) |
+| `sbx.files.upload` and `download` (`write`, `read`, `readText`) | `PermissionDeniedError` ("path is outside the workspace") outside `/workspace`; works under `/workspace` | Use `/workspace`, or `exec` and base64 (example 6) |
 | Other `sbx.files.*` (`list`, `exists`, `makeDir`, `move`, `remove`, `getInfo`) | `ConflictError`: "this sandbox's template image does not support file system operations" | Same |
 | `Snapshot.list` | `NotFoundError` (404) | Keep the snapshot ids you create (example 7) |
-| `exec.start(..., { pty })` | `InvalidRequestError` | Use pipes; `exec.start` without `pty` works |
+| `files.readArchive` of a single file | `InvalidRequestError` (400) | Use `read`; `readArchive` takes a directory (example 14) |
 | `commands.connect(pid).writeStdin` | 404 | Use `exec.start` and `writeStdin` (example 4) |
 | `commands.run` for a command that exits instantly | fails (output is readable only while the command runs) | Use `sbx.exec` |
 | `exec` with a `timeout` that the command exceeds | `ServiceError` (HTTP 504) after about ten seconds, not a result with a non-zero exit | Catch `SandboxError`; keep commands inside the timeout |
@@ -316,6 +428,7 @@ inspect a sandbox, create one in your own script and delete it when you finish.
 | --- | --- | --- |
 | `DIGITALOCEAN_ACCESS_TOKEN` | all | Your API token (required) |
 | `DIGITALOCEAN_API_URL` | all | API address, for example `<test-api-address>`; defaults to the public API |
+| `TEMPLATE_UPDATE` | 08 | `1` also runs `template.update` (a second build) |
 | `TEMPLATE_IMAGE` | 08 | OCI image to build a template from, such as `registry.digitalocean.com/<team>/<image>:<tag>` |
 | `MAX_AGE_HOURS` | 11 | Only sandboxes older than this are listed; default `1` |
 | `DELETE` | 11 | `1` deletes the listed sandboxes; anything else is a dry run |
