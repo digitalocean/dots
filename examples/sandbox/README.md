@@ -452,15 +452,14 @@ Starts `count` new sandboxes from the current state of a running or paused sandb
 
 ```ts
 await Sandbox.create({
-    mounts: [{ path: "/workspace/data", bucket: "my-bucket", endpoint: "https://nyc3.digitaloceanspaces.com", accessKey, secretKey, readOnly: true }],
+    mounts: [
+        { path: "/workspace/readonly", readOnly: true, bucket, endpoint, accessKey, secretKey },
+        { path: "/workspace/readwrite", readOnly: false, bucket, endpoint, accessKey, secretKey },
+    ],
 });
 ```
 
-Mounts a Spaces or S3 bucket with FUSE before `create` returns. Up to 8. `path` is a plain absolute path below `/workspace`, `bucket` is the name only, `endpoint` is an `https://` URL and `prefix` limits the mount to a folder. The keys are used for the mount only and are never returned. Your team must be enrolled for S3 mounts, and `mounts` cannot be combined with `restoreFromSnapshotId`. The example needs `SPACES_BUCKET`, `SPACES_ENDPOINT`, `SPACES_ACCESS_KEY` and `SPACES_SECRET_KEY`, and exits with a note when they are not set.
-
-Expected: a prompt; try `ls /workspace`, then `exit`, then `shell exited with 0`.
-
-Try this: pass `argv: ["python3"]` and type into it.
+Mounts a Spaces or S3 bucket with FUSE before create returns. Up to 8. The example mounts the same bucket twice, at `/workspace/readonly` (`readOnly` true) and `/workspace/readwrite`, then: writing to the read-only mount fails, writing to the read-write mount works, `ls` shows the file, `rm` removes it, and the sandbox is deleted. The path is a plain absolute path below `/workspace`, the bucket is the name only, the endpoint is an `https://` URL and a prefix limits a mount to a folder. The keys are used for the mount only and are never returned. Your team must be enrolled for S3 mounts, and mounts cannot be combined with a snapshot restore. The example needs `SPACES_BUCKET`, `SPACES_ENDPOINT`, `SPACES_ACCESS_KEY` and `SPACES_SECRET_KEY` (and optionally `SPACES_PREFIX`), and exits with a note when they are not set. It writes one small file to your bucket and removes it.
 
 ## What works today and known issues
 
