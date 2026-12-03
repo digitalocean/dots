@@ -66,6 +66,27 @@ describe("Sandbox", () => {
         expect(nock.isDone()).toBe(true);
     });
 
+    it("create sends the restore id and network with the default template and size", async () => {
+        api()
+            .post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb", restore_from_snapshot_id: "snap-1", network: { allow_hosts: ["api.github.com"], allow_ips: ["203.0.113.10"] } })
+            .reply(201, { sandbox: raw("sb-1") });
+        await Sandbox.create({ ...OPTS, restoreFromSnapshotId: "snap-1", network: { allowHosts: ["api.github.com"], allowIps: ["203.0.113.10"] } });
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("create sends an explicit size when restoring", async () => {
+        api().post("/v2/sandboxes", { template: "coding-base", restore_from_snapshot_id: "snap-1", size_slug: "mars-4vcpu-8gb" }).reply(201, { sandbox: raw("sb-1") });
+        await Sandbox.create({ ...OPTS, restoreFromSnapshotId: "snap-1", size: "mars-4vcpu-8gb" });
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("rejects bad restore and network combinations before sending", async () => {
+        await expect(Sandbox.create({ ...OPTS, restoreFromSnapshotId: " " })).rejects.toThrow(/restoreFromSnapshotId/);
+        await expect(Sandbox.create({ ...OPTS, restoreFromSnapshotId: "s", envVars: { A: "1" } })).rejects.toThrow(/envVars/);
+        await expect(Sandbox.create({ ...OPTS, network: {} })).rejects.toThrow(/allowHosts, allowIps or vpcUuid/);
+        await expect(Sandbox.create({ ...OPTS, network: { allowHosts: ["a.com"] }, allowInternetAccess: false })).rejects.toThrow(/allowInternetAccess/);
+    });
+
     it("rejects an empty template and unsupported options before sending", async () => {
         await expect(Sandbox.create({ ...OPTS, template: " " })).rejects.toThrow(/template/);
         await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as any)).rejects.toThrow(/unsupported option timeoutMs/);

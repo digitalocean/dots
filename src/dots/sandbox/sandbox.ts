@@ -39,6 +39,25 @@ export interface SandboxCreateOptions extends ClientOptions {
     allowInternetAccess?: boolean;
     /** Environment variables for the sandbox. The values are secrets. */
     envVars?: Record<string, string>;
+    /**
+     * Start from a `COMPLETE` snapshot of your team. `size` must match the snapshot's source sandbox (pass it if
+     * the source did not use the default) and `envVars` must be empty: the snapshot keeps its environment.
+     */
+    restoreFromSnapshotId?: string;
+    /** Egress allow lists and an optional customer VPC. Set at create time only and never returned. */
+    network?: SandboxNetwork;
+}
+
+/** Create-time egress for a sandbox. At least one of `allowHosts`, `allowIps` or `vpcUuid` is required. */
+export interface SandboxNetwork {
+    /** Domains allowed through the proxy, such as `api.github.com` or `*.example.com`. No IPs, URLs or ports. */
+    allowHosts?: string[];
+    /** Exact IPv4 or IPv6 addresses. No CIDRs or hostnames. */
+    allowIps?: string[];
+    /** A customer VPC in the sandbox's region to route egress through. */
+    vpcUuid?: string;
+    /** A subnet of `vpcUuid`. The VPC's default subnet is used when omitted. */
+    subnetUuid?: string;
 }
 
 export interface SandboxListOptions extends ClientOptions {
@@ -57,7 +76,7 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars"];
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
 
 export class Sandbox {
@@ -98,9 +117,24 @@ export class Sandbox {
     /** Creates a sandbox. Resolves once it is running. */
     static async create(opts: SandboxCreateOptions = {}): Promise<Sandbox> {
         rejectUnknownOptions(opts, CREATE_KEYS, "Sandbox.create");
+        const restore = opts.restoreFromSnapshotId;
+        if (restore !== undefined && !restore.trim()) {
+            throw new SandboxError("Sandbox.create: `restoreFromSnapshotId` must not be empty");
+        }
+        if (restore !== undefined && opts.envVars && Object.keys(opts.envVars).length) {
+            throw new SandboxError("Sandbox.create: `envVars` must be empty when restoring: the snapshot keeps its environment");
+        }
+        // The API still wants a template when restoring, and the size must match the snapshot's source sandbox.
         const template = opts.template ?? DEFAULT_TEMPLATE;
         if (!template.trim()) {
             throw new SandboxError("Sandbox.create: `template` must not be empty");
+        }
+        const net = opts.network;
+        if (net && !net.allowHosts?.length && !net.allowIps?.length && !net.vpcUuid) {
+            throw new SandboxError("Sandbox.create: `network` needs at least one of allowHosts, allowIps or vpcUuid");
+        }
+        if (net && opts.allowInternetAccess === false) {
+            throw new SandboxError("Sandbox.create: `allowInternetAccess: false` cannot be combined with `network`");
         }
         const conn = connect(opts);
         const res = await call(() =>
@@ -109,6 +143,8 @@ export class Sandbox {
                 sizeSlug: opts.size ?? DEFAULT_SIZE,
                 allowInternetAccess: opts.allowInternetAccess,
                 envVars: opts.envVars ? { additionalData: { ...opts.envVars } } : undefined,
+                restoreFromSnapshotId: restore,
+                network: net ? { ...net } : undefined,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));

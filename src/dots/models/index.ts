@@ -26270,6 +26270,15 @@ export function createSandbox_exec_stdinFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_network}
+ */
+// @ts-ignore
+export function createSandbox_networkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_network;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_size}
  */
 // @ts-ignore
@@ -45030,7 +45039,9 @@ export function deserializeIntoMicrovm_create(microvm_create: Partial<Microvm_cr
     return {
         "auto_pause": n => { microvm_create.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "auto_resume": n => { microvm_create.autoResume = n.getBooleanValue(); },
+        "command": n => { microvm_create.command = n.getCollectionOfPrimitiveValues<string>(); },
         "egress_policy": n => { microvm_create.egressPolicy = n.getObjectValue<Microvm_egress_policy>(createMicrovm_egress_policyFromDiscriminatorValue); },
+        "entrypoint": n => { microvm_create.entrypoint = n.getCollectionOfPrimitiveValues<string>(); },
         "environment": n => { microvm_create.environment = n.getObjectValue<Microvm_create_environment>(createMicrovm_create_environmentFromDiscriminatorValue); },
         "http_port": n => { microvm_create.httpPort = n.getNumberValue(); },
         "http_protocol": n => { microvm_create.httpProtocol = n.getEnumValue<Microvm_create_http_protocol>(Microvm_create_http_protocolObject); },
@@ -48104,6 +48115,8 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
     return {
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
+        "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
+        "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
         "template": n => { sandbox_create.template = n.getStringValue(); },
     }
@@ -48231,6 +48244,20 @@ export function deserializeIntoSandbox_exec_stdin(sandbox_exec_stdin: Partial<Sa
         "data": n => { sandbox_exec_stdin.data = n.getByteArrayValue(); },
         "eof": n => { sandbox_exec_stdin.eof = n.getBooleanValue(); },
         "offset": n => { sandbox_exec_stdin.offset = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_network The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_network(sandbox_network: Partial<Sandbox_network> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allow_hosts": n => { sandbox_network.allowHosts = n.getCollectionOfPrimitiveValues<string>(); },
+        "allow_ips": n => { sandbox_network.allowIps = n.getCollectionOfPrimitiveValues<string>(); },
+        "subnet_uuid": n => { sandbox_network.subnetUuid = n.getStringValue(); },
+        "vpc_uuid": n => { sandbox_network.vpcUuid = n.getStringValue(); },
     }
 }
 /**
@@ -57245,9 +57272,17 @@ export interface Microvm_create extends AdditionalDataHolder, Parsable {
      */
     autoResume?: boolean | null;
     /**
+     * Replaces the container image's `CMD`, the arguments passed to the entrypoint. Set it alone to keep the image's `ENTRYPOINT`. Follows the same rules and limits as `entrypoint`.
+     */
+    command?: string[] | null;
+    /**
      * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
      */
     egressPolicy?: Microvm_egress_policy | null;
+    /**
+     * Replaces the container image's `ENTRYPOINT`. Only valid with `source.oci_ref` and fixed at create. Rejected with `source.checkpoint_id`, because a restored MicroVM keeps its origin's entrypoint. Setting `entrypoint` without `command` also drops the image's `CMD`, as with `docker run --entrypoint`. Up to 128 non-empty elements, each up to 4096 bytes and 64 KiB in total. Not returned in responses. Do not put secrets here; use `environment` instead.
+     */
+    entrypoint?: string[] | null;
     /**
      * Environment variables passed into the MicroVM at boot, as key and value pairs. Not returned in responses.
      */
@@ -61377,13 +61412,21 @@ export interface Sandbox_command_stdin extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_create extends AdditionalDataHolder, Parsable {
     /**
-     * Let the sandbox reach the internet. When unset or true, egress is unrestricted. When false, the sandbox can reach only the platform file-transfer host. Allow-lists of hosts and IPs are not part of this contract yet.
+     * Let the sandbox reach the internet. When unset or true and `network` is omitted, egress is unrestricted. When false and `network` is omitted, the sandbox can reach only the platform file-transfer host. It cannot be false when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is set.
      */
     allowInternetAccess?: boolean | null;
     /**
      * Environment variables for the sandbox. The values are secrets.
      */
     envVars?: Sandbox_create_env_vars | null;
+    /**
+     * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+     */
+    network?: Sandbox_network | null;
+    /**
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     */
+    restoreFromSnapshotId?: string | null;
     /**
      * The size of the sandbox, as a size slug. It must be an enabled size.
      */
@@ -61536,6 +61579,27 @@ export interface Sandbox_exec_stdin extends AdditionalDataHolder, Parsable {
      * Bytes the guest has already accepted. Zero is a valid first write. Encoded as a string per protobuf JSON.
      */
     offset?: string | null;
+}
+/**
+ * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+ */
+export interface Sandbox_network extends AdditionalDataHolder, Parsable {
+    /**
+     * Domains allowed through the forward proxy, for example `api.github.com`, or `*.example.com` with a two-label base. Hostnames are lowercased. Do not use IP literals, URLs, or `host:port`; put IPs in `allow_ips`. A non-empty `allow_hosts` or `allow_ips` turns on a default-deny proxy. The platform file-transfer host stays allowed when the proxy is on.
+     */
+    allowHosts?: string[] | null;
+    /**
+     * Exact IPv4 or IPv6 addresses only. CIDRs and hostnames are not accepted.
+     */
+    allowIps?: string[] | null;
+    /**
+     * The ID of a subnet within `vpc_uuid`. When empty, the VPC's default subnet is used. It is invalid without `vpc_uuid`.
+     */
+    subnetUuid?: string | null;
+    /**
+     * The ID of a customer VPC to route the sandbox's egress through. When empty, egress uses shared public NAT. The VPC must belong to your team and be in the sandbox's region. Set at create time only.
+     */
+    vpcUuid?: string | null;
 }
 /**
  * A customer-selectable sandbox (microVM) size.
@@ -78026,7 +78090,9 @@ export function serializeMicrovm_create(writer: SerializationWriter, microvm_cre
     if (!microvm_create || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Microvm_auto_pause>("auto_pause", microvm_create.autoPause, serializeMicrovm_auto_pause);
     writer.writeBooleanValue("auto_resume", microvm_create.autoResume);
+    writer.writeCollectionOfPrimitiveValues<string>("command", microvm_create.command);
     writer.writeObjectValue<Microvm_egress_policy>("egress_policy", microvm_create.egressPolicy, serializeMicrovm_egress_policy);
+    writer.writeCollectionOfPrimitiveValues<string>("entrypoint", microvm_create.entrypoint);
     writer.writeObjectValue<Microvm_create_environment>("environment", microvm_create.environment, serializeMicrovm_create_environment);
     writer.writeNumberValue("http_port", microvm_create.httpPort);
     writer.writeEnumValue<Microvm_create_http_protocol>("http_protocol", microvm_create.httpProtocol);
@@ -81250,6 +81316,8 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     if (!sandbox_create || isSerializingDerivedType) { return; }
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
+    writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
+    writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
     writer.writeStringValue("template", sandbox_create.template);
     writer.writeAdditionalData(sandbox_create.additionalData);
@@ -81388,6 +81456,21 @@ export function serializeSandbox_exec_stdin(writer: SerializationWriter, sandbox
     writer.writeBooleanValue("eof", sandbox_exec_stdin.eof);
     writer.writeStringValue("offset", sandbox_exec_stdin.offset);
     writer.writeAdditionalData(sandbox_exec_stdin.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_network The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_network(writer: SerializationWriter, sandbox_network: Partial<Sandbox_network> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_network || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("allow_hosts", sandbox_network.allowHosts);
+    writer.writeCollectionOfPrimitiveValues<string>("allow_ips", sandbox_network.allowIps);
+    writer.writeStringValue("subnet_uuid", sandbox_network.subnetUuid);
+    writer.writeStringValue("vpc_uuid", sandbox_network.vpcUuid);
+    writer.writeAdditionalData(sandbox_network.additionalData);
 }
 /**
  * Serializes information the current object

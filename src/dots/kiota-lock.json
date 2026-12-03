@@ -1,6 +1,6 @@
 {
-  "descriptionHash": "9DD68EBD58AB766F12E790F2EEE387A43BE47686D1071ED4947BABC7C72374CCA939754D92645A6E4E72E45A84A01719386940F3019A362EAF105F014C09A44F",
-  "descriptionLocation": "../../../../../tmp/claude-0/-root-sandbox-api/30bb410e-2d09-4ab2-ac08-7391682b8add/scratchpad/dots-regen/bundled.yaml",
+  "descriptionHash": "FFBC26F71A38131215E9CEA62E03BC9A2438E8EBFE2C41935DF970AF8C15B8C75084831BB1C75DD1F1FC85D1A2EC7BDA02558A6086D8BFDBCB35DE86EDDAF78D",
+  "descriptionLocation": "../../DigitalOcean-public.v2.yaml",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.31.1",
   "clientClassName": "DigitalOceanClient",

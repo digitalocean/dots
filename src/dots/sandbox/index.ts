@@ -78,6 +78,7 @@ export {
     Sandbox,
     SandboxPaginator,
     type SandboxCreateOptions,
+    type SandboxNetwork,
     type SandboxListOptions,
     type WaitOptions,
 } from "./sandbox.js";
