@@ -22320,6 +22320,15 @@ export function createFork_session_responseFromDiscriminatorValue(parseNode: Par
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Forked_sandbox}
+ */
+// @ts-ignore
+export function createForked_sandboxFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoForked_sandbox;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Forward_links}
  */
 // @ts-ignore
@@ -26270,11 +26279,56 @@ export function createSandbox_exec_stdinFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork_error}
+ */
+// @ts-ignore
+export function createSandbox_fork_errorFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork_error;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork_result}
+ */
+// @ts-ignore
+export function createSandbox_fork_resultFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork_result;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork}
+ */
+// @ts-ignore
+export function createSandbox_forkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_mount}
+ */
+// @ts-ignore
+export function createSandbox_mountFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_mount;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_network}
  */
 // @ts-ignore
 export function createSandbox_networkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSandbox_network;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_rollback}
+ */
+// @ts-ignore
+export function createSandbox_rollbackFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_rollback;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -28754,6 +28808,15 @@ export function createWebhook_signature_configFromDiscriminatorValue(parseNode: 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Workspace_create}
+ */
+// @ts-ignore
+export function createWorkspace_createFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWorkspace_create;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Workspace_part_upload_url}
  */
 // @ts-ignore
@@ -28813,6 +28876,15 @@ export function createWorkspace_upload_committedFromDiscriminatorValue(parseNode
 // @ts-ignore
 export function createWorkspace_upload_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWorkspace_upload_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Workspace2}
+ */
+// @ts-ignore
+export function createWorkspace2FromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWorkspace2;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -42282,6 +42354,21 @@ export function deserializeIntoFork_session_response(fork_session_response: Part
 }
 /**
  * The deserialization information for the current model
+ * @param Forked_sandbox The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoForked_sandbox(forked_sandbox: Partial<Forked_sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { forked_sandbox.createdAt = n.getDateValue(); },
+        "sandbox_id": n => { forked_sandbox.sandboxId = n.getStringValue(); },
+        "size_slug": n => { forked_sandbox.sizeSlug = n.getStringValue(); },
+        "snapshot_id": n => { forked_sandbox.snapshotId = n.getStringValue(); },
+        "state": n => { forked_sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Forward_links The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -47988,10 +48075,12 @@ export function deserializeIntoRule_verdict(rule_verdict: Partial<Rule_verdict> 
 export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
+        "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
         "size_slug": n => { sandbox.sizeSlug = n.getStringValue(); },
         "state": n => { sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
         "template": n => { sandbox.template = n.getStringValue(); },
+        "workspace_id": n => { sandbox.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -48115,10 +48204,12 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
     return {
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
+        "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
         "template": n => { sandbox_create.template = n.getStringValue(); },
+        "workspace_id": n => { sandbox_create.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -48248,6 +48339,58 @@ export function deserializeIntoSandbox_exec_stdin(sandbox_exec_stdin: Partial<Sa
 }
 /**
  * The deserialization information for the current model
+ * @param Sandbox_fork The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork(sandbox_fork: Partial<Sandbox_fork> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "count": n => { sandbox_fork.count = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_fork_error The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork_error(sandbox_fork_error: Partial<Sandbox_fork_error> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "id": n => { sandbox_fork_error.id = n.getStringValue(); },
+        "message": n => { sandbox_fork_error.message = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_fork_result The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork_result(sandbox_fork_result: Partial<Sandbox_fork_result> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "error": n => { sandbox_fork_result.errorEscaped = n.getObjectValue<Sandbox_fork_error>(createSandbox_fork_errorFromDiscriminatorValue); },
+        "sandbox": n => { sandbox_fork_result.sandbox = n.getObjectValue<Forked_sandbox>(createForked_sandboxFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_mount The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_mount(sandbox_mount: Partial<Sandbox_mount> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "access_key": n => { sandbox_mount.accessKey = n.getStringValue(); },
+        "bucket": n => { sandbox_mount.bucket = n.getStringValue(); },
+        "endpoint": n => { sandbox_mount.endpoint = n.getStringValue(); },
+        "path": n => { sandbox_mount.path = n.getStringValue(); },
+        "prefix": n => { sandbox_mount.prefix = n.getStringValue(); },
+        "read_only": n => { sandbox_mount.readOnly = n.getBooleanValue(); },
+        "secret_key": n => { sandbox_mount.secretKey = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sandbox_network The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48258,6 +48401,17 @@ export function deserializeIntoSandbox_network(sandbox_network: Partial<Sandbox_
         "allow_ips": n => { sandbox_network.allowIps = n.getCollectionOfPrimitiveValues<string>(); },
         "subnet_uuid": n => { sandbox_network.subnetUuid = n.getStringValue(); },
         "vpc_uuid": n => { sandbox_network.vpcUuid = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_rollback The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_rollback(sandbox_rollback: Partial<Sandbox_rollback> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "snapshot_id": n => { sandbox_rollback.snapshotId = n.getStringValue(); },
     }
 }
 /**
@@ -51951,6 +52105,18 @@ export function deserializeIntoWorkspace(workspace: Partial<Workspace> | undefin
 }
 /**
  * The deserialization information for the current model
+ * @param Workspace_create The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWorkspace_create(workspace_create: Partial<Workspace_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { workspace_create.name = n.getStringValue(); },
+        "size_limit_gib": n => { workspace_create.sizeLimitGib = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Workspace_part_upload_url The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -52044,6 +52210,23 @@ export function deserializeIntoWorkspace_upload_response(workspace_upload_respon
     return {
         "bytes_written": n => { workspace_upload_response.bytesWritten = n.getNumberValue(); },
         "path": n => { workspace_upload_response.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Workspace2 The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWorkspace2(workspace2: Partial<Workspace2> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "attached_sandbox_id": n => { workspace2.attachedSandboxId = n.getStringValue(); },
+        "created_at": n => { workspace2.createdAt = n.getDateValue(); },
+        "last_saved_at": n => { workspace2.lastSavedAt = n.getDateValue(); },
+        "name": n => { workspace2.name = n.getStringValue(); },
+        "size_limit_gib": n => { workspace2.sizeLimitGib = n.getNumberValue(); },
+        "state": n => { workspace2.state = n.getEnumValue<Workspace_state2>(Workspace_state2Object) ?? Workspace_state2Object.WORKSPACE_STATE_UNSPECIFIED; },
+        "workspace_id": n => { workspace2.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -53733,6 +53916,31 @@ export interface Fork_session_response extends AdditionalDataHolder, Parsable {
      * The created child sessions, each a full Session with parent_session_id and fork_id set (PROVISIONING -> READY) and drivable exactly like any other session.
      */
     sessions?: Definitions_session[] | null;
+}
+/**
+ * A sandbox that a fork started. It is shown once, when the fork starts. Read the sandbox itself with retrieve a sandbox.
+ */
+export interface Forked_sandbox extends AdditionalDataHolder, Parsable {
+    /**
+     * The time the new sandbox was created, in ISO 8601 format.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the new sandbox.
+     */
+    sandboxId?: string | null;
+    /**
+     * The size of the new sandbox, as a size slug.
+     */
+    sizeSlug?: string | null;
+    /**
+     * The snapshot every fork of this request started from. You own it: it counts against your snapshot quota until you delete it like any snapshot, and deleting it does not affect the forks.
+     */
+    snapshotId?: string | null;
+    /**
+     * The state of a sandbox. Destroying, destroyed, and failed sandboxes are not returned.- `SANDBOX_STATE_RUNNING`: The sandbox is ready to use. - `SANDBOX_STATE_PAUSED`: The sandbox is paused. - `SANDBOX_STATE_CREATING`: The sandbox is still being created and cannot be  used yet. CreateSandbox answers only after the sandbox is running, so only  a concurrent get or list sees this state.
+     */
+    state?: Sandbox_state | null;
 }
 export interface Forward_links extends AdditionalDataHolder, Parsable {
     /**
@@ -61267,6 +61475,10 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
+     * The snapshot the sandbox was started from, if any.
+     */
+    restoredFromSnapshotId?: string | null;
+    /**
      * The ID of the sandbox.
      */
     sandboxId?: string | null;
@@ -61282,6 +61494,10 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      * The name of the template the sandbox was created from.
      */
     template?: string | null;
+    /**
+     * The persistent workspace attached to the sandbox, if any.
+     */
+    workspaceId?: string | null;
 }
 /**
  * A command running in a sandbox.
@@ -61420,11 +61636,15 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     envVars?: Sandbox_create_env_vars | null;
     /**
+     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Your team must be enrolled for S3 mounts. Cannot be combined with `restore_from_snapshot_id`. When network or deny-all egress is set, mount endpoint hosts are unioned into the allowlist. Credentials are used only for the mount and are never echoed on get.
+     */
+    mounts?: Sandbox_mount[] | null;
+    /**
      * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
      */
     network?: Sandbox_network | null;
     /**
-     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment. Cannot be combined with `workspace_id` or `mounts`.
      */
     restoreFromSnapshotId?: string | null;
     /**
@@ -61435,6 +61655,10 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      * The name of the template to create the sandbox from.
      */
     template?: string | null;
+    /**
+     * Attach a persistent workspace to the sandbox. The workspace must belong to your team and be available, and a workspace attaches to one sandbox at a time. Create one with `POST /v2/sandboxes/workspaces`. Cannot be combined with `restore_from_snapshot_id`.
+     */
+    workspaceId?: string | null;
 }
 /**
  * Environment variables for the sandbox. The values are secrets.
@@ -61581,6 +61805,74 @@ export interface Sandbox_exec_stdin extends AdditionalDataHolder, Parsable {
     offset?: string | null;
 }
 /**
+ * The body of a fork request.
+ */
+export interface Sandbox_fork extends AdditionalDataHolder, Parsable {
+    /**
+     * How many forks to start, 1 to 4.
+     */
+    count?: number | null;
+}
+/**
+ * Why one fork did not start. It has the same `id` and `message` as an error body.
+ */
+export interface Sandbox_fork_error extends AdditionalDataHolder, Parsable {
+    /**
+     * A short, stable ID for the error, for example `too_many_requests`.
+     */
+    id?: string | null;
+    /**
+     * A message that explains the error.
+     */
+    message?: string | null;
+}
+/**
+ * The outcome of one fork: the new sandbox, or why it did not start. Exactly one of `sandbox` and `error` is set.
+ */
+export interface Sandbox_fork_result extends AdditionalDataHolder, Parsable {
+    /**
+     * Why one fork did not start. It has the same `id` and `message` as an error body.
+     */
+    errorEscaped?: Sandbox_fork_error | null;
+    /**
+     * A sandbox that a fork started. It is shown once, when the fork starts. Read the sandbox itself with retrieve a sandbox.
+     */
+    sandbox?: Forked_sandbox | null;
+}
+/**
+ * One Spaces/S3 FUSE mount attached during create. Credentials are used only for the mount and are never written into the guest environment or returned on get. Paths must be plain absolute paths below `/workspace`.
+ */
+export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
+    /**
+     * Access key for the bucket. Sensitive; never echoed on get.
+     */
+    accessKey?: string | null;
+    /**
+     * Object-storage bucket name only (not a path or prefix).
+     */
+    bucket?: string | null;
+    /**
+     * Storage endpoint as an `https://` URL, for example `https://nyc3.digitaloceanspaces.com`. May name the bucket in the host or first path segment; that form is normalized before mount.
+     */
+    endpoint?: string | null;
+    /**
+     * Absolute guest path the mount appears at, for example `/workspace/data`. Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+     */
+    path?: string | null;
+    /**
+     * Optional folder inside the bucket, for example `data/2026`.
+     */
+    prefix?: string | null;
+    /**
+     * When true, the mount is read-only.
+     */
+    readOnly?: boolean | null;
+    /**
+     * Secret key for the bucket. Sensitive; never echoed on get.
+     */
+    secretKey?: string | null;
+}
+/**
  * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
  */
 export interface Sandbox_network extends AdditionalDataHolder, Parsable {
@@ -61600,6 +61892,15 @@ export interface Sandbox_network extends AdditionalDataHolder, Parsable {
      * The ID of a customer VPC to route the sandbox's egress through. When empty, egress uses shared public NAT. The VPC must belong to your team and be in the sandbox's region. Set at create time only.
      */
     vpcUuid?: string | null;
+}
+/**
+ * The body of a rollback request.
+ */
+export interface Sandbox_rollback extends AdditionalDataHolder, Parsable {
+    /**
+     * The ID of a `COMPLETE` snapshot taken from this sandbox.
+     */
+    snapshotId?: string | null;
 }
 /**
  * A customer-selectable sandbox (microVM) size.
@@ -75175,6 +75476,18 @@ export function serializeFork_session_response(writer: SerializationWriter, fork
 }
 /**
  * Serializes information the current object
+ * @param Forked_sandbox The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeForked_sandbox(writer: SerializationWriter, forked_sandbox: Partial<Forked_sandbox> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!forked_sandbox || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Sandbox_state>("state", forked_sandbox.state ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED);
+    writer.writeAdditionalData(forked_sandbox.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Forward_links The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -81316,10 +81629,12 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     if (!sandbox_create || isSerializingDerivedType) { return; }
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
+    writer.writeCollectionOfObjectValues<Sandbox_mount>("mounts", sandbox_create.mounts, serializeSandbox_mount);
     writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
     writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
     writer.writeStringValue("template", sandbox_create.template);
+    writer.writeStringValue("workspace_id", sandbox_create.workspaceId);
     writer.writeAdditionalData(sandbox_create.additionalData);
 }
 /**
@@ -81460,6 +81775,62 @@ export function serializeSandbox_exec_stdin(writer: SerializationWriter, sandbox
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork(writer: SerializationWriter, sandbox_fork: Partial<Sandbox_fork> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("count", sandbox_fork.count);
+    writer.writeAdditionalData(sandbox_fork.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork_error The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork_error(writer: SerializationWriter, sandbox_fork_error: Partial<Sandbox_fork_error> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork_error || isSerializingDerivedType) { return; }
+    writer.writeStringValue("id", sandbox_fork_error.id);
+    writer.writeStringValue("message", sandbox_fork_error.message);
+    writer.writeAdditionalData(sandbox_fork_error.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork_result The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork_result(writer: SerializationWriter, sandbox_fork_result: Partial<Sandbox_fork_result> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork_result || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_fork_error>("error", sandbox_fork_result.errorEscaped, serializeSandbox_fork_error);
+    writer.writeObjectValue<Forked_sandbox>("sandbox", sandbox_fork_result.sandbox, serializeForked_sandbox);
+    writer.writeAdditionalData(sandbox_fork_result.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_mount The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_mount(writer: SerializationWriter, sandbox_mount: Partial<Sandbox_mount> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_mount || isSerializingDerivedType) { return; }
+    writer.writeStringValue("access_key", sandbox_mount.accessKey);
+    writer.writeStringValue("bucket", sandbox_mount.bucket);
+    writer.writeStringValue("endpoint", sandbox_mount.endpoint);
+    writer.writeStringValue("path", sandbox_mount.path);
+    writer.writeStringValue("prefix", sandbox_mount.prefix);
+    writer.writeBooleanValue("read_only", sandbox_mount.readOnly);
+    writer.writeStringValue("secret_key", sandbox_mount.secretKey);
+    writer.writeAdditionalData(sandbox_mount.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_network The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -81471,6 +81842,18 @@ export function serializeSandbox_network(writer: SerializationWriter, sandbox_ne
     writer.writeStringValue("subnet_uuid", sandbox_network.subnetUuid);
     writer.writeStringValue("vpc_uuid", sandbox_network.vpcUuid);
     writer.writeAdditionalData(sandbox_network.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_rollback The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_rollback(writer: SerializationWriter, sandbox_rollback: Partial<Sandbox_rollback> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_rollback || isSerializingDerivedType) { return; }
+    writer.writeStringValue("snapshot_id", sandbox_rollback.snapshotId);
+    writer.writeAdditionalData(sandbox_rollback.additionalData);
 }
 /**
  * Serializes information the current object
@@ -85366,6 +85749,19 @@ export function serializeWorkspace(writer: SerializationWriter, workspace: Parti
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Workspace_create The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWorkspace_create(writer: SerializationWriter, workspace_create: Partial<Workspace_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!workspace_create || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", workspace_create.name);
+    writer.writeNumberValue("size_limit_gib", workspace_create.sizeLimitGib);
+    writer.writeAdditionalData(workspace_create.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Workspace_part_upload_url The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -85466,6 +85862,18 @@ export function serializeWorkspace_upload_response(writer: SerializationWriter, 
     writer.writeNumberValue("bytes_written", workspace_upload_response.bytesWritten);
     writer.writeStringValue("path", workspace_upload_response.path);
     writer.writeAdditionalData(workspace_upload_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Workspace2 The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWorkspace2(writer: SerializationWriter, workspace2: Partial<Workspace2> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!workspace2 || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Workspace_state2>("state", workspace2.state ?? Workspace_state2Object.WORKSPACE_STATE_UNSPECIFIED);
+    writer.writeAdditionalData(workspace2.additionalData);
 }
 /**
  * Serializes information the current object
@@ -89783,6 +90191,19 @@ export interface Workspace extends AdditionalDataHolder, Parsable {
      */
     workspaceId?: string | null;
 }
+/**
+ * The body of a create-workspace request.
+ */
+export interface Workspace_create extends AdditionalDataHolder, Parsable {
+    /**
+     * An optional label for the workspace.
+     */
+    name?: string | null;
+    /**
+     * The size limit of the workspace, in GiB. At most 100.
+     */
+    sizeLimitGib?: number | null;
+}
 export interface Workspace_part_upload_url extends AdditionalDataHolder, Parsable {
     /**
      * The part_number property
@@ -89808,6 +90229,7 @@ export interface Workspace_part_upload_urls extends AdditionalDataHolder, Parsab
     transferId?: string | null;
 }
 export type Workspace_state = (typeof Workspace_stateObject)[keyof typeof Workspace_stateObject];
+export type Workspace_state2 = (typeof Workspace_state2Object)[keyof typeof Workspace_state2Object];
 export interface Workspace_transfer_cancelled extends AdditionalDataHolder, Parsable {
     /**
      * True if this call transitioned an active transfer to terminal; false if it was already terminal.
@@ -89914,6 +90336,39 @@ export interface Workspace_upload_response extends AdditionalDataHolder, Parsabl
      * Absolute guest path the payload was written to.
      */
     path?: string | null;
+}
+/**
+ * A persistent disk that outlives any one sandbox.
+ */
+export interface Workspace2 extends AdditionalDataHolder, Parsable {
+    /**
+     * The ID of the sandbox the workspace is attached to. Empty when it is not attached.
+     */
+    attachedSandboxId?: string | null;
+    /**
+     * The time the workspace was created, in ISO 8601 format.
+     */
+    createdAt?: Date | null;
+    /**
+     * The last time the workspace data was saved, in ISO 8601 format.
+     */
+    lastSavedAt?: Date | null;
+    /**
+     * The name of the workspace. Empty when none was given.
+     */
+    name?: string | null;
+    /**
+     * The size limit of the workspace, in GiB.
+     */
+    sizeLimitGib?: number | null;
+    /**
+     * The state of a workspace.- `WORKSPACE_STATE_CREATING`: The workspace is being created. - `WORKSPACE_STATE_AVAILABLE`: The workspace is ready to attach to a sandbox. - `WORKSPACE_STATE_ATTACHING`: A sandbox is starting with the workspace  attached.- `WORKSPACE_STATE_ATTACHED`: The workspace is attached to a sandbox. - `WORKSPACE_STATE_RELEASING`: The workspace is being saved after its sandbox  went away.- `WORKSPACE_STATE_DELETING`: The workspace is being deleted. - `WORKSPACE_STATE_FAILED`: The workspace failed.
+     */
+    state?: Workspace_state2 | null;
+    /**
+     * The unique ID of the workspace.
+     */
+    workspaceId?: string | null;
 }
 export interface Write_exec_stdin_request extends AdditionalDataHolder, Parsable {
     /**
@@ -93624,6 +94079,19 @@ export const Webhook_signature_schemeObject = {
     HmacSha256: "hmac-sha256",
     Plaintext: "plaintext",
     DoSignatureV1: "do-signature-v1",
+} as const;
+/**
+ * The state of a workspace.- `WORKSPACE_STATE_CREATING`: The workspace is being created. - `WORKSPACE_STATE_AVAILABLE`: The workspace is ready to attach to a sandbox. - `WORKSPACE_STATE_ATTACHING`: A sandbox is starting with the workspace  attached.- `WORKSPACE_STATE_ATTACHED`: The workspace is attached to a sandbox. - `WORKSPACE_STATE_RELEASING`: The workspace is being saved after its sandbox  went away.- `WORKSPACE_STATE_DELETING`: The workspace is being deleted. - `WORKSPACE_STATE_FAILED`: The workspace failed.
+ */
+export const Workspace_state2Object = {
+    WORKSPACE_STATE_UNSPECIFIED: "WORKSPACE_STATE_UNSPECIFIED",
+    WORKSPACE_STATE_CREATING: "WORKSPACE_STATE_CREATING",
+    WORKSPACE_STATE_AVAILABLE: "WORKSPACE_STATE_AVAILABLE",
+    WORKSPACE_STATE_ATTACHING: "WORKSPACE_STATE_ATTACHING",
+    WORKSPACE_STATE_ATTACHED: "WORKSPACE_STATE_ATTACHED",
+    WORKSPACE_STATE_RELEASING: "WORKSPACE_STATE_RELEASING",
+    WORKSPACE_STATE_DELETING: "WORKSPACE_STATE_DELETING",
+    WORKSPACE_STATE_FAILED: "WORKSPACE_STATE_FAILED",
 } as const;
 /**
  * Lifecycle state of a persistent workspace. `AVAILABLE`: ready to attach to a new session. `ATTACHING`: a session is being created with it. `ATTACHED`: a session is using it. `RELEASING`: the session was removed and the files are being saved. `FAILED`: the workspace could not be saved or created; it keeps its last successful save. `DELETING`: a delete is in progress. States may be added; treat an unknown value as unavailable.

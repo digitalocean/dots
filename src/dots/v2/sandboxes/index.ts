@@ -10,6 +10,8 @@ import { SnapshotsRequestBuilderNavigationMetadata, SnapshotsRequestBuilderReque
 // @ts-ignore
 import { TemplatesRequestBuilderNavigationMetadata, TemplatesRequestBuilderRequestsMetadata, type TemplatesRequestBuilder } from './templates/index.js';
 // @ts-ignore
+import { type WorkspacesRequestBuilder, WorkspacesRequestBuilderNavigationMetadata, WorkspacesRequestBuilderRequestsMetadata } from './workspaces/index.js';
+// @ts-ignore
 import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
 
 /**
@@ -82,6 +84,10 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
     get templates(): TemplatesRequestBuilder;
     /**
+     * The workspaces property
+     */
+    get workspaces(): WorkspacesRequestBuilder;
+    /**
      * Gets an item from the ApiSdk.v2.sandboxes.item collection
      * @param sandbox_id The unique ID of the sandbox.
      * @returns {WithSandbox_ItemRequestBuilder}
@@ -100,7 +106,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      get(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : Promise<SandboxesGetResponse | undefined>;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optionally restore from a `COMPLETE` snapshot (`restore_from_snapshot_id`),attach a persistent workspace (`workspace_id`), set create-time egress(`network`), or attach Spaces/S3 FUSE mounts (`mounts`). Snapshot restorecannot be combined with `workspace_id` or `mounts`.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<SandboxesPostResponse>}
@@ -122,7 +128,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optionally restore from a `COMPLETE` snapshot (`restore_from_snapshot_id`),attach a persistent workspace (`workspace_id`), set create-time egress(`network`), or attach Spaces/S3 FUSE mounts (`mounts`). Snapshot restorecannot be combined with `workspace_id` or `mounts`.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
@@ -198,6 +204,10 @@ export const SandboxesRequestBuilderNavigationMetadata: Record<Exclude<keyof San
     templates: {
         requestsMetadata: TemplatesRequestBuilderRequestsMetadata,
         navigationMetadata: TemplatesRequestBuilderNavigationMetadata,
+    },
+    workspaces: {
+        requestsMetadata: WorkspacesRequestBuilderRequestsMetadata,
+        navigationMetadata: WorkspacesRequestBuilderNavigationMetadata,
     },
 };
 /**

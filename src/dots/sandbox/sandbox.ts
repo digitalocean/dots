@@ -46,6 +46,37 @@ export interface SandboxCreateOptions extends ClientOptions {
     restoreFromSnapshotId?: string;
     /** Egress allow lists and an optional customer VPC. Set at create time only and never returned. */
     network?: SandboxNetwork;
+    /**
+     * Spaces or S3 buckets mounted with FUSE before `create` returns. At most 8, and not with
+     * `restoreFromSnapshotId`. The keys are used for the mount only and are never returned.
+     */
+    mounts?: SandboxMount[];
+}
+
+/** One Spaces or S3 FUSE mount. */
+export interface SandboxMount {
+    /** Where the bucket appears: a plain absolute path below `/workspace`, such as `/workspace/data`. */
+    path: string;
+    /** The bucket name only, not a path or prefix. */
+    bucket: string;
+    /** An `https://` storage endpoint, such as `https://nyc3.digitaloceanspaces.com`. */
+    endpoint: string;
+    accessKey: string;
+    secretKey: string;
+    /** A folder inside the bucket, such as `data/2026`. */
+    prefix?: string;
+    readOnly?: boolean;
+}
+
+/** The outcome of one fork: the new sandbox, or why it did not start. */
+export interface ForkResult {
+    sandbox?: Sandbox;
+    error?: { id: string; message: string };
+    /**
+     * The snapshot the fork started from. You own it and it counts against your snapshot quota:
+     * delete it when you no longer need it.
+     */
+    snapshotId?: string;
 }
 
 /** Create-time egress for a sandbox. At least one of `allowHosts`, `allowIps` or `vpcUuid` is required. */
@@ -76,7 +107,7 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network"];
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
 
 export class Sandbox {
@@ -136,6 +167,11 @@ export class Sandbox {
         if (net && opts.allowInternetAccess === false) {
             throw new SandboxError("Sandbox.create: `allowInternetAccess: false` cannot be combined with `network`");
         }
+        const mounts = opts.mounts;
+        if (mounts?.length) {
+            if (restore !== undefined) throw new SandboxError("Sandbox.create: `mounts` cannot be combined with `restoreFromSnapshotId`");
+            checkMounts(mounts);
+        }
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -144,6 +180,7 @@ export class Sandbox {
                 allowInternetAccess: opts.allowInternetAccess,
                 envVars: opts.envVars ? { additionalData: { ...opts.envVars } } : undefined,
                 restoreFromSnapshotId: restore,
+                mounts: mounts?.length ? mounts.map((m) => ({ ...m })) : undefined,
                 network: net ? { ...net } : undefined,
             }),
         );
@@ -197,6 +234,46 @@ export class Sandbox {
     async pause(): Promise<SandboxInfo> {
         this.info = await pauseSandbox(this.client, this.sandboxId);
         return this.info;
+    }
+
+    /**
+     * Restores this sandbox to one of its own `COMPLETE` snapshots. It keeps its id and is running when this
+     * resolves. Running commands end and in-flight file transfers are cancelled. A sandbox with a workspace
+     * cannot be rolled back.
+     */
+    async rollback(snapshotId: string): Promise<SandboxInfo> {
+        if (!snapshotId?.trim()) throw new SandboxError("Sandbox.rollback: `snapshotId` is required");
+        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).rollback.post({ snapshotId }));
+        this.info = toInfo(res?.sandbox);
+        return this.info;
+    }
+
+    /**
+     * Starts `count` (1 to 4) new sandboxes from the current state of this one, which must be running or
+     * paused. The results come back in order: check each `error`, because one fork can fail while the others
+     * start. Every fork starts from one snapshot that you own: delete it when you no longer need it.
+     * A retry creates new forks.
+     */
+    async fork(count: number): Promise<ForkResult[]> {
+        if (!Number.isInteger(count) || count < 1 || count > 4) {
+            throw new SandboxError("Sandbox.fork: `count` must be a whole number from 1 to 4");
+        }
+        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).fork.post({ count }));
+        return (res?.forks ?? []).map((f): ForkResult => {
+            const s = f.sandbox;
+            if (s?.sandboxId) {
+                const info: SandboxInfo = {
+                    sandboxId: s.sandboxId,
+                    template: this.info.template,
+                    state: (s.state as SandboxState) ?? "SANDBOX_STATE_UNSPECIFIED",
+                    sizeSlug: s.sizeSlug ?? undefined,
+                    createdAt: s.createdAt ?? undefined,
+                    restoredFromSnapshotId: s.snapshotId ?? undefined,
+                };
+                return { sandbox: new Sandbox(this.conn, info), snapshotId: s.snapshotId ?? undefined };
+            }
+            return { error: { id: f.errorEscaped?.id ?? "unknown", message: f.errorEscaped?.message ?? "the fork did not start" } };
+        });
     }
 
     /** Resumes a paused sandbox. */
@@ -313,4 +390,17 @@ async function deleteSandbox(client: DigitalOceanClient, sandboxId: string): Pro
 function requireId(sandboxId: string): string {
     if (!sandboxId?.trim()) throw new SandboxError("`sandboxId` is required");
     return sandboxId;
+}
+
+function checkMounts(mounts: SandboxMount[]): void {
+    if (mounts.length > 8) throw new SandboxError("Sandbox.create: at most 8 `mounts`");
+    mounts.forEach((m, i) => {
+        const where = `Sandbox.create: mounts[${i}]`;
+        if (!m.path?.startsWith("/workspace/") || m.path.includes("..")) {
+            throw new SandboxError(`${where}: \`path\` must be a plain absolute path below /workspace`);
+        }
+        if (!m.bucket?.trim() || m.bucket.includes("/")) throw new SandboxError(`${where}: \`bucket\` must be a bucket name only`);
+        if (!m.endpoint?.startsWith("https://")) throw new SandboxError(`${where}: \`endpoint\` must be an https:// URL`);
+        if (!m.accessKey || !m.secretKey) throw new SandboxError(`${where}: \`accessKey\` and \`secretKey\` are required`);
+    });
 }
