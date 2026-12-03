@@ -7,32 +7,32 @@
  * You should see a server start, the command listed by pid, two lines of its log,
  * a SIGTERM, an empty list, and a short command that finishes with exit 0.
  *
- * Two backend limits to know about:
- *  - Output is only readable while a command runs. commands.run on a command that exits
- *    at once can fail with NotFoundError, so use long-running commands and sleep.
- *  - commands have no working stdin (it answers 404). Use exec.start for stdin (example 4).
+ * Two backend limits: output is only readable while a command runs (commands.run on a command
+ * that exits at once can fail with NotFoundError), and commands have no working stdin
+ * (use exec.start, example 4).
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox. `await using` deletes it at the end.
 await using sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 
-// 1. commands.start returns once the process runs, and it keeps running after that.
+// 2. Start a web server in the background. start() returns once it runs, and it keeps running.
 //    A shell string needs bash: pass "bash" with args ["-lc", "..."].
 const server = await sbx.commands.start("bash", {
     args: ["-lc", "python3 -u -m http.server 8000 2>&1"],
     cwd: "/tmp",
 });
-console.log(`started   pid ${server.pid}`);
+console.log(`2. started pid ${server.pid}`);
 
-// 2. list shows what is running. Look it up by pid.
+// 3. List what is running.
 const running = await sbx.commands.list();
-for (const c of running) console.log(`list      pid ${c.pid}  ${c.cmd}`);
+for (const c of running) console.log(`3. list: pid ${c.pid}  ${c.cmd}`);
 
-// 3. Attach by pid and read output. An attach shows what the command prints from then on,
-//    not what it printed before, so attach first and make the server log afterwards.
-const attached = sbx.commands.connect(server.pid); // no request; just a handle
+// 4. Attach by pid and read two log lines. An attach shows output from now on, not what was
+//    printed before, so attach first and make the server log afterwards.
+const attached = sbx.commands.connect(server.pid); // no request, just a handle
 const lines: string[] = [];
 const reader = (async () => {
     for await (const event of attached.stream()) {
@@ -45,15 +45,15 @@ const reader = (async () => {
 await new Promise((r) => setTimeout(r, 1000));
 await sbx.exec("curl -s -o /dev/null http://localhost:8000/; curl -s -o /dev/null http://localhost:8000/missing", { check: true });
 await reader;
-for (const line of lines) console.log(`output    ${line.split("\n")[0]}`);
+for (const line of lines) console.log(`4. output: ${line.split("\n")[0]}`);
 
-// 4. Stop it. kill sends SIGTERM by default; SIGKILL is the other choice.
+// 5. Stop the server. kill sends SIGTERM by default; SIGKILL is the other choice.
 await server.kill("SIGTERM");
 await new Promise((r) => setTimeout(r, 1000));
-console.log(`killed    running now: ${(await sbx.commands.list()).length}`);
+console.log(`5. killed, running now: ${(await sbx.commands.list()).length}`);
 
-// 5. wait collects the output and exit code of a command that finishes. It reads from the
-//    moment it attaches, so the command sleeps first.
+// 6. Start a command that finishes, and wait for its output and exit code. It sleeps first
+//    because wait() reads from the moment it attaches.
 const job = await sbx.commands.start("bash", { args: ["-lc", "sleep 1; echo working; sleep 2; echo done"] });
-const result = await job.wait({ onStdout: (text) => process.stdout.write(`[live]    ${text}`) });
-console.log(`finished  exit ${result.exitCode}, ${result.stdout.split("\n").filter(Boolean).length} lines`);
+const result = await job.wait({ onStdout: (text) => process.stdout.write(`   [live] ${text}`) });
+console.log(`6. finished, exit ${result.exitCode}`);

@@ -14,57 +14,57 @@
  */
 import { Sandbox, Snapshot } from "../../src/dots/sandbox/index.js";
 
-/** The three files this example plays with, as one line: `keep.txt=...  remove-me.txt=...  new.txt=...`. */
-async function files(sbx: Sandbox): Promise<string> {
-    const r = await sbx.exec(
-        'for f in keep.txt remove-me.txt new.txt; do printf "%s=%s  " "$f" "$(cat /workspace/$f 2>/dev/null || echo "(missing)")"; done',
-        { check: true },
-    );
-    return r.stdout.trim();
-}
-
-function expect(label: string, actual: string, wanted: string): void {
-    if (actual !== wanted) throw new Error(`${label}: expected "${wanted}" but got "${actual}"`);
-}
-
-// 1. Create the sandbox.
-console.log("1. create a sandbox");
+// 1. Create the sandbox and write two files. The finally block deletes it.
+console.log("1. create a sandbox with keep.txt and remove-me.txt");
 const sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 let snapshot: Snapshot | undefined;
 try {
-    console.log(`   sandbox ${sbx.sandboxId}`);
     await sbx.exec("echo original > /workspace/keep.txt && echo doomed > /workspace/remove-me.txt", { check: true });
-    const before = await files(sbx);
-    console.log(`   state     ${before}`);
+    const before = await sbx.exec(
+        'for f in keep.txt remove-me.txt new.txt; do printf "%s=%s  " "$f" "$(cat /workspace/$f 2>/dev/null || echo "(missing)")"; done',
+        { check: true },
+    );
+    console.log(`   sandbox ${sbx.sandboxId}`);
+    console.log(`   state: ${before.stdout.trim()}`);
 
-    // 2. Snapshot it. The snapshot is what we will roll back to.
+    // 2. Snapshot it. This is the state we will roll back to.
     console.log("2. create a snapshot and wait until it is ready");
     snapshot = await sbx.createSnapshot({ name: `example-${Date.now().toString(36)}`, ttl: "1h" });
     process.once("SIGINT", () => void Snapshot.delete(snapshot!.snapshotId).finally(() => process.exit(130)));
     await snapshot.waitUntilReady();
-    console.log(`   snapshot ${snapshot.snapshotId}  state ${snapshot.state}`);
+    console.log(`   snapshot ${snapshot.snapshotId}, state ${snapshot.state}`);
 
-    // 3. Change things: edit one file, delete another, add a new one.
+    // 3. Make changes: edit one file, delete another, add a new one.
     console.log("3. make changes");
     await sbx.exec("echo changed > /workspace/keep.txt && rm /workspace/remove-me.txt && echo added > /workspace/new.txt", { check: true });
 
-    // 4. The changes are there.
-    console.log("4. verify the changes are there");
-    const changed = await files(sbx);
-    console.log(`   state     ${changed}`);
-    expect("after the changes", changed, "keep.txt=changed  remove-me.txt=(missing)  new.txt=added");
+    // 4. Check the changes are there.
+    console.log("4. check the changes are there");
+    const changed = await sbx.exec(
+        'for f in keep.txt remove-me.txt new.txt; do printf "%s=%s  " "$f" "$(cat /workspace/$f 2>/dev/null || echo "(missing)")"; done',
+        { check: true },
+    );
+    console.log(`   state: ${changed.stdout.trim()}`);
+    if (changed.stdout.trim() !== "keep.txt=changed  remove-me.txt=(missing)  new.txt=added") {
+        throw new Error(`the changes are not there: ${changed.stdout.trim()}`);
+    }
 
     // 5. Roll back. The sandbox keeps its id.
     console.log("5. roll back to the snapshot");
     const info = await sbx.rollback(snapshot.snapshotId);
     console.log(`   same id ${info.sandboxId === sbx.sandboxId}, state ${info.state}, restored from ${info.restoredFromSnapshotId ?? "unknown"}`);
 
-    // 6. The changes are gone: the files are as they were when the snapshot was taken.
-    console.log("6. verify the changes are gone");
-    const restored = await files(sbx);
-    console.log(`   state     ${restored}`);
-    expect("after the rollback", restored, before);
+    // 6. Check the changes are gone: the files are as they were when the snapshot was taken.
+    console.log("6. check the changes are gone");
+    const restored = await sbx.exec(
+        'for f in keep.txt remove-me.txt new.txt; do printf "%s=%s  " "$f" "$(cat /workspace/$f 2>/dev/null || echo "(missing)")"; done',
+        { check: true },
+    );
+    console.log(`   state: ${restored.stdout.trim()}`);
+    if (restored.stdout.trim() !== before.stdout.trim()) {
+        throw new Error(`the rollback did not restore the files: ${restored.stdout.trim()}`);
+    }
     console.log("   ok: the sandbox is back to its snapshot state");
 } finally {
     // 7. and 8. Clean up: the snapshot costs storage and the sandbox bills while it exists.

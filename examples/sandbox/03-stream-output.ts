@@ -10,21 +10,23 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox. `await using` deletes it at the end.
 await using sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 
-// 1. onStdout runs for each chunk as it arrives. The result still holds all of it at the end.
-console.log("--- onStdout callback");
-const loop = 'for i in 1 2 3; do echo "tick $i"; sleep 1; done';
-const result = await sbx.exec(loop, { onStdout: (text) => process.stdout.write(`[live] ${text}`) });
-console.log(`done, exit ${result.exitCode}, ${result.stdout.split("\n").filter(Boolean).length} lines collected`);
+// 2. onStdout runs for each chunk as it arrives. The result still holds all the output at the end.
+console.log("2. onStdout callback");
+const result = await sbx.exec('for i in 1 2 3; do echo "tick $i"; sleep 1; done', {
+    onStdout: (text) => process.stdout.write(`   [live] ${text}`),
+});
+console.log(`   done, exit ${result.exitCode}`);
 
-// 2. exec.start gives a session. Iterate it to see every event: started, stdout, stderr, exit.
-console.log("--- event stream");
+// 3. exec.start gives a session. Loop over it to see every event.
+console.log("3. event stream");
 const session = await sbx.exec.start(["bash", "-c", "echo to-stdout; echo to-stderr >&2; sleep 1; echo more"]);
 for await (const event of session) {
-    if (event.type === "started") console.log(`started   exec id ${event.execId}`);
-    else if (event.type === "stdout") console.log(`stdout    ${JSON.stringify(event.text)}`);
-    else if (event.type === "stderr") console.log(`stderr    ${JSON.stringify(event.text)}`);
-    else console.log(`exit      code ${event.exitCode} after ${event.durationMs} ms`);
+    if (event.type === "started") console.log(`   started  exec id ${event.execId}`);
+    else if (event.type === "stdout") console.log(`   stdout   ${JSON.stringify(event.text)}`);
+    else if (event.type === "stderr") console.log(`   stderr   ${JSON.stringify(event.text)}`);
+    else console.log(`   exit     code ${event.exitCode} after ${event.durationMs} ms`);
 }

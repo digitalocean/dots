@@ -9,17 +9,18 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
-// create() returns once the sandbox is running. `await using` deletes it when the script ends,
-// even when something throws (TypeScript 5.2 or later).
+// 1. Create a sandbox. It is running when create() returns, and `await using` deletes it
+//    when the script ends, even if a step fails.
 await using sbx = await Sandbox.create();
-console.log(`sandbox ${sbx.sandboxId} is ${sbx.state}`);
-// Ctrl-C: delete the sandbox, then quit.
+console.log(`1. sandbox ${sbx.sandboxId} is ${sbx.state}`);
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 
+// 2. Run a command and print what it wrote.
 const hello = await sbx.exec("echo 'Hello from a sandbox'");
-console.log(hello.stdout.trim());
+console.log(`2. ${hello.stdout.trim()}`);
 
+// 3. Run another one and look at how it finished.
 const uname = await sbx.exec("uname -a");
-console.log(uname.stdout.trim());
-console.log(`exit code: ${uname.exitCode}`);
-console.log(`ok: ${uname.ok}`);
+console.log(`3. ${uname.stdout.trim()}`);
+console.log(`   exit code: ${uname.exitCode}`);
+console.log(`   ok: ${uname.ok}`);

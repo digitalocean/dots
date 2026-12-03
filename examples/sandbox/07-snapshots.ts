@@ -10,32 +10,39 @@
  */
 import { NotFoundError, Sandbox, Snapshot } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox and put a file in it. `await using` deletes the sandbox at the end.
 await using sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 await sbx.exec("echo 'state to keep' > /tmp/marker.txt", { check: true });
+console.log(`1. sandbox ${sbx.sandboxId}`);
 
-// Names are 1 to 63 characters: lowercase letters, digits, hyphens. Make it unique.
-const name = `example-${Date.now().toString(36)}`;
-const snapshot = await sbx.createSnapshot({ name, ttl: "1h" }); // ttl is optional
-let snapshotId: string | undefined = snapshot.snapshotId;
+// 2. Take a snapshot. The name is 1 to 63 lowercase letters, digits or hyphens, so add a suffix.
+//    ttl is optional: the snapshot expires after that long.
+const snapshot = await sbx.createSnapshot({ name: `example-${Date.now().toString(36)}`, ttl: "1h" });
 process.once("SIGINT", () => void Snapshot.delete(snapshot.snapshotId).finally(() => process.exit(130)));
 try {
-    console.log(`created   ${snapshot.snapshotId}  state ${snapshot.state}`);
-    await snapshot.waitUntilReady(); // polls until complete, throws if it fails
-    console.log(`ready     state ${snapshot.state}, size ${snapshot.info.sizeBytes ?? "unknown"} bytes`);
+    console.log(`2. created ${snapshot.snapshotId}, state ${snapshot.state}`);
 
+    // 3. Wait until it is complete. This throws if the snapshot fails.
+    await snapshot.waitUntilReady();
+    console.log(`3. ready: state ${snapshot.state}, size ${snapshot.info.sizeBytes ?? "unknown"} bytes`);
+
+    // 4. Fetch it again by id.
     const fetched = await Snapshot.get(snapshot.snapshotId);
-    console.log(`get       name ${fetched.name}, state ${fetched.state}`);
+    console.log(`4. get: name ${fetched.name}, state ${fetched.state}`);
 
+    // 5. List the snapshots of this sandbox.
     try {
         let mine = false;
-        for await (const s of Snapshot.list({ sandboxId: sbx.sandboxId })) mine ||= s.snapshotId === snapshot.snapshotId;
-        console.log(`list      found in list: ${mine}`);
+        for await (const s of Snapshot.list({ sandboxId: sbx.sandboxId })) {
+            if (s.snapshotId === snapshot.snapshotId) mine = true;
+        }
+        console.log(`5. list: found in list: ${mine}`);
     } catch (err) {
         if (!(err instanceof NotFoundError)) throw err;
-        console.log(`list      Snapshot.list is not available yet (requestId ${err.requestId ?? "none"})`);
+        console.log(`5. Snapshot.list is not available yet (requestId ${err.requestId ?? "none"})`);
     }
 } finally {
-    if (snapshotId) console.log(`delete    deleted: ${await Snapshot.delete(snapshotId)}`);
-    snapshotId = undefined;
+    // 6. Delete the snapshot, also when a step above failed.
+    console.log(`6. delete: deleted ${await Snapshot.delete(snapshot.snapshotId)}`);
 }

@@ -63,7 +63,7 @@ try {
     // 4. List the read-write mount: the file is there.
     console.log("4. list the read-write mount");
     const listing = await sbx.exec(`ls -la ${RW}`, { check: true });
-    console.log(listing.stdout.trimEnd().replace(/^/gm, "   "));
+    console.log(listing.stdout.trimEnd());
     if (!listing.stdout.includes(name)) throw new Error(`${name} is not in the listing`);
 
     // 5. Delete the file from the read-write mount and check it is gone.

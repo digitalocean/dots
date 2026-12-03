@@ -17,45 +17,40 @@ import {
     Snapshot,
 } from "../../src/dots/sandbox/index.js";
 
-function show(label: string, err: unknown): void {
-    if (err instanceof SandboxError) {
-        console.log(`${label}\n  ${err.constructor.name}: ${err.message}`);
-        console.log(`  status ${err.status}, code ${err.code ?? "none"}, requestId ${err.requestId ?? "none"}`);
-    } else {
-        throw err; // not an SDK error: a bug in your code, so do not hide it
-    }
-}
-
 // 1. NotFoundError (404): no sandbox has this id.
 try {
     await Sandbox.get("00000000-0000-0000-0000-000000000000");
 } catch (err) {
     if (!(err instanceof NotFoundError)) throw err;
-    show("1. get a sandbox that does not exist", err);
+    console.log(`1. ${err.constructor.name}: ${err.message}`);
+    console.log(`   status ${err.status}, code ${err.code ?? "none"}, requestId ${err.requestId ?? "none"}`);
 }
 
-// 2. InvalidRequestError (400 or 422): the API rejects the values. An unknown size is one way.
+// 2. InvalidRequestError (400 or 422): the API rejects the values. An unknown size does it.
 try {
     await Sandbox.create({ size: "not-a-real-size" });
     console.log("2. the API accepted the size (unexpected)");
 } catch (err) {
     if (!(err instanceof InvalidRequestError)) throw err;
-    show("2. create with an invalid size", err);
+    console.log(`2. ${err.constructor.name}: ${err.message}`);
+    console.log(`   status ${err.status}, code ${err.code ?? "none"}, requestId ${err.requestId ?? "none"}`);
 }
 
 // 3. A mistake the SDK catches before sending anything is a plain SandboxError (status 0).
-//    The base class catches every error the SDK raises.
+//    SandboxError is the base class, so it catches every error the SDK raises.
 try {
     await Snapshot.create("any-id", { name: "Bad Name" });
 } catch (err) {
     if (!(err instanceof SandboxError)) throw err;
-    show("3. a bad snapshot name (checked before the request)", err);
+    console.log(`3. ${err.constructor.name}: ${err.message}`);
+    console.log(`   status ${err.status}, code ${err.code ?? "none"}, requestId ${err.requestId ?? "none"}`);
 }
 
-// 4. AuthenticationError (401): a wrong token. Passed to this call only.
+// 4. AuthenticationError (401): a wrong token, passed to this one call only.
 try {
     await Sandbox.get("00000000-0000-0000-0000-000000000000", { token: "not-a-real-token" });
 } catch (err) {
     if (!(err instanceof AuthenticationError)) throw err;
-    show("4. a wrong token", err);
+    console.log(`4. ${err.constructor.name}: ${err.message}`);
+    console.log(`   status ${err.status}, code ${err.code ?? "none"}, requestId ${err.requestId ?? "none"}`);
 }

@@ -183,13 +183,13 @@ Try this: `Sandbox.list({ state: "SANDBOX_STATE_PAUSED" })`.
 ## 6. Files
 
 ```ts
-await sbx.files.write("/tmp/demo/hello.txt", "hello\n");
-await sbx.files.readText("/tmp/demo/hello.txt");
-await sbx.files.list("/tmp/demo");   // also exists, makeDir, move, remove
+await sbx.files.write("/workspace/demo/hello.txt", "hello\n");
+await sbx.files.readText("/workspace/demo/hello.txt");
+await sbx.files.list("/workspace/demo");   // also exists, makeDir, move, remove
 ```
 
-Outside `/workspace` the `files` calls fail (see known issues), and this script writes to `/tmp`. The script catches
-`ConflictError` and `NotFoundError`, prints "The files API is not available on this
+Outside `/workspace` the `files` calls fail (see known issues), so this script writes to `/workspace`. The script catches
+`ConflictError`, `NotFoundError` and `PermissionDeniedError`, prints "The files API is not available on this
 template yet", and shows the same idea with `exec`: it sends the content as base64 in an
 environment variable, so quoting never breaks it.
 

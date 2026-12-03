@@ -9,25 +9,26 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
-const COUNT = 3;
+// 1. Keep every sandbox we create in a list, so the finally block can delete all of them.
 const created: Sandbox[] = [];
-const killAll = () => Promise.allSettled(created.map((s) => s.kill()));
-process.once("SIGINT", () => void killAll().finally(() => process.exit(130)));
-
+process.once("SIGINT", () => void Promise.allSettled(created.map((s) => s.kill())).finally(() => process.exit(130)));
 const started = Date.now();
 try {
-    // Each task creates its own sandbox, runs a command and returns a line of text.
+    // 2. Start three tasks at once. Each creates its own sandbox and runs a command in it.
     const lines = await Promise.all(
-        Array.from({ length: COUNT }, async (_, i) => {
+        [0, 1, 2].map(async (i) => {
             const sbx = await Sandbox.create();
-            created.push(sbx); // remembered so the finally block can delete it
+            created.push(sbx);
             const result = await sbx.exec(`echo "worker ${i} on $(hostname)"`, { check: true });
             return `${sbx.sandboxId}: ${result.stdout.trim()}`;
         }),
     );
-    for (const line of lines) console.log(line);
-    console.log(`${COUNT} sandboxes in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+
+    // 3. Print what each one said.
+    for (const line of lines) console.log(`3. ${line}`);
+    console.log(`   3 sandboxes in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 } finally {
-    await killAll();
-    console.log(`deleted ${created.length} sandboxes`);
+    // 4. Delete them all, also when a task failed.
+    await Promise.allSettled(created.map((s) => s.kill()));
+    console.log(`4. deleted ${created.length} sandboxes`);
 }

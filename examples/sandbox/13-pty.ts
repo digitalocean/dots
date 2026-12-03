@@ -11,13 +11,14 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox. `await using` deletes it at the end.
 await using sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 
-// pty makes exec.start run bash in a terminal. Leave out the command for the default shell.
+// 2. Start bash in a terminal. Leave out the command to get the default shell.
 const session = await sbx.exec.start("bash", { pty: { rows: 24, cols: 80, term: "xterm-256color" } });
 
-// Read in the background and print what arrives. A session has one reader.
+// 3. Read in the background and print what arrives. A session has only one reader.
 let output = "";
 const reader = (async () => {
     for await (const event of session) {
@@ -30,19 +31,15 @@ const reader = (async () => {
     }
 })();
 
-const waitFor = async (text: string) => {
-    for (let i = 0; i < 100 && !output.includes(text); i++) await new Promise((r) => setTimeout(r, 100));
-};
-
-// Write a command line, ending with a newline like a key press.
+// 4. Type a command, ending with a newline like a key press, and wait up to 10 s for the answer.
 await session.writeStdin("echo size: $(stty size)\n");
-await waitFor("size: 24 80");
+for (let i = 0; i < 100 && !output.includes("size: 24 80"); i++) await new Promise((r) => setTimeout(r, 100));
 
-// resize changes the terminal; the shell sees the new size.
+// 5. Resize the terminal. The shell sees the new size.
 await session.resize(40, 120);
 await session.writeStdin("echo size: $(stty size)\n");
-await waitFor("size: 40 120");
+for (let i = 0; i < 100 && !output.includes("size: 40 120"); i++) await new Promise((r) => setTimeout(r, 100));
 
-// Close: exit the shell, then wait for the stream to end.
+// 6. Exit the shell, then wait for the stream to end.
 await session.writeStdin("exit\n");
 await reader;
