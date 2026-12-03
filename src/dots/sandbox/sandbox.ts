@@ -20,12 +20,15 @@ import { createExec, type ExecCallable } from "./exec.js";
 import { Files } from "./files.js";
 import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
+import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
 /** The private `Sandbox` constructor, for the paginator in this module. */
 type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
+
+export type { GetMetricsOptions, Metric };
 
 /** Template used when `template` is omitted. */
 export const DEFAULT_TEMPLATE = "coding-base";
@@ -238,6 +241,14 @@ export class Sandbox {
     async getInfo(): Promise<SandboxInfo> {
         this.info = await fetchInfo(this.client, this.sandboxId);
         return this.info;
+    }
+
+    /**
+     * Returns E2B-shaped host metrics from Insights PromQL.
+     * The token needs `insights:read` or `monitoring:read`.
+     */
+    async getMetrics(opts: GetMetricsOptions): Promise<Metric[]> {
+        return getMetrics(this.client, this.sandboxId, opts, this.conn.region);
     }
 
     /** True when the sandbox is running right now. Reads the API. */
