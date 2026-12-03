@@ -146,6 +146,16 @@ describe("Sandbox", () => {
         for (const n of [0, 5, 1.5]) await expect(sb.fork(n)).rejects.toBeInstanceOf(SandboxError);
     });
 
+    it("fork defaults to one copy", async () => {
+        api().post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb" }).reply(201, { sandbox: raw("sb-1") });
+        const sb = await Sandbox.create(OPTS);
+        api()
+            .post("/v2/sandboxes/sb-1/fork", { count: 1 })
+            .reply(201, { forks: [{ sandbox: { sandbox_id: "sb-2", state: "SANDBOX_STATE_RUNNING", snapshot_id: "snap-9" } }] });
+        expect(await sb.fork()).toHaveLength(1);
+        expect(nock.isDone()).toBe(true);
+    });
+
     it("rejects an empty template and unsupported options before sending", async () => {
         await expect(Sandbox.create({ ...OPTS, template: " " })).rejects.toThrow(/template/);
         await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as any)).rejects.toThrow(/unsupported option timeoutMs/);

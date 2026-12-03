@@ -442,7 +442,7 @@ Restores the sandbox to one of its own `COMPLETE` snapshots. It keeps its id and
 ## 21. Fork
 
 ```ts
-const forks = await sbx.fork(2); // 1 to 4
+const forks = await sbx.fork(2); // 1 to 4, default 1
 for (const f of forks) console.log(f.sandbox?.sandboxId ?? f.error);
 ```
 

@@ -249,12 +249,12 @@ export class Sandbox {
     }
 
     /**
-     * Starts `count` (1 to 4) new sandboxes from the current state of this one, which must be running or
+     * Starts `count` (1 to 4, default 1) new sandboxes from the current state of this one, which must be running or
      * paused. The results come back in order: check each `error`, because one fork can fail while the others
      * start. Every fork starts from one snapshot that you own: delete it when you no longer need it.
      * A retry creates new forks.
      */
-    async fork(count: number): Promise<ForkResult[]> {
+    async fork(count = 1): Promise<ForkResult[]> {
         if (!Number.isInteger(count) || count < 1 || count > 4) {
             throw new SandboxError("Sandbox.fork: `count` must be a whole number from 1 to 4");
         }
