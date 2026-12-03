@@ -8,7 +8,7 @@
  * request succeed in the second, and a secret read back inside the sandbox.
  *
  * allowInternetAccess: false limits egress to the platform file-transfer host. A bare
- * sandbox takes only this on/off switch; host allowlists need an agent sandbox.
+ * sandbox takes only this on/off switch; host allowlists are in 19-egress.ts.
  * This SDK has no separate `secrets` option for a bare sandbox: envVars are the secrets.
  * The API never returns them, so read them inside the sandbox.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.

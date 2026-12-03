@@ -68,6 +68,8 @@ npx tsx check.ts && rm check.ts
 | [`15-network.ts`](15-network.ts) | No internet (`allowInternetAccess: false`) vs default, and `envVars` as secrets |
 | [`16-client.ts`](16-client.ts) | `SandboxClient` with a token and API address from the environment |
 | [`17-shell.ts`](17-shell.ts) | `sbx.shell()`: an interactive shell on your own terminal, returns the exit code |
+| [`18-restore.ts`](18-restore.ts) | `restoreFromSnapshotId`: start a new sandbox from a snapshot |
+| [`19-egress.ts`](19-egress.ts) | `network.allowHosts` / `allowIps`: a sandbox that reaches only the hosts you name |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -368,7 +370,7 @@ await open.exec('echo "API_SECRET is $API_SECRET"');
 With `allowInternetAccess: false` the sandbox can run commands but outbound requests fail
 (curl reports `CONNECT tunnel failed, response 403`). A default sandbox reaches the internet.
 `envVars` are the way to pass secrets: the API never returns them, so read them inside the
-sandbox. A bare sandbox takes only this on/off switch; host allowlists need an agent sandbox,
+sandbox. A bare sandbox takes only this on/off switch; host allowlists are in `19-egress.ts`,
 and this SDK has no separate `secrets` option for a bare sandbox.
 
 Expected: `exec works without internet`, a failing `curl`, `HTTP 200` for the default one, and
@@ -409,6 +411,22 @@ are forwarded. Your terminal is restored when the shell ends, also on errors. It
 shell's exit code; a non-zero code is not an error. It needs a real TTY and throws
 `SandboxError` ("shell requires a local TTY") in a pipe. Options: `argv`, `cwd`, `envVars`,
 `timeoutSeconds`, `rows`, `cols`, `term`.
+
+## 18. Restore from a snapshot
+
+```ts
+const copy = await Sandbox.create({ restoreFromSnapshotId: snapshot.snapshotId });
+```
+
+Starts a sandbox from a `COMPLETE` snapshot of your team: the memory and boot disk come back as they were. `size` must match the snapshot's source sandbox (pass it if the source did not use the default), and `envVars` must be empty because the snapshot keeps its environment. The example writes a file, takes a snapshot, restores it and reads the file back. Expect `file      from the first sandbox`.
+
+## 19. Egress allow lists
+
+```ts
+const sbx = await Sandbox.create({ network: { allowHosts: ["api.github.com"], allowIps: ["203.0.113.10"] } });
+```
+
+`network` limits where the sandbox can connect. A non-empty `allowHosts` (domains such as `api.github.com` or `*.example.com`) or `allowIps` (exact addresses) turns on a default-deny proxy; the platform file-transfer host stays reachable. `vpcUuid` and `subnetUuid` route egress through one of your VPCs. It is set at create time only and is not returned by `Sandbox.get`. It cannot be combined with `allowInternetAccess: false`; the SDK refuses that before sending. Expect `HTTP 200` for the allowed host and a failed `curl` (exit 56) for any other.
 
 Expected: a prompt; try `ls /workspace`, then `exit`, then `shell exited with 0`.
 
