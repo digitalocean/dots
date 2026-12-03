@@ -70,6 +70,9 @@ npx tsx check.ts && rm check.ts
 | [`17-shell.ts`](17-shell.ts) | `sbx.shell()`: an interactive shell on your own terminal, returns the exit code |
 | [`18-restore.ts`](18-restore.ts) | `restoreFromSnapshotId`: start a new sandbox from a snapshot |
 | [`19-egress.ts`](19-egress.ts) | `network.allowHosts` / `allowIps`: a sandbox that reaches only the hosts you name |
+| [`20-rollback.ts`](20-rollback.ts) | `sbx.rollback(snapshotId)`: put a sandbox back to a snapshot, same id |
+| [`21-fork.ts`](21-fork.ts) | `sbx.fork(count)`: start copies of a sandbox from its current state |
+| [`22-mounts.ts`](22-mounts.ts) | `mounts`: a Spaces or S3 bucket mounted with FUSE (needs a bucket and keys) |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -427,6 +430,33 @@ const sbx = await Sandbox.create({ network: { allowHosts: ["api.github.com"], al
 ```
 
 `network` limits where the sandbox can connect. A non-empty `allowHosts` (domains such as `api.github.com` or `*.example.com`) or `allowIps` (exact addresses) turns on a default-deny proxy; the platform file-transfer host stays reachable. `vpcUuid` and `subnetUuid` route egress through one of your VPCs. It is set at create time only and is not returned by `Sandbox.get`. It cannot be combined with `allowInternetAccess: false`; the SDK refuses that before sending. Expect `HTTP 200` for the allowed host and a failed `curl` (exit 56) for any other.
+
+## 20. Roll back
+
+```ts
+const info = await sbx.rollback(snapshot.snapshotId);
+```
+
+Restores the sandbox to one of its own `COMPLETE` snapshots. It keeps its id and is running when the call resolves; the boot disk and memory come from the snapshot and the environment variables are the current ones. Running commands end and in-flight file transfers are cancelled. The snapshot must be from this sandbox, and a sandbox with a workspace cannot be rolled back. The example changes a file, rolls back and shows the original again.
+
+## 21. Fork
+
+```ts
+const forks = await sbx.fork(2); // 1 to 4
+for (const f of forks) console.log(f.sandbox?.sandboxId ?? f.error);
+```
+
+Starts `count` new sandboxes from the current state of a running or paused sandbox. Every fork starts from one snapshot (`snapshotId` on each result) that you own: it counts against your snapshot quota until you delete it with `Snapshot.delete`, and deleting it does not affect the forks. A fork that cannot start is an `error` in its place while the others start, so check each one. A retry creates new forks. The source cannot have a workspace. The example forks twice, reads the same file in both and cleans up.
+
+## 22. Mounts
+
+```ts
+await Sandbox.create({
+    mounts: [{ path: "/workspace/data", bucket: "my-bucket", endpoint: "https://nyc3.digitaloceanspaces.com", accessKey, secretKey, readOnly: true }],
+});
+```
+
+Mounts a Spaces or S3 bucket with FUSE before `create` returns. Up to 8. `path` is a plain absolute path below `/workspace`, `bucket` is the name only, `endpoint` is an `https://` URL and `prefix` limits the mount to a folder. The keys are used for the mount only and are never returned. Your team must be enrolled for S3 mounts, and `mounts` cannot be combined with `restoreFromSnapshotId`. The example needs `SPACES_BUCKET`, `SPACES_ENDPOINT`, `SPACES_ACCESS_KEY` and `SPACES_SECRET_KEY`, and exits with a note when they are not set.
 
 Expected: a prompt; try `ls /workspace`, then `exit`, then `shell exited with 0`.
 
