@@ -162,6 +162,18 @@ describe("Sandbox exec", () => {
         expect(err.status).toBe(429);
     });
 
+    it("a stream error envelope carries the stream's x-request-id", async () => {
+        const sb = await sandbox();
+        api()
+            .post(EXEC)
+            .reply(200, JSON.stringify({ error: { http_code: 500, message: "reset" } }) + "\n", {
+                ...JSON_TYPE,
+                "x-request-id": "req-1",
+            });
+        const err = await sb.exec.run("x").catch((e) => e);
+        expect(err.requestId).toBe("req-1");
+    });
+
     it("a stream that ends before the exit event is an error, not a guess", async () => {
         const sb = await sandbox();
         execReply(line({ stdout: b64("partial") }));

@@ -362,6 +362,7 @@ export class Command {
 
   private async *attach(signal?: AbortSignal): AsyncGenerator<CommandEvent> {
     let body: ReadableStream<Uint8Array>;
+    let requestId: string | undefined;
     try {
       const request = await prepareRequest(
         HttpMethod.GET,
@@ -377,6 +378,7 @@ export class Command {
         { ...this.conn.transport, signal },
       );
       body = response.body!;
+      requestId = response.headers.get("x-request-id") ?? undefined;
     } catch (err) {
       const converted = toSandboxError(err);
       if (converted instanceof NotFoundError) {
@@ -394,7 +396,12 @@ export class Command {
     const err = new TextDecoder();
     try {
       for await (const raw of readJsonObjects(body, signal)) {
-        const event = toEvent(raw as RawCommandEnvelope | undefined, out, err);
+        const event = toEvent(
+          raw as RawCommandEnvelope | undefined,
+          out,
+          err,
+          requestId,
+        );
         if (!event) continue;
         if (event.type === "exit") {
           const tailOut = out.decode();
@@ -430,12 +437,16 @@ function toEvent(
   raw: RawCommandEnvelope | undefined,
   out: Utf8Decoder,
   err: Utf8Decoder,
+  requestId?: string,
 ): CommandEvent | undefined {
   if (raw?.error) {
     const e = raw.error;
+    // The envelope has no request ID: it comes from the stream response header.
     throw errorForStatus(
       Number(e.http_code ?? 0),
       e.message ?? "the command stream failed",
+      undefined,
+      requestId,
     );
   }
   const r = raw?.result;

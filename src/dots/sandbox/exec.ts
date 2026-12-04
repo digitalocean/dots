@@ -261,6 +261,7 @@ export class Exec {
         watchdog?.reset();
 
         let stream: ReadableStream<Uint8Array>;
+        let requestId: string | undefined;
         try {
             const request = await prepareRequest(
                 HttpMethod.POST,
@@ -282,6 +283,7 @@ export class Exec {
                 );
             }
             stream = response.body!;
+            requestId = response.headers.get("x-request-id") ?? undefined;
         } catch (err) {
             outer?.removeEventListener("abort", onAbort);
             watchdog?.stop();
@@ -298,6 +300,7 @@ export class Exec {
                 watchdog?.stop();
             },
             watchdog,
+            requestId,
         );
         if (interactive) await session.readUntilStarted();
         return session;
@@ -328,8 +331,9 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
         private readonly controller: AbortController,
         private readonly cleanup: () => void,
         private readonly watchdog?: Watchdog,
+        requestId?: string,
     ) {
-        this.source = toEvents(readJsonObjects(body, controller.signal, () => watchdog?.reset()));
+        this.source = toEvents(readJsonObjects(body, controller.signal, () => watchdog?.reset()), requestId);
     }
 
     /**
@@ -564,13 +568,14 @@ interface RawEnvelope {
 }
 
 /** Decodes `{result}` / `{error}` envelopes into events. Keepalives and unknown events are dropped. */
-async function* toEvents(objects: AsyncGenerator<unknown>): AsyncGenerator<ExecEvent> {
+async function* toEvents(objects: AsyncGenerator<unknown>, requestId?: string): AsyncGenerator<ExecEvent> {
     const out = new TextDecoder();
     const err = new TextDecoder();
     for await (const raw of objects as AsyncGenerator<RawEnvelope | undefined>) {
         if (raw?.error) {
             const e = raw.error;
-            throw errorForStatus(Number(e.http_code ?? 0), e.message ?? "the exec stream failed");
+            // The envelope has no request ID: it comes from the stream response header.
+            throw errorForStatus(Number(e.http_code ?? 0), e.message ?? "the exec stream failed", undefined, requestId);
         }
         const r = raw?.result;
         if (!r) continue;

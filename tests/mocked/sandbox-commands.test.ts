@@ -235,6 +235,15 @@ describe("Sandbox commands", () => {
         expect(err.status).toBe(404);
     });
 
+    it("a stream error envelope carries the stream's x-request-id", async () => {
+        const sb = await sandbox();
+        api()
+            .get(`/v2/sandboxes/${ID}/commands/42/stream`)
+            .reply(200, JSON.stringify({ error: { http_code: 500, message: "reset" } }) + "\n", { "x-request-id": "req-1" });
+        const err = await sb.commands.connect(42).wait().catch((e) => e);
+        expect(err.requestId).toBe("req-1");
+    });
+
     it("stream text keeps a character split across chunks", async () => {
         const sb = await sandbox();
         const snowman = Buffer.from("☃"); // 3 bytes in UTF-8
