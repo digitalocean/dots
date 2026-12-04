@@ -23,6 +23,9 @@ export class SandboxError extends Error {
         super(message);
         this.name = new.target.name;
     }
+
+    /** The file transfer this failure belongs to, when it happened after the transfer started. Quote it to support. */
+    transferId?: string;
 }
 
 /** No token, or 401. */
@@ -35,6 +38,8 @@ export class NotFoundError extends SandboxError {}
 export class InvalidRequestError extends SandboxError {}
 /** 409: the sandbox state conflicts with the request. */
 export class ConflictError extends SandboxError {}
+/** 413: a file transfer is over the 50 GiB limit. */
+export class TooLargeError extends SandboxError {}
 /** 429: see `retryAfter`. */
 export class RateLimitError extends SandboxError {}
 /** 5xx: the service failed. Usually worth retrying. */
@@ -57,6 +62,7 @@ const BY_STATUS: Record<number, typeof SandboxError> = {
     403: PermissionDeniedError,
     404: NotFoundError,
     409: ConflictError,
+    413: TooLargeError,
     422: InvalidRequestError,
     429: RateLimitError,
 };

@@ -45,12 +45,14 @@ export {
 } from "./commands.js";
 export {
     Files,
-    type FileData,
+    type FileDestination,
+    type FileDownloadOptions,
     type FileEntry,
     type FileEntryType,
     type FileListOptions,
-    type FileTransferOptions,
-    type FileWriteResult,
+    type FileSource,
+    type FileTransferResult,
+    type FileUploadOptions,
     type MakeDirResult,
 } from "./files.js";
 export {
@@ -79,6 +81,7 @@ export {
     CommandError,
     SandboxTimeoutError,
     ServiceError,
+    TooLargeError,
 } from "./errors.js";
 export {
     DEFAULT_SIZE,
