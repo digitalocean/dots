@@ -47,7 +47,7 @@ describe("Snapshot", () => {
         }
         await expect(Snapshot.create("sb-1", { ...OPTS, ttl: " " })).rejects.toThrow(/ttl/);
         await expect(Snapshot.create(" ", OPTS)).rejects.toThrow(/sandboxId/);
-        await expect(Snapshot.create("sb-1", { ...OPTS, timeoutMs: 5 } as any)).rejects.toThrow(
+        await expect(Snapshot.create("sb-1", { ...OPTS, timeoutMs: 5 } as Parameters<typeof Snapshot.create>[1])).rejects.toThrow(
             /unsupported option timeoutMs/,
         );
         expect(nock.pendingMocks()).toEqual([]);
@@ -128,7 +128,7 @@ describe("Snapshot", () => {
     });
 
     it("list rejects unsupported options", () => {
-        expect(() => Snapshot.list({ ...OPTS, state: "x" } as any)).toThrow(/unsupported option state/);
+        expect(() => Snapshot.list({ ...OPTS, state: "x" } as Parameters<typeof Snapshot.list>[0])).toThrow(/unsupported option state/);
     });
 
     it("waitUntilReady polls a snapshot until it is complete", async () => {

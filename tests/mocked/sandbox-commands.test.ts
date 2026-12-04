@@ -1,5 +1,6 @@
 import nock from "nock";
 import { JsonObjectReader } from "../../src/dots/sandbox/commands.js";
+import { gatewayRetry } from "../../src/dots/sandbox/config.js";
 import { NotFoundError, Sandbox, SandboxError } from "../../src/dots/sandbox/index.js";
 
 const API = "https://api.digitalocean.com";
@@ -27,6 +28,9 @@ describe("Sandbox commands", () => {
         delete process.env.DIGITALOCEAN_API_URL;
     });
     afterEach(() => nock.cleanAll());
+    const savedRetry = { ...gatewayRetry };
+    beforeEach(() => (gatewayRetry.baseDelayMs = 0));
+    afterEach(() => Object.assign(gatewayRetry, savedRetry));
 
     it("start sends the executable and returns a handle on the pid", async () => {
         const sb = await sandbox();
@@ -176,7 +180,7 @@ describe("Sandbox commands", () => {
         await cmd.kill();
         api().post(`/v2/sandboxes/${ID}/commands/42/signal`, { signal: "SANDBOX_COMMAND_SIGNAL_SIGKILL" }).reply(200, {});
         await cmd.kill("SIGKILL");
-        await expect(cmd.kill("SIGHUP" as any)).rejects.toThrow(/unsupported signal/);
+        await expect(cmd.kill("SIGHUP" as unknown as Parameters<typeof cmd.kill>[0])).rejects.toThrow(/unsupported signal/);
         expect(nock.isDone()).toBe(true);
     });
 
@@ -192,7 +196,7 @@ describe("Sandbox commands", () => {
 
         api().get(`/v2/sandboxes/${ID}/commands`).reply(200, "<html>login</html>", { "content-type": "text/html; charset=utf-8" });
         await expect(sb.commands.list()).rejects.toThrow(/unexpected text\/html response \(HTTP 200\)/);
-        api().get(`/v2/sandboxes/${ID}/commands`).reply(502, "bad gateway", { "content-type": "text/plain" });
+        api().get(`/v2/sandboxes/${ID}/commands`).times(gatewayRetry.attempts).reply(502, "bad gateway", { "content-type": "text/plain" });
         await expect(sb.commands.list()).rejects.toMatchObject({ status: 502, name: "ServiceError" });
     });
 
