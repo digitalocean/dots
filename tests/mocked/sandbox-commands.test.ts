@@ -180,7 +180,7 @@ describe("Sandbox commands", () => {
         await cmd.kill();
         api().post(`/v2/sandboxes/${ID}/commands/42/signal`, { signal: "SANDBOX_COMMAND_SIGNAL_SIGKILL" }).reply(200, {});
         await cmd.kill("SIGKILL");
-        await expect(cmd.kill("SIGHUP" as any)).rejects.toThrow(/unsupported signal/);
+        await expect(cmd.kill("SIGHUP" as unknown as Parameters<typeof cmd.kill>[0])).rejects.toThrow(/unsupported signal/);
         expect(nock.isDone()).toBe(true);
     });
 
