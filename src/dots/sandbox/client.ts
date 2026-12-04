@@ -53,31 +53,38 @@ export class SandboxClient {
 
     constructor(opts: ClientOptions = {}) {
         this.Sandbox = {
-            create: (o) => Sandbox.create({ ...opts, ...o }),
-            get: (id, o) => Sandbox.get(id, { ...opts, ...o }),
-            connect: (id, o) => Sandbox.connect(id, { ...opts, ...o }),
-            list: (o) => Sandbox.list({ ...opts, ...o }),
-            kill: (id, o) => Sandbox.kill(id, { ...opts, ...o }),
-            pause: (id, o) => Sandbox.pause(id, { ...opts, ...o }),
-            getMetrics: (id, o) => Sandbox.getMetrics(id, { ...opts, ...o }),
+            create: (o) => Sandbox.create(bind(opts, o)),
+            get: (id, o) => Sandbox.get(id, bind(opts, o)),
+            connect: (id, o) => Sandbox.connect(id, bind(opts, o)),
+            list: (o) => Sandbox.list(bind(opts, o)),
+            kill: (id, o) => Sandbox.kill(id, bind(opts, o)),
+            pause: (id, o) => Sandbox.pause(id, bind(opts, o)),
+            getMetrics: (id, o) => Sandbox.getMetrics(id, bind(opts, o)),
         };
         this.Template = {
-            create: (o) => Template.create({ ...opts, ...o }),
-            get: (id, o) => Template.get(id, { ...opts, ...o }),
-            list: (o) => Template.list({ ...opts, ...o }),
-            delete: (id, o) => Template.delete(id, { ...opts, ...o }),
+            create: (o) => Template.create(bind(opts, o)),
+            get: (id, o) => Template.get(id, bind(opts, o)),
+            list: (o) => Template.list(bind(opts, o)),
+            delete: (id, o) => Template.delete(id, bind(opts, o)),
         };
         this.Snapshot = {
-            create: (id, o) => Snapshot.create(id, { ...opts, ...o }),
-            get: (id, o) => Snapshot.get(id, { ...opts, ...o }),
-            list: (o) => Snapshot.list({ ...opts, ...o }),
-            delete: (id, o) => Snapshot.delete(id, { ...opts, ...o }),
+            create: (id, o) => Snapshot.create(id, bind(opts, o)),
+            get: (id, o) => Snapshot.get(id, bind(opts, o)),
+            list: (o) => Snapshot.list(bind(opts, o)),
+            delete: (id, o) => Snapshot.delete(id, bind(opts, o)),
         };
         this.Workspace = {
-            create: (o) => Workspace.create({ ...opts, ...o }),
-            get: (id, o) => Workspace.get(id, { ...opts, ...o }),
-            list: (o) => Workspace.list({ ...opts, ...o }),
-            delete: (id, o) => Workspace.delete(id, { ...opts, ...o }),
+            create: (o) => Workspace.create(bind(opts, o)),
+            get: (id, o) => Workspace.get(id, bind(opts, o)),
+            list: (o) => Workspace.list(bind(opts, o)),
+            delete: (id, o) => Workspace.delete(id, bind(opts, o)),
         };
     }
+}
+
+/** The bound options with the per-call ones on top. A per-call `undefined` keeps the bound value. */
+function bind<T extends object>(bound: ClientOptions, perCall: T | undefined): T {
+    const out: Record<string, unknown> = { ...bound };
+    for (const [key, value] of Object.entries(perCall ?? {})) if (value !== undefined) out[key] = value;
+    return out as T;
 }

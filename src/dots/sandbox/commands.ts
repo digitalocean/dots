@@ -22,7 +22,7 @@ import {
   prepareRequest,
 } from "../streaming/harnessStream.js";
 import { StreamRequestBuilderUriTemplate } from "../v2/sandboxes/item/commands/item/stream/index.js";
-import type { Connection } from "./config.js";
+import { rejectUnknownOptions, type Connection } from "./config.js";
 import {
   call,
   errorForStatus,
@@ -67,6 +67,16 @@ export interface CommandRunOptions extends Omit<
   /** Stops waiting. The command keeps running; {@link Command.kill} stops it. */
   signal?: AbortSignal;
 }
+
+const START_KEYS = ["args", "cwd", "envVars", "stdin", "timeoutSeconds"];
+const RUN_KEYS = [
+  "cwd",
+  "envVars",
+  "timeoutSeconds",
+  "onStdout",
+  "onStderr",
+  "signal",
+];
 
 /** Options for {@link Command.wait} and {@link Command.stream}. */
 export interface CommandAttachOptions {
@@ -135,6 +145,7 @@ export class Commands {
    * `"bash"` with `args: ["-lc", "..."]`.
    */
   async start(cmd: string, opts: CommandStartOptions = {}): Promise<Command> {
+    rejectUnknownOptions(opts, START_KEYS, "commands.start");
     if (!cmd?.trim())
       throw new SandboxError("commands.start: `cmd` is required");
     const res = await call(() =>
@@ -180,6 +191,7 @@ export class Commands {
     command: string,
     opts: CommandRunOptions = {},
   ): Promise<CommandResult> {
+    rejectUnknownOptions(opts, RUN_KEYS, "commands.run");
     const { onStdout, onStderr, signal, ...start } = opts;
     const stream = async () => {
       const cmd = await this.start("bash", {

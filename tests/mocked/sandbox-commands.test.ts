@@ -60,6 +60,15 @@ describe("Sandbox commands", () => {
         await expect(sb.commands.start(" ")).rejects.toThrow(/cmd/);
     });
 
+    it("start and run reject an unknown option before sending", async () => {
+        const sb = await sandbox();
+        const typo = { cwdir: "/workspace" } as unknown as Parameters<typeof sb.commands.start>[1];
+        await expect(sb.commands.start("ls", typo)).rejects.toThrow(/commands.start: unsupported option cwdir/);
+        const runTypo = { onStdOut: () => undefined } as unknown as Parameters<typeof sb.commands.run>[1];
+        await expect(sb.commands.run("ls", runTypo)).rejects.toThrow(/commands.run: unsupported option onStdOut/);
+        expect(nock.pendingMocks()).toEqual([]);
+    });
+
     it("list returns the running commands", async () => {
         const sb = await sandbox();
         api()
