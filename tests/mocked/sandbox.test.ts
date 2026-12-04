@@ -8,6 +8,7 @@ import {
     SandboxClient,
     SandboxError,
 } from "../../src/dots/sandbox/index.js";
+import { gatewayRetry } from "../../src/dots/sandbox/config.js";
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
@@ -185,6 +186,56 @@ describe("Sandbox", () => {
     it("kill resolves false when the sandbox is gone", async () => {
         api().delete("/v2/sandboxes/gone").reply(404, { id: "not_found", message: "Sandbox not found for your team." });
         expect(await Sandbox.kill("gone", OPTS)).toBe(false);
+    });
+
+    describe("gateway pages", () => {
+        const PAGE = "<html>503 Service Unavailable</html>";
+        const HTML = { "Content-Type": "text/html" };
+        const saved = { ...gatewayRetry };
+        beforeEach(() => {
+            gatewayRetry.baseDelayMs = 0;
+        });
+        afterEach(() => {
+            Object.assign(gatewayRetry, saved);
+        });
+
+        it("kill retries a gateway HTML 503", async () => {
+            api().delete("/v2/sandboxes/sb-1").reply(503, PAGE, HTML);
+            api().delete("/v2/sandboxes/sb-1").reply(204);
+            expect(await Sandbox.kill("sb-1", OPTS)).toBe(true);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("get retries a gateway HTML 502", async () => {
+            api().get("/v2/sandboxes/sb-1").reply(502, PAGE, HTML);
+            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
+            expect((await Sandbox.get("sb-1", OPTS)).sandboxId).toBe("sb-1");
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("kill gives up after the last retry with the typed error", async () => {
+            api().delete("/v2/sandboxes/sb-1").times(gatewayRetry.attempts).reply(503, PAGE, HTML);
+            const err = await Sandbox.kill("sb-1", OPTS).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(SandboxError);
+            expect((err as SandboxError).status).toBe(503);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("create does not retry a gateway HTML 503", async () => {
+            // A retried create can start a second, untracked sandbox.
+            const scope = api().post("/v2/sandboxes").reply(503, PAGE, HTML);
+            const err = await Sandbox.create(OPTS).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(SandboxError);
+            expect((err as SandboxError).status).toBe(503);
+            expect(scope.isDone()).toBe(true);
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("kill does not retry a gateway HTML 403", async () => {
+            api().delete("/v2/sandboxes/sb-1").reply(403, PAGE, HTML);
+            const err = await Sandbox.kill("sb-1", OPTS).catch((e: unknown) => e);
+            expect((err as SandboxError).status).toBe(403);
+        });
     });
 
     it("connect resumes a paused sandbox", async () => {

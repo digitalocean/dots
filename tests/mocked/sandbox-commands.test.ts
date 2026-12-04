@@ -1,5 +1,6 @@
 import nock from "nock";
 import { JsonObjectReader } from "../../src/dots/sandbox/commands.js";
+import { gatewayRetry } from "../../src/dots/sandbox/config.js";
 import { NotFoundError, Sandbox, SandboxError } from "../../src/dots/sandbox/index.js";
 
 const API = "https://api.digitalocean.com";
@@ -192,8 +193,14 @@ describe("Sandbox commands", () => {
 
         api().get(`/v2/sandboxes/${ID}/commands`).reply(200, "<html>login</html>", { "content-type": "text/html; charset=utf-8" });
         await expect(sb.commands.list()).rejects.toThrow(/unexpected text\/html response \(HTTP 200\)/);
-        api().get(`/v2/sandboxes/${ID}/commands`).reply(502, "bad gateway", { "content-type": "text/plain" });
-        await expect(sb.commands.list()).rejects.toMatchObject({ status: 502, name: "ServiceError" });
+        const savedRetry = { ...gatewayRetry };
+        gatewayRetry.baseDelayMs = 0;
+        try {
+            api().get(`/v2/sandboxes/${ID}/commands`).times(gatewayRetry.attempts).reply(502, "bad gateway", { "content-type": "text/plain" });
+            await expect(sb.commands.list()).rejects.toMatchObject({ status: 502, name: "ServiceError" });
+        } finally {
+            Object.assign(gatewayRetry, savedRetry);
+        }
     });
 
     it("API errors on start, list and signal are typed", async () => {
