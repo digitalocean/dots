@@ -64,7 +64,7 @@ npx tsx check.ts && rm check.ts
 | [`11-cleanup.ts`](11-cleanup.ts) | Lists (and with `DELETE=1`, deletes) sandboxes older than `MAX_AGE_HOURS` |
 | [`12-commands.ts`](12-commands.ts) | Background commands: `start`, `list`, `connect` by pid, `kill`, `wait` |
 | [`13-pty.ts`](13-pty.ts) | An interactive shell on a PTY: input, output, `resize`, close |
-| [`14-archive.ts`](14-archive.ts) | `writeArchive` and `readArchive`: move a directory as a tar |
+| [`14-archive.ts`](14-archive.ts) | `files.upload` and `files.download` with archives: move a directory as a tar |
 | [`15-network.ts`](15-network.ts) | No internet (`allowInternetAccess: false`) vs default, and `envVars` as secrets |
 | [`16-client.ts`](16-client.ts) | `SandboxClient` with a token and API address from the environment |
 | [`17-shell.ts`](17-shell.ts) | `sbx.shell()`: an interactive shell on your own terminal, returns the exit code |
@@ -74,6 +74,7 @@ npx tsx check.ts && rm check.ts
 | [`21-fork.ts`](21-fork.ts) | `sbx.fork(count)`: start copies of a sandbox from its current state |
 | [`22-mounts.ts`](22-mounts.ts) | `mounts`: a Spaces or S3 bucket mounted with FUSE (needs a bucket and keys) |
 | [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
+| [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -184,8 +185,8 @@ Try this: `Sandbox.list({ state: "SANDBOX_STATE_PAUSED" })`.
 ## 6. Files
 
 ```ts
-await sbx.files.write("/workspace/demo/hello.txt", "hello\n");
-await sbx.files.readText("/workspace/demo/hello.txt");
+await sbx.files.upload("/workspace/demo/hello.txt", new TextEncoder().encode("hello\n"));
+await sbx.files.download("/workspace/demo/hello.txt", writable);   // a path, a Writable or a WritableStream
 await sbx.files.list("/workspace/demo");   // also exists, makeDir, move, remove
 ```
 
@@ -349,14 +350,15 @@ Try this: run `["python3"]` on a PTY and type into it.
 ## 14. Archive
 
 ```ts
-await sbx.files.writeArchive("/workspace/project", tarBytes);   // extracts into the directory
-const tar = await sbx.files.readArchive("/workspace/project/app"); // a directory, as tar
+await sbx.files.upload("/workspace/project", tarBytes, { isArchive: true });  // extracts into the directory
+await sbx.files.download("/workspace/project/app", writable, { asArchive: true }); // a directory, as tar
 ```
 
-`writeArchive` uploads a tar (up to 50 MiB) and extracts it into a directory. `readArchive`
-downloads a directory as a tar. A single file is not accepted (400: "as_archive requires a
-directory path"); use `read` or `readText` for a file. Paths must be under `/workspace`. The
-script builds and reads the tar with a few lines of its own code, so it needs no package.
+`upload` with `isArchive` sends a tar and extracts it into a directory. `download` with
+`asArchive` writes a directory as a tar; for a single file leave `asArchive` out. The tar can
+also be a path to a file on disk, which is streamed (example 24). Paths must be under
+`/workspace`. The script builds and reads the tar with a few lines of its own code, so it
+needs no package.
 
 Expected: the tar size, the two uploaded files in `find`, the downloaded directory with the
 extra file made in the sandbox, and the text of one file.
@@ -462,6 +464,15 @@ await Sandbox.create({
 
 Mounts a Spaces or S3 bucket with FUSE before create returns. Up to 8. The example mounts the same bucket twice, at `/workspace/readonly` (`readOnly` true) and `/workspace/readwrite`, then: writing to the read-only mount fails, writing to the read-write mount works, `ls` shows the file, `rm` removes it, and the sandbox is deleted. The path is a plain absolute path below `/workspace`, the bucket is the name only, the endpoint is an `https://` URL and a prefix limits a mount to a folder. The keys are used for the mount only and are never returned. Your team must be enrolled for S3 mounts, and mounts cannot be combined with a snapshot restore. The example needs `SPACES_BUCKET`, `SPACES_ENDPOINT`, `SPACES_ACCESS_KEY` and `SPACES_SECRET_KEY` (and optionally `SPACES_PREFIX`), and exits with a note when they are not set. It writes one small file to your bucket and removes it.
 
+## 24. Large files
+
+```ts
+await sbx.files.upload("/workspace/big.bin", "big.bin", { onProgress: show });
+await sbx.files.download("/workspace/big.bin", "copy.bin");
+```
+
+Moves a file of up to 50 GiB in or out of a sandbox. The file goes to and from DigitalOcean Spaces in parts, so it is streamed from and to disk and never held in memory, and the API token is never sent to Spaces. The source is a path, bytes or a `Blob`; the destination is a path, a Node `Writable` or a web `WritableStream`. `concurrency` (default 4) sets how many parts are sent at once, `onProgress(done, total)` reports bytes, `signal` aborts, `isArchive` extracts a tar at the path and `asArchive` downloads a directory as a tar. A failed transfer is canceled, and the error's `transferId` names it for support. A download is renamed into place only when its SHA-256 matches. The example writes 40 MiB of random bytes (`SIZE_MIB` changes it), uploads it, checks its size inside the sandbox, downloads it and compares the hashes, then prints `round trip OK`.
+
 ## What works today and known issues
 
 Working on the test API: create, get, list, connect, pause, resume, kill; `sbx.exec(...)`
@@ -473,10 +484,10 @@ Not working yet, and how the examples cope:
 
 | Call | What you get | Workaround |
 | --- | --- | --- |
-| `sbx.files.upload` and `download` (`write`, `read`, `readText`) | `PermissionDeniedError` ("path is outside the workspace") outside `/workspace`; works under `/workspace` | Use `/workspace`, or `exec` and base64 (example 6) |
+| `sbx.files.upload` and `download` | `PermissionDeniedError` ("path is outside the workspace") outside `/workspace`; works under `/workspace` | Use `/workspace`, or `exec` and base64 (example 6) |
 | Other `sbx.files.*` (`list`, `exists`, `makeDir`, `move`, `remove`, `getInfo`) | `ConflictError`: "this sandbox's template image does not support file system operations" | Same |
 | `Snapshot.list` | `NotFoundError` (404) | Keep the snapshot ids you create (example 7) |
-| `files.readArchive` of a single file | `InvalidRequestError` (400) | Use `read`; `readArchive` takes a directory (example 14) |
+| `files.download` of a single file with `asArchive` | fails | Leave out `asArchive` for a file (example 14) |
 | `commands.connect(pid).writeStdin` | 404 | Use `exec.start` and `writeStdin` (example 4) |
 | `commands.run` for a command that exits instantly | fails (output is readable only while the command runs) | Use `sbx.exec` |
 | `exec` with a `timeout` that the command exceeds | `ServiceError` (HTTP 504) after about ten seconds, not a result with a non-zero exit | Catch `SandboxError`; keep commands inside the timeout |

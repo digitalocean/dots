@@ -5,10 +5,14 @@
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
  * You should see the tar built here, the files that appear in the sandbox, and the
- * directory read back as a tar. Paths must be under /workspace (the files API limit).
- * The tar is built and read with a few lines of plain code, so the example needs no package.
+ * directory downloaded as a tar. Paths must be under /workspace (the files API limit).
+ * `upload(path, tar, { isArchive: true })` extracts a tar into the directory `path`;
+ * `download(path, dest, { asArchive: true })` writes a directory as a tar. The tar here is
+ * bytes; a path to a tar file on disk works the same way and is streamed, so an archive can be
+ * up to 50 GiB. The tar is built and read with a few lines of plain code, so the example needs no package.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
+import { Writable } from "node:stream";
 import { Sandbox, SandboxError } from "../../src/dots/sandbox/index.js";
 
 // 1. Create a sandbox. `await using` deletes it at the end.
@@ -42,16 +46,22 @@ try {
     const tar = new Uint8Array(Buffer.concat(blocks));
     console.log(`2. built tar of ${tar.length} bytes`);
 
-    // 3. Upload it. writeArchive extracts the tar into a directory of the sandbox.
-    const written = await sbx.files.writeArchive("/workspace/project", tar);
+    // 3. Upload it. isArchive extracts the tar into a directory of the sandbox.
+    const written = await sbx.files.upload("/workspace/project", tar, { isArchive: true });
     console.log(`3. uploaded ${JSON.stringify(written)}`);
     const tree = await sbx.exec("cd /workspace/project && find . -type f | sort", { check: true });
     console.log(`   in the sandbox:\n${tree.stdout.trimEnd()}`);
 
     // 4. Add a file inside the sandbox, then download the directory as a tar.
-    //    readArchive takes a directory only; for one file use read or readText.
+    //    asArchive takes a directory; for one file leave it out.
     await sbx.exec("echo made in the sandbox > /workspace/project/app/new.txt", { check: true });
-    const back = Buffer.from(await sbx.files.readArchive("/workspace/project/app"));
+    const received: Buffer[] = [];
+    await sbx.files.download(
+        "/workspace/project/app",
+        new Writable({ write: (chunk, _enc, done) => (received.push(Buffer.from(chunk)), done()) }),
+        { asArchive: true },
+    );
+    const back = Buffer.concat(received);
 
     // 5. Read the tar: each file is a header block (name at 0, size at 124, type at 156) and its content.
     const names: string[] = [];
@@ -63,8 +73,13 @@ try {
     }
     console.log(`5. downloaded the directory: ${names.sort().join(", ")}`);
 
-    // 6. Read one file as text.
-    console.log(`6. readText: ${JSON.stringify(await sbx.files.readText("/workspace/project/app/hello.txt"))}`);
+    // 6. Download one file the same way, without asArchive.
+    const one: Buffer[] = [];
+    await sbx.files.download(
+        "/workspace/project/app/hello.txt",
+        new Writable({ write: (chunk, _enc, done) => (one.push(Buffer.from(chunk)), done()) }),
+    );
+    console.log(`6. download: ${JSON.stringify(Buffer.concat(one).toString())}`);
 } catch (err) {
     if (!(err instanceof SandboxError)) throw err;
     console.log(`archive call failed: ${err.name}: ${err.message} (status ${err.status}, requestId ${err.requestId ?? "none"})`);

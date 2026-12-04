@@ -2,19 +2,15 @@
  * Files in a sandbox: `/v2/sandboxes/{id}/files`.
  *
  * The JSON calls (list, info, exists, make-directory, move, remove) go through
- * the generated client. Upload and download carry raw bytes, which the
- * generated client's JSON guard would reject, so those two reuse the streaming
- * helpers (`prepareRequest`, `openStream`) and send the same authenticated
- * request.
- *
- * Every upload sends the SHA-256 of its body in `X-Content-Sha256`, which the
- * sandbox checks after the write. Every download ends in a 73-byte integrity
- * footer, which is checked against the payload and stripped. A transfer that
- * answers `503` (too many concurrent transfers) is retried with backoff.
+ * the generated client. File content moves with two methods, `upload` and
+ * `download`, which use the staged transfer routes: the bytes go to and from
+ * DigitalOcean Spaces through presigned URLs, so a file of up to 50 GiB is
+ * streamed from and to disk and never held in memory (see `fileTransfers.ts`).
  *
  * ```ts
- * await sandbox.files.write("/workspace/hello.txt", "Hello\n");
- * const text = await sandbox.files.readText("/workspace/hello.txt");
+ * await sandbox.files.upload("/workspace/data.bin", "data.bin"); // a string is a local path
+ * await sandbox.files.upload("/workspace/hello.txt", new TextEncoder().encode("Hello\n"));
+ * await sandbox.files.download("/workspace/data.bin", "copy.bin");
  * for (const entry of await sandbox.files.list("/workspace")) console.log(entry.type, entry.path, entry.size);
  * await sandbox.files.remove("/workspace/hello.txt");
  * ```
@@ -24,11 +20,15 @@ import {
     File_entry_typeObject,
     type File_entry as FileEntryModel,
 } from "../models/index.js";
-import { HarnessStreamError, HttpMethod, openStream, prepareRequest } from "../streaming/harnessStream.js";
-import { DownloadRequestBuilderUriTemplate } from "../v2/sandboxes/item/files/download/index.js";
-import { UploadRequestBuilderUriTemplate } from "../v2/sandboxes/item/files/upload/index.js";
 import { rejectUnknownOptions, type Connection } from "./config.js";
-import { call, required, SandboxError, toSandboxError } from "./errors.js";
+import { call, required, SandboxError } from "./errors.js";
+import {
+    downloadFile,
+    uploadFile,
+    type FileDownloadOptions,
+    type FileUploadOptions,
+} from "./fileTransfers.js";
+import type { FileDestination, FileSource, FileTransferResult } from "./transfers.js";
 
 /** What a file system entry is. */
 export type FileEntryType = "file" | "directory" | "symlink" | "unspecified";
@@ -53,26 +53,10 @@ export interface FileEntry {
     symlinkTarget?: string;
 }
 
-/** The content {@link Files.write} accepts. A string is written as UTF-8. */
-export type FileData = string | Uint8Array | ArrayBuffer | Blob;
-
-/** Options for uploads and downloads. */
-export interface FileTransferOptions {
-    /** Aborts the transfer. */
-    signal?: AbortSignal;
-}
-
 /** Options for {@link Files.list}. */
 export interface FileListOptions {
     /** How many levels to list. `1`, the default, lists the directory's own entries; `2` adds its subdirectories' entries, and so on. */
     depth?: number;
-}
-
-/** The outcome of {@link Files.write} and {@link Files.writeArchive}. */
-export interface FileWriteResult {
-    /** The absolute path written to. */
-    path: string;
-    bytesWritten: number;
 }
 
 /** The outcome of {@link Files.makeDir}. */
@@ -82,19 +66,8 @@ export interface MakeDirResult {
     entry: FileEntry;
 }
 
-/** The magic bytes that open a download's integrity footer. */
-export const FOOTER_MAGIC = "DOWSSHA1";
-/** A download's integrity footer: the magic, 64 hex digits of SHA-256, and a newline. */
-export const FOOTER_LENGTH = 73;
-
-/**
- * Backoff before each retry of a transfer that answered `503`. A `Retry-After`
- * header wins over the delay. Mutable for tests.
- * @internal
- */
-export const transferRetry = { delaysMs: [500, 1_000, 2_000] };
-
-const TRANSFER_KEYS = ["signal"];
+const UPLOAD_KEYS = ["isArchive", "concurrency", "onProgress", "signal"];
+const DOWNLOAD_KEYS = ["asArchive", "onProgress", "signal"];
 const LIST_KEYS = ["depth"];
 
 const TYPES: Record<string, FileEntryType> = {
@@ -125,70 +98,12 @@ function toNumber(value: string | number | null | undefined): number {
     return Number.isFinite(n) ? n : 0;
 }
 
-async function sha256Hex(data: Uint8Array): Promise<string> {
-    const digest = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", data as Uint8Array<ArrayBuffer>));
-    let hex = "";
-    for (const byte of digest) hex += byte.toString(16).padStart(2, "0");
-    return hex;
-}
-
-/**
- * Checks a download's integrity footer and returns the payload without it.
- * Throws {@link SandboxError} when the footer is missing or malformed, or the
- * payload's SHA-256 does not match it.
- */
-export async function stripFooter(body: Uint8Array): Promise<Uint8Array> {
-    if (body.byteLength < FOOTER_LENGTH) {
-        throw new SandboxError(
-            `download is ${body.byteLength} bytes, shorter than its ${FOOTER_LENGTH}-byte integrity footer`,
-        );
-    }
-    const split = body.byteLength - FOOTER_LENGTH;
-    const footer = new TextDecoder("latin1").decode(body.subarray(split));
-    if (!footer.startsWith(FOOTER_MAGIC) || footer[FOOTER_LENGTH - 1] !== "\n") {
-        throw new SandboxError("download has no integrity footer: the transfer may be truncated");
-    }
-    const expected = footer.slice(FOOTER_MAGIC.length, FOOTER_LENGTH - 1);
-    if (!/^[0-9a-f]{64}$/.test(expected)) {
-        throw new SandboxError("download's integrity footer is malformed: the digest is not 64 lowercase hex digits");
-    }
-    const payload = body.subarray(0, split);
-    const actual = await sha256Hex(payload);
-    if (actual !== expected) {
-        throw new SandboxError(`download failed its integrity check: SHA-256 ${actual}, footer says ${expected}`);
-    }
-    return payload;
-}
-
-async function toBytes(data: FileData, where: string): Promise<Uint8Array> {
-    if (typeof data === "string") return new TextEncoder().encode(data);
-    if (data instanceof Uint8Array) return data;
-    if (data instanceof ArrayBuffer) return new Uint8Array(data);
-    if (typeof Blob !== "undefined" && data instanceof Blob) return new Uint8Array(await data.arrayBuffer());
-    throw new SandboxError(`${where}: \`data\` must be a string, Uint8Array, ArrayBuffer or Blob`);
-}
-
 function requirePath(path: string, where: string, name = "path"): string {
     if (typeof path !== "string" || !path.trim()) throw new SandboxError(`${where}: \`${name}\` is required`);
     return path;
 }
 
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) return reject(signal.reason);
-        const timer = setTimeout(() => {
-            signal?.removeEventListener("abort", onAbort);
-            resolve();
-        }, ms);
-        const onAbort = () => {
-            clearTimeout(timer);
-            reject(signal!.reason);
-        };
-        signal?.addEventListener("abort", onAbort, { once: true });
-    });
-}
-
-/** Reads, writes and manages files in one sandbox. */
+/** Moves files in and out of one sandbox, and manages them. */
 export class Files {
     /** @internal */
     constructor(
@@ -201,49 +116,35 @@ export class Files {
     }
 
     /**
-     * Writes `data` to `path`, replacing any file there, up to 50 MiB. A
-     * string is written as UTF-8. The sandbox checks the body's SHA-256.
+     * Uploads a file of up to 50 GiB into the sandbox at `path`, replacing any
+     * file there. Starts the transfer, sends the file to Spaces in parts,
+     * commits it, and waits until the sandbox has it. If anything fails after
+     * the transfer started, it is canceled and the error carries `transferId`.
+     *
+     * `source` is a local path (a `string`, never the content: encode text
+     * with `new TextEncoder().encode(text)`), a `Uint8Array`, an `ArrayBuffer`
+     * or a `Blob`. With `isArchive`, `source` is a tar and `path` is the
+     * directory it is extracted into.
      */
-    async write(path: string, data: FileData, opts: FileTransferOptions = {}): Promise<FileWriteResult> {
-        rejectUnknownOptions(opts, TRANSFER_KEYS, "files.write");
-        requirePath(path, "files.write");
-        if (data === undefined || data === null) throw new SandboxError("files.write: `data` is required");
-        return this.upload(path, await toBytes(data, "files.write"), false, opts.signal);
+    async upload(path: string, source: FileSource, opts: FileUploadOptions = {}): Promise<FileTransferResult> {
+        rejectUnknownOptions(opts, UPLOAD_KEYS, "files.upload");
+        return uploadFile(this.conn, this.sandboxId, requirePath(path, "files.upload"), source, opts);
     }
 
-    /** Uploads a tar archive and extracts it into the directory `dir`, up to 50 MiB. */
-    async writeArchive(
-        dir: string,
-        tar: Uint8Array | ArrayBuffer | Blob,
-        opts: FileTransferOptions = {},
-    ): Promise<FileWriteResult> {
-        rejectUnknownOptions(opts, TRANSFER_KEYS, "files.writeArchive");
-        requirePath(dir, "files.writeArchive", "dir");
-        if (tar === undefined || tar === null || typeof tar === "string") {
-            throw new SandboxError("files.writeArchive: `tar` must be a Uint8Array, ArrayBuffer or Blob");
-        }
-        return this.upload(dir, await toBytes(tar, "files.writeArchive"), true, opts.signal);
-    }
-
-    /** Reads a file's bytes, up to 50 MiB. The integrity footer is checked and stripped. */
-    async read(path: string, opts: FileTransferOptions = {}): Promise<Uint8Array> {
-        rejectUnknownOptions(opts, TRANSFER_KEYS, "files.read");
-        requirePath(path, "files.read");
-        return this.download(path, false, opts.signal);
-    }
-
-    /** Reads a file as UTF-8 text. */
-    async readText(path: string, opts: FileTransferOptions = {}): Promise<string> {
-        rejectUnknownOptions(opts, TRANSFER_KEYS, "files.readText");
-        requirePath(path, "files.readText");
-        return new TextDecoder().decode(await this.download(path, false, opts.signal));
-    }
-
-    /** Reads a file or directory as a tar archive, up to 50 MiB. A directory can only be read this way. */
-    async readArchive(path: string, opts: FileTransferOptions = {}): Promise<Uint8Array> {
-        rejectUnknownOptions(opts, TRANSFER_KEYS, "files.readArchive");
-        requirePath(path, "files.readArchive");
-        return this.download(path, true, opts.signal);
+    /**
+     * Downloads a file of up to 50 GiB from the sandbox. Starts the transfer,
+     * waits until the sandbox has staged the file, then streams it from Spaces
+     * to `dest` while checking its SHA-256. A failed download leaves no
+     * partial file behind. Throws `NotFoundError` when `path` does not exist.
+     *
+     * `dest` is a local path (written to a `.part` file next to it and renamed
+     * into place when the download is complete and checked), a Node `Writable`
+     * or a web `WritableStream` (left open). With `asArchive`, `path` is
+     * downloaded as a tar, which a directory requires.
+     */
+    async download(path: string, dest: FileDestination, opts: FileDownloadOptions = {}): Promise<FileTransferResult> {
+        rejectUnknownOptions(opts, DOWNLOAD_KEYS, "files.download");
+        return downloadFile(this.conn, this.sandboxId, requirePath(path, "files.download"), dest, opts);
     }
 
     /** Lists a directory. Symlinks are listed, not followed. */
@@ -294,78 +195,7 @@ export class Files {
         requirePath(path, "files.remove");
         await call(() => this.item.remove.post({ path }));
     }
-
-    private async upload(path: string, body: Uint8Array, isArchive: boolean, signal?: AbortSignal): Promise<FileWriteResult> {
-        const digest = await sha256Hex(body);
-        const response = await this.transfer(
-            HttpMethod.POST,
-            UploadRequestBuilderUriTemplate,
-            { path, is_archive: isArchive || undefined },
-            {
-                Accept: "application/json",
-                "Content-Type": "application/octet-stream",
-                "X-Content-Sha256": digest,
-            },
-            body,
-            signal,
-        );
-        const text = await response.text().catch((err) => {
-            throw toSandboxError(err);
-        });
-        let parsed: { path?: string; bytes_written?: string | number };
-        try {
-            parsed = text ? JSON.parse(text) : {};
-        } catch {
-            throw new SandboxError(`the upload response was not JSON: ${text.slice(0, 200)}`, response.status);
-        }
-        return { path: parsed.path || path, bytesWritten: toNumber(parsed.bytes_written) };
-    }
-
-    private async download(path: string, asArchive: boolean, signal?: AbortSignal): Promise<Uint8Array> {
-        const response = await this.transfer(
-            HttpMethod.GET,
-            DownloadRequestBuilderUriTemplate,
-            { path, as_archive: asArchive || undefined },
-            { Accept: "application/octet-stream, application/json" },
-            undefined,
-            signal,
-        );
-        return stripFooter(
-            new Uint8Array(
-                await response.arrayBuffer().catch((err) => {
-                    throw toSandboxError(err);
-                }),
-            ),
-        );
-    }
-
-    /** Sends one transfer, retrying a `503` with backoff, and maps a failure to a typed error. */
-    private async transfer(
-        method: HttpMethod,
-        template: string,
-        query: Record<string, string | boolean | undefined>,
-        headers: Record<string, string>,
-        body: Uint8Array | undefined,
-        signal?: AbortSignal,
-    ): Promise<Response> {
-        const options = { ...this.conn.transport, signal };
-        for (let attempt = 0; ; attempt++) {
-            try {
-                const request = await prepareRequest(method, template, { sandbox_id: this.sandboxId }, query, options, headers);
-                return await openStream(
-                    request,
-                    { method, body: body as RequestInit["body"] },
-                    options,
-                );
-            } catch (err) {
-                const delays = transferRetry.delaysMs;
-                if (err instanceof HarnessStreamError && err.status === 503 && attempt < delays.length && !signal?.aborted) {
-                    const wait = err.retryAfter !== undefined ? err.retryAfter * 1_000 : delays[attempt];
-                    await sleep(wait, signal);
-                    continue;
-                }
-                throw toSandboxError(err);
-            }
-        }
-    }
 }
+
+export type { FileDestination, FileSource, FileTransferResult } from "./transfers.js";
+export type { FileDownloadOptions, FileUploadOptions } from "./fileTransfers.js";
