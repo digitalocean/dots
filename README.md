@@ -365,6 +365,22 @@ await snapshot.delete();                                  // false if it is alre
 
 `name` is 1 to 63 characters: lowercase letters, digits and hyphens. It is checked before the request is sent. `ttl` is a duration string such as `168h`; when it is unset the platform default applies. The snapshot captures the sandbox's boot disk and memory, not its workspace data disk, and the sandbox must be on a microVM cell. `new SandboxClient(opts).Snapshot` works like the other namespaces. The API has no call to start a sandbox from a snapshot yet, so the SDK has none either.
 
+#### Workspaces
+```typescript
+import { Sandbox, Workspace } from "@digitalocean/dots/sandbox";
+
+// A workspace is a persistent disk that outlives any one sandbox. It appears at /workspace.
+const workspace = await Workspace.create({ sizeLimitGib: 1, name: "my-data" }); // 1 to 100 GiB; name is optional
+const sandbox = await Sandbox.create({ workspaceId: workspace.workspaceId });
+await sandbox.kill();                                     // the data stays in the workspace
+await workspace.waitUntilAvailable();                     // RELEASING for a moment after the sandbox goes away
+for await (const w of Workspace.list({ state: "WORKSPACE_STATE_AVAILABLE" })) console.log(w.name, w.sizeLimitGib);
+const again = await Workspace.get(workspace.workspaceId);
+await workspace.delete();                                 // false if already gone; ConflictError while attached
+```
+
+`workspaceId` cannot be combined with `restoreFromSnapshotId` or `mounts`; that is checked before the request is sent. `new SandboxClient(opts).Workspace` works like the other namespaces. See `examples/sandbox/23-workspace.ts`.
+
 #### Files
 ```typescript
 // Write and read a file (up to 50 MiB). A string is written as UTF-8; Uint8Array, ArrayBuffer and Blob work too.
