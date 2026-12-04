@@ -4,6 +4,7 @@ import {
     RequestInformation,
 } from "@microsoft/kiota-abstractions";
 import { DigitalOceanApiKeyAuthenticationProvider } from "../DigitalOceanApiKeyAuthenticationProvider.js";
+import { createDigitalOceanRequestAdapter } from "../http/requestAdapter.js";
 
 /**
  * Service types
@@ -61,7 +62,7 @@ export function createDigitalOceanClient(apiKey: string): ServiceClient {
     };
 
     const authProvider = new DigitalOceanApiKeyAuthenticationProvider(apiKey);
-    const adapter = new FetchRequestAdapter(authProvider);
+    const adapter = createDigitalOceanRequestAdapter(authProvider);
 
     return {
         adapter,
@@ -90,7 +91,7 @@ export function createServerlessInferenceClient(
     };
 
     const authProvider = new BearerTokenAuthenticationProvider(authToken);
-    const adapter = new FetchRequestAdapter(authProvider);
+    const adapter = createDigitalOceanRequestAdapter(authProvider);
 
     return {
         adapter,
@@ -141,7 +142,7 @@ export function createAgentInferenceClient(
         })();
     }
 
-    const adapter = new FetchRequestAdapter(authProvider);
+    const adapter = createDigitalOceanRequestAdapter(authProvider);
 
     return {
         adapter,

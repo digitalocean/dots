@@ -28,17 +28,19 @@ https://digitaloceandots.readthedocs.io/en/latest/
 `dots` must be initialized with `createDigitalOceanClient()`. A DigitalOcean token is required. This token can be passed in via `DigitalOceanApiKeyAuthenticationProvider()`, an example below:
 ```typescript
 const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token!);
-// Create request adapter using the fetch-based implementation
-const adapter = new FetchRequestAdapter(authProvider);
+// Create the request adapter
+const adapter = createDigitalOceanRequestAdapter(authProvider);
 // Create the API client
 const client = createDigitalOceanClient(adapter);
 ```
+
+> Use `createDigitalOceanRequestAdapter()` rather than constructing Kiota's `FetchRequestAdapter` yourself. A `504` can arrive after the API has already processed a request, so Kiota's default adapter can resend a `POST` or `PATCH` and create a duplicate resource. The adapter from `dots` retries `POST` and `PATCH` only on `429` and `503`, and still retries other methods on `504`.
 
 #### Managing DigitalOcean Resources
 Find below a working example of creating a DigitalOcean volume via `dots`:
 ```typescript
 import { createDigitalOceanClient, DigitalOceanApiKeyAuthenticationProvider,
- FetchRequestAdapter, Volumes_ext4 } from "@digitalocean/dots";
+ createDigitalOceanRequestAdapter, Volumes_ext4 } from "@digitalocean/dots";
 
 const token = process.env.DIGITALOCEAN_TOKEN;
 if (!token) {
@@ -46,8 +48,8 @@ if (!token) {
 }
 
 const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token!);
-// Create request adapter using the fetch-based implementation
-const adapter = new FetchRequestAdapter(authProvider);
+// Create the request adapter
+const adapter = createDigitalOceanRequestAdapter(authProvider);
 // Create the API client
 const client = createDigitalOceanClient(adapter);
 

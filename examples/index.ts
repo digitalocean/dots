@@ -1,5 +1,5 @@
-import { FetchRequestAdapter } from "@microsoft/kiota-http-fetchlibrary";
 import { createDigitalOceanClient } from "../src/dots/digitalOceanClient.js";
+import { createDigitalOceanRequestAdapter } from "../src/dots/http/requestAdapter.js";
 import { DigitalOceanApiKeyAuthenticationProvider } from '../src/dots/DigitalOceanApiKeyAuthenticationProvider.js';
 import {v4 as uuidv4} from 'uuid';
 import {Volume_action_post_attach, Volumes_ext4} from "../src/dots/models/index.js";
@@ -13,8 +13,8 @@ if (!token) {
 }
 
 const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token!);
-// Create request adapter using the fetch-based implementation
-const adapter = new FetchRequestAdapter(authProvider);
+// Create the request adapter. This does not retry POST or PATCH on a 504.
+const adapter = createDigitalOceanRequestAdapter(authProvider);
 // Create the API client
 const client = createDigitalOceanClient(adapter);
 const REGION = "nyc3"; // Example region, change as needed
