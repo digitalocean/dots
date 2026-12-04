@@ -227,6 +227,31 @@ describe("Sandbox commands", () => {
         expect(err.status).toBe(500);
     });
 
+    it("a stream error envelope is typed by its http_code", async () => {
+        const sb = await sandbox();
+        api().get(`/v2/sandboxes/${ID}/commands/42/stream`).reply(200, JSON.stringify({ error: { http_code: 404, message: "gone" } }) + "\n");
+        const err = await sb.commands.connect(42).wait().catch((e) => e);
+        expect(err).toBeInstanceOf(NotFoundError);
+        expect(err.status).toBe(404);
+    });
+
+    it("stream text keeps a character split across chunks", async () => {
+        const sb = await sandbox();
+        const snowman = Buffer.from("☃"); // 3 bytes in UTF-8
+        const raw = (b: Buffer) => b.toString("base64");
+        api()
+            .get(`/v2/sandboxes/${ID}/commands/42/stream`)
+            .reply(
+                200,
+                line({ stdout: raw(Buffer.concat([Buffer.from("a"), snowman.subarray(0, 1)])) }) +
+                    line({ stdout: raw(Buffer.concat([snowman.subarray(1), Buffer.from("b")])) }) +
+                    line({ exit: {} }),
+            );
+        let text = "";
+        for await (const e of sb.commands.connect(42).stream()) if (e.type === "stdout") text += e.text;
+        expect(text).toBe("a☃b");
+    });
+
     it("writeStdin sends base64 data and eof; closeStdin sends only eof", async () => {
         const sb = await sandbox();
         const cmd = sb.commands.connect(42);

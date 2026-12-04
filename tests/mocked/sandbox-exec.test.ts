@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import nock from "nock";
-import { CommandError, InvalidRequestError, Sandbox, SandboxError, SandboxTimeoutError, ServiceError } from "../../src/dots/sandbox/index.js";
+import { CommandError, InvalidRequestError, RateLimitError, Sandbox, SandboxError, SandboxTimeoutError, ServiceError } from "../../src/dots/sandbox/index.js";
 import { EXEC_TIMEOUT_GRACE } from "../../src/dots/sandbox/exec.js";
 
 const API = "https://api.digitalocean.com";
@@ -152,6 +152,14 @@ describe("Sandbox exec", () => {
         expect(err).toBeInstanceOf(SandboxError);
         expect(err.message).toBe("gateway failed");
         expect(err.status).toBe(500);
+    });
+
+    it("a stream error envelope is typed by its http_code", async () => {
+        const sb = await sandbox();
+        execReply(JSON.stringify({ error: { http_code: 429, message: "slow down" } }) + "\n");
+        const err = await sb.exec.run("x").catch((e) => e);
+        expect(err).toBeInstanceOf(RateLimitError);
+        expect(err.status).toBe(429);
     });
 
     it("a stream that ends before the exit event is an error, not a guess", async () => {
