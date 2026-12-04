@@ -3,7 +3,7 @@
 import type { DigitalOceanClient } from "../digitalOceanClient.js";
 import { call, SandboxError } from "./errors.js";
 
-/** Insights cell QueryRange uses for sandbox hostmetrics. */
+/** Insights cell used when no client region is configured. */
 export const DEFAULT_INSIGHTS_REGION = "mem1";
 
 /** One E2B-shaped sandbox metrics sample. */
@@ -34,10 +34,19 @@ const METRICS = [
     ["fs_usage", "do.mars.system.filesystem.usage"],
 ] as const;
 
+export function resolveRegion(region?: string, env: NodeJS.ProcessEnv = process.env): string {
+    return (
+        region?.trim() ||
+        env.DIGITALOCEAN_INSIGHTS_REGION?.trim() ||
+        DEFAULT_INSIGHTS_REGION
+    );
+}
+
 export async function getMetrics(
     client: DigitalOceanClient,
     sandboxId: string,
     opts: GetMetricsOptions,
+    defaultRegion?: string,
 ): Promise<Metric[]> {
     if (!opts.start || !opts.end) {
         throw new SandboxError("Sandbox.getMetrics: `start` and `end` are required");
@@ -49,6 +58,7 @@ export async function getMetrics(
         throw new SandboxError("Sandbox.getMetrics: sandbox id is required");
     }
     const step = Math.max(1, Math.round(opts.step ?? 30));
+    const region = resolveRegion(defaultRegion);
     const start = String(Math.floor(opts.start.getTime() / 1000));
     const end = String(Math.floor(opts.end.getTime() / 1000));
 
@@ -56,7 +66,7 @@ export async function getMetrics(
         METRICS.map(async ([key, name]) => {
             const query = `{__name__="${name}",sandbox_id="${sandboxId}"}`;
             const body = await call(() =>
-                client.v2.insights.query.byRegion(DEFAULT_INSIGHTS_REGION).prom.api.v1.query_range.get({
+                client.v2.insights.query.byRegion(region).prom.api.v1.query_range.get({
                     queryParameters: { query, start, end, step: `${step}s` },
                 }),
             );
