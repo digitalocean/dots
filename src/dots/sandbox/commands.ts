@@ -267,7 +267,7 @@ export class Command {
 
         try {
             for await (const raw of readJsonObjects(body, signal)) {
-                const event = toEvent(raw);
+                const event = toEvent(raw as RawCommandEnvelope | undefined);
                 if (event) yield event;
             }
         } catch (err) {
@@ -277,7 +277,18 @@ export class Command {
 }
 
 /** Decodes one `{result}` or `{error}` envelope. Keepalives and unknown events are dropped. */
-function toEvent(raw: any): CommandEvent | undefined {
+/** The wire shape of one stream envelope. Protobuf JSON omits zero values. */
+interface RawCommandEnvelope {
+    error?: { http_code?: number | string; message?: string };
+    result?: {
+        started?: { pid?: number | string };
+        stdout?: string;
+        stderr?: string;
+        exit?: { exit_code?: number; status?: string; error?: string };
+    };
+}
+
+function toEvent(raw: RawCommandEnvelope | undefined): CommandEvent | undefined {
     if (raw?.error) {
         const e = raw.error;
         throw new SandboxError(e.message ?? "the command stream failed", Number(e.http_code ?? 0));

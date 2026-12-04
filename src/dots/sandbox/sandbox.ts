@@ -24,6 +24,9 @@ import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
+/** The private `Sandbox` constructor, for the paginator in this module. */
+type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
+
 /** Template used when `template` is omitted. */
 export const DEFAULT_TEMPLATE = "coding-base";
 
@@ -359,7 +362,7 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
         );
         this.started = true;
         this.token = res?.nextPageToken || undefined;
-        return (res?.sandboxes ?? []).map((m) => new (Sandbox as any)(this.conn, toInfo(m)) as Sandbox);
+        return (res?.sandboxes ?? []).map((m) => new (Sandbox as unknown as SandboxConstructor)(this.conn, toInfo(m)));
     }
 
     async *[Symbol.asyncIterator](): AsyncGenerator<Sandbox> {

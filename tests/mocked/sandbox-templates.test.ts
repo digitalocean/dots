@@ -1,5 +1,5 @@
 import nock from "nock";
-import { NotFoundError, Sandbox, SandboxClient, SandboxError, Template } from "../../src/dots/sandbox/index.js";
+import { NotFoundError, Sandbox, SandboxClient, Template } from "../../src/dots/sandbox/index.js";
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
@@ -52,7 +52,7 @@ describe("Template", () => {
     it("create validates and rejects unsupported options before sending", async () => {
         await expect(Template.create({ ...OPTS, name: "", sourceOciRef: "r" })).rejects.toThrow(/name/);
         await expect(Template.create({ ...OPTS, name: "n", sourceOciRef: " " })).rejects.toThrow(/sourceOciRef/);
-        await expect(Template.create({ ...OPTS, name: "n", sourceOciRef: "r", timeoutMs: 5 } as any)).rejects.toThrow(
+        await expect(Template.create({ ...OPTS, name: "n", sourceOciRef: "r", timeoutMs: 5 } as Parameters<typeof Template.create>[0])).rejects.toThrow(
             /unsupported option timeoutMs/,
         );
     });
