@@ -13,6 +13,14 @@ export {
     type SnapshotWaitOptions,
 } from "./snapshots.js";
 export {
+    Workspace,
+    type WorkspaceCreateOptions,
+    type WorkspaceInfo,
+    type WorkspaceListOptions,
+    type WorkspaceState,
+    type WorkspaceWaitOptions,
+} from "./workspaces.js";
+export {
     Template,
     type ImageSource,
     type TemplateBuildInfo,

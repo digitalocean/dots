@@ -8,6 +8,7 @@ import {
 import { Snapshot, type SnapshotCreateOptions, type SnapshotListOptions } from "./snapshots.js";
 import { Template, type Pages, type TemplateCreateOptions, type TemplateListOptions } from "./templates.js";
 import type { SandboxInfo } from "./types.js";
+import { Workspace, type WorkspaceCreateOptions, type WorkspaceListOptions } from "./workspaces.js";
 
 /**
  * Binds connection options once. Per-call options win.
@@ -41,6 +42,13 @@ export class SandboxClient {
         delete(snapshotId: string, opts?: ClientOptions): Promise<boolean>;
     };
 
+    readonly Workspace: {
+        create(opts: WorkspaceCreateOptions): Promise<Workspace>;
+        get(workspaceId: string, opts?: ClientOptions): Promise<Workspace>;
+        list(opts?: WorkspaceListOptions): Pages<Workspace>;
+        delete(workspaceId: string, opts?: ClientOptions): Promise<boolean>;
+    };
+
     constructor(opts: ClientOptions = {}) {
         this.Sandbox = {
             create: (o) => Sandbox.create({ ...opts, ...o }),
@@ -61,6 +69,12 @@ export class SandboxClient {
             get: (id, o) => Snapshot.get(id, { ...opts, ...o }),
             list: (o) => Snapshot.list({ ...opts, ...o }),
             delete: (id, o) => Snapshot.delete(id, { ...opts, ...o }),
+        };
+        this.Workspace = {
+            create: (o) => Workspace.create({ ...opts, ...o }),
+            get: (id, o) => Workspace.get(id, { ...opts, ...o }),
+            list: (o) => Workspace.list({ ...opts, ...o }),
+            delete: (id, o) => Workspace.delete(id, { ...opts, ...o }),
         };
     }
 }

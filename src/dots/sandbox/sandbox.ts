@@ -51,6 +51,11 @@ export interface SandboxCreateOptions extends ClientOptions {
      * `restoreFromSnapshotId`. The keys are used for the mount only and are never returned.
      */
     mounts?: SandboxMount[];
+    /**
+     * Attach a persistent workspace (see `Workspace`) at `/workspace`. Its data outlives the sandbox. The
+     * workspace must be `AVAILABLE`. Not with `restoreFromSnapshotId` or `mounts`.
+     */
+    workspaceId?: string;
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -107,7 +112,7 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts"];
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
 
 export class Sandbox {
@@ -172,6 +177,12 @@ export class Sandbox {
             if (restore !== undefined) throw new SandboxError("Sandbox.create: `mounts` cannot be combined with `restoreFromSnapshotId`");
             checkMounts(mounts);
         }
+        const workspaceId = opts.workspaceId;
+        if (workspaceId !== undefined) {
+            if (!workspaceId.trim()) throw new SandboxError("Sandbox.create: `workspaceId` must not be empty");
+            if (restore !== undefined) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `restoreFromSnapshotId`");
+            if (mounts?.length) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `mounts`");
+        }
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -182,6 +193,7 @@ export class Sandbox {
                 restoreFromSnapshotId: restore,
                 mounts: mounts?.length ? mounts.map((m) => ({ ...m })) : undefined,
                 network: net ? { ...net } : undefined,
+                workspaceId,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));

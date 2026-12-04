@@ -73,6 +73,7 @@ npx tsx check.ts && rm check.ts
 | [`20-rollback.ts`](20-rollback.ts) | `sbx.rollback(snapshotId)`: put a sandbox back to a snapshot, same id |
 | [`21-fork.ts`](21-fork.ts) | `sbx.fork(count)`: start copies of a sandbox from its current state |
 | [`22-mounts.ts`](22-mounts.ts) | `mounts`: a Spaces or S3 bucket mounted with FUSE (needs a bucket and keys) |
+| [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
