@@ -23,6 +23,13 @@ export function rejectUnknownOptions(opts: object, allowed: Iterable<string>, wh
 }
 
 /**
+ * How {@link guardedFetch} retries a non-JSON gateway answer (an HTML 502 or
+ * 503 page) on an idempotent request. Kiota's own retry handler never sees
+ * those, because the guard throws below it. `attempts` counts the first try.
+ */
+export const gatewayRetry = { attempts: 3, baseDelayMs: 500, maxDelayMs: 10_000 };
+
+/**
  * fetch for the generated client, with one guard: every sandbox endpoint answers
  * JSON, so any other content type means something else replied (a gateway's
  * HTML 404 or 502 page, a proxy, a route that is not deployed). Kiota would
@@ -31,12 +38,35 @@ export function rejectUnknownOptions(opts: object, allowed: Iterable<string>, wh
  * the start of the body instead.
  */
 export async function guardedFetch(input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> {
-    const response = await fetch(input, init);
-    const type = (response.headers.get("content-type") ?? "").toLowerCase();
-    if (response.status === 204 || type === "" || type.includes("json")) return response;
+    const method = (init?.method ?? "GET").toUpperCase();
+    for (let attempt = 1; ; attempt++) {
+        const response = await fetch(input, init);
+        const type = (response.headers.get("content-type") ?? "").toLowerCase();
+        if (response.status === 204 || type === "" || type.includes("json")) return response;
+        if (attempt < gatewayRetry.attempts && IDEMPOTENT.has(method) && GATEWAY_RETRY_STATUSES.has(response.status)) {
+            await response.body?.cancel().catch(() => undefined);
+            await new Promise((r) => setTimeout(r, retryDelayMs(response, attempt)));
+            continue;
+        }
+        throw await gatewayError(response, type, input, init);
+    }
+}
+
+/** Statuses a gateway sends as an HTML page while the API behind it is briefly unavailable. */
+const GATEWAY_RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+/** Never retried: a retried create can start a second, untracked sandbox. */
+const IDEMPOTENT = new Set(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"]);
+
+function retryDelayMs(response: Response, attempt: number): number {
+    const after = Number(response.headers.get("retry-after"));
+    const ms = Number.isFinite(after) && after > 0 ? after * 1000 : gatewayRetry.baseDelayMs * 2 ** (attempt - 1);
+    return Math.min(ms, gatewayRetry.maxDelayMs);
+}
+
+async function gatewayError(response: Response, type: string, input: Parameters<typeof fetch>[0], init?: RequestInit) {
     const body = (await response.clone().text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 200);
     const where = `${init?.method ?? "GET"} ${typeof input === "string" ? input : input instanceof URL ? input.href : input.url}`;
-    throw errorForStatus(
+    return errorForStatus(
         response.status,
         `unexpected ${type.split(";")[0]} response (HTTP ${response.status}) from ${where}${body ? `: ${body}` : ""}`,
         undefined,

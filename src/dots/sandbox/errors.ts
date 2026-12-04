@@ -123,9 +123,18 @@ const TIMEOUT_CODES = new Set([
 ]);
 
 /** The chain of `cause`s of an error, itself first. */
-function causes(err: unknown): any[] {
-    const chain: any[] = [];
-    for (let e: any = err; e && typeof e === "object" && chain.length < 5; e = e.cause) chain.push(e);
+interface ErrorLike {
+    name?: string;
+    code?: unknown;
+    message?: string;
+    cause?: unknown;
+}
+
+function causes(err: unknown): ErrorLike[] {
+    const chain: ErrorLike[] = [];
+    for (let e: unknown = err; e && typeof e === "object" && chain.length < 5; e = (e as ErrorLike).cause) {
+        chain.push(e as ErrorLike);
+    }
     return chain;
 }
 
