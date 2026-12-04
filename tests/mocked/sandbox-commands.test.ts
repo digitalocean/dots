@@ -67,7 +67,73 @@ describe("Sandbox commands", () => {
         ]);
     });
 
-    it("run starts bash -lc and collects stdout, stderr and the exit code", async () => {
+    it("run without callbacks sends one wait=true request and decodes base64 output", async () => {
+        const sb = await sandbox();
+        api()
+            .post(`/v2/sandboxes/${ID}/commands?wait=true`, {
+                cmd: "bash",
+                args: ["-lc", "echo hi"],
+                timeout_seconds: "30",
+            })
+            .reply(200, { pid: 7, stdout: b64("hi\n"), stderr: b64("w\u00e9"), exit_code: 2 });
+        const r = await sb.commands.run("echo hi", { timeoutSeconds: 30 });
+        expect(r).toEqual({
+            pid: 7,
+            exitCode: 2,
+            stdout: "hi\n",
+            stderr: "w\u00e9",
+            timedOut: false,
+            stdoutTruncated: false,
+            stderrTruncated: false,
+        });
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("run wait=true reports timed_out and truncation flags; empty output and zero exit are defaults", async () => {
+        const sb = await sandbox();
+        api()
+            .post(`/v2/sandboxes/${ID}/commands?wait=true`)
+            .reply(200, { pid: 8, exit_code: 137, timed_out: true, stdout_truncated: true, stderr_truncated: true });
+        expect(await sb.commands.run("sleep 99")).toMatchObject({
+            exitCode: 137,
+            stdout: "",
+            timedOut: true,
+            stdoutTruncated: true,
+            stderrTruncated: true,
+        });
+        api().post(`/v2/sandboxes/${ID}/commands?wait=true`).reply(200, { pid: 9 });
+        expect(await sb.commands.run("true")).toMatchObject({ exitCode: 0, timedOut: false });
+    });
+
+    it("run falls back to start + attach when wait=true is unavailable, and skips the probe afterwards", async () => {
+        const sb = await sandbox();
+        api()
+            .post(`/v2/sandboxes/${ID}/commands?wait=true`)
+            .reply(400, { id: "bad_request", message: "wait=true is unavailable for this sandbox; upgrade the guest image" });
+        const stream = line({ started: { pid: 5 } }) + line({ stdout: b64("hi\n") }) + line({ exit: { exit_code: 0 } });
+        api().post(`/v2/sandboxes/${ID}/commands`, { cmd: "bash", args: ["-lc", "echo hi"] }).reply(200, { pid: 5 });
+        api().get(`/v2/sandboxes/${ID}/commands/5/stream`).reply(200, stream);
+        expect(await sb.commands.run("echo hi")).toMatchObject({ pid: 5, exitCode: 0, stdout: "hi\n" });
+        api().post(`/v2/sandboxes/${ID}/commands`).reply(200, { pid: 5 });
+        api().get(`/v2/sandboxes/${ID}/commands/5/stream`).reply(200, stream);
+        expect(await sb.commands.run("echo hi")).toMatchObject({ stdout: "hi\n" });
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("run does not fall back on other 400s", async () => {
+        const sb = await sandbox();
+        api().post(`/v2/sandboxes/${ID}/commands?wait=true`).reply(400, { id: "bad_request", message: "cmd is invalid" });
+        await expect(sb.commands.run("x")).rejects.toThrow(/cmd is invalid/);
+    });
+
+    it("run rejects a timeout above 900s before sending", async () => {
+        const sb = await sandbox();
+        await expect(sb.commands.run("x", { timeoutSeconds: 901 })).rejects.toThrow(/900/);
+        await expect(sb.commands.run("x", { timeoutSeconds: -1 })).rejects.toThrow(SandboxError);
+        await expect(sb.commands.run(" ")).rejects.toThrow(/command/);
+    });
+
+    it("run with callbacks falls back to start + attach and collects stdout, stderr and the exit code", async () => {
         const sb = await sandbox();
         api()
             .post(`/v2/sandboxes/${ID}/commands`, { cmd: "bash", args: ["-lc", 'echo "Hello"'], cwd: "/w" })
@@ -183,11 +249,11 @@ describe("Sandbox commands", () => {
     it("an HTML reply (a gateway 404 page) is a typed error with the status, not a parser failure", async () => {
         const sb = await sandbox();
         const html = "<html><body><h1>404 page not found</h1></body></html>";
-        api().post(`/v2/sandboxes/${ID}/commands`).reply(404, html, { "content-type": "text/html" });
+        api().post(`/v2/sandboxes/${ID}/commands?wait=true`).reply(404, html, { "content-type": "text/html" });
         const err = await sb.commands.run("echo hi").catch((e) => e);
         expect(err).toBeInstanceOf(NotFoundError);
         expect(err.status).toBe(404);
-        expect(err.message).toMatch(/unexpected text\/html response \(HTTP 404\) from POST .*\/commands: .*404 page not found/);
+        expect(err.message).toMatch(/unexpected text\/html response \(HTTP 404\) from POST .*\/commands(\?wait=true)?: .*404 page not found/);
         expect(err.message).not.toMatch(/factory registered/);
 
         api().get(`/v2/sandboxes/${ID}/commands`).reply(200, "<html>login</html>", { "content-type": "text/html; charset=utf-8" });
