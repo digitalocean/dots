@@ -41,10 +41,10 @@ describe("Workspace", () => {
     });
 
     it("create validates before sending", async () => {
-        for (const sizeLimitGib of [0, 101, 1.5, NaN, undefined as any]) {
+        for (const sizeLimitGib of [0, 101, 1.5, NaN, undefined as never]) {
             await expect(Workspace.create({ ...OPTS, sizeLimitGib })).rejects.toThrow(/sizeLimitGib/);
         }
-        await expect(Workspace.create({ ...OPTS, sizeLimitGib: 1, bogus: 1 } as any)).rejects.toThrow(/unsupported option bogus/);
+        await expect(Workspace.create({ ...OPTS, sizeLimitGib: 1, bogus: 1 } as Parameters<typeof Workspace.create>[0])).rejects.toThrow(/unsupported option bogus/);
         expect(nock.pendingMocks()).toEqual([]);
     });
 
@@ -103,7 +103,7 @@ describe("Workspace", () => {
         expect(pages.nextToken).toBe("t2");
         api().get("/v2/sandboxes/workspaces").query({ page_token: "t2" }).reply(200, { workspaces: [] });
         expect(await Workspace.list({ ...OPTS, nextToken: "t2" }).nextItems()).toEqual([]);
-        expect(() => Workspace.list({ ...OPTS, limit: 1 } as any)).toThrow(/unsupported option limit/);
+        expect(() => Workspace.list({ ...OPTS, limit: 1 } as Parameters<typeof Workspace.list>[0])).toThrow(/unsupported option limit/);
     });
 
     it("waitUntilAvailable reads fresh state, polls through RELEASING and raises on FAILED or timeout", async () => {

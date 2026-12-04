@@ -44,13 +44,16 @@ import {
     type WebhookSchedule,
     type WebhookTriggerResult,
 } from "./triggers.js";
+import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
-import { deleteSandbox, fetchInfo, pauseSandbox, resumeSandbox } from "./sandboxApi.js";
+import { deleteSandbox, fetchInfo, pauseSandbox, requireId, resumeSandbox } from "./sandboxApi.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
 /** The private `Sandbox` constructor, for the paginator in this module. */
 type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
+
+export type { GetMetricsOptions, Metric };
 
 /** Template used when `template` is omitted. */
 export const DEFAULT_TEMPLATE = "coding-base";
@@ -259,6 +262,7 @@ function checkKind(kind: unknown, where: string): void {
         throw new SandboxError(`${where}: \`kind\` must be "sandbox" or "session"`);
     }
 }
+const GET_METRICS_KEYS = ["start", "end", "step"];
 
 export class Sandbox {
     /** Tells this apart from an {@link AgentSandbox}, which has `kind: "session"`. */
@@ -474,10 +478,32 @@ export class Sandbox {
         return pauseSandbox(connect(opts).client, sandboxId);
     }
 
+    /**
+     * Returns E2B-shaped host metrics for a sandbox id from Insights PromQL
+     * without fetching the sandbox first (same dual shape as {@link Sandbox.kill}
+     * / {@link Sandbox.pause}). The token needs `insights:read` or `monitoring:read`.
+     */
+    static async getMetrics(
+        sandboxId: string,
+        opts: GetMetricsOptions & ClientOptions,
+    ): Promise<Metric[]> {
+        rejectUnknownOptions(opts, GET_METRICS_KEYS, "Sandbox.getMetrics");
+        const conn = connect(opts);
+        return getMetrics(conn.client, requireId(sandboxId), opts);
+    }
+
     /** Reads the sandbox again. */
     async getInfo(): Promise<SandboxInfo> {
         this.info = await fetchInfo(this.client, this.sandboxId);
         return this.info;
+    }
+
+    /**
+     * Returns E2B-shaped host metrics from Insights PromQL.
+     * The token needs `insights:read` or `monitoring:read`.
+     */
+    async getMetrics(opts: GetMetricsOptions): Promise<Metric[]> {
+        return getMetrics(this.client, this.sandboxId, opts);
     }
 
     /** True when the sandbox is running right now. Reads the API. */

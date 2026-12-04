@@ -101,6 +101,11 @@ export {
 } from "./exec.js";
 export type { ClientOptions } from "./config.js";
 export {
+    DEFAULT_INSIGHTS_REGION,
+    type GetMetricsOptions,
+    type Metric,
+} from "./metrics.js";
+export {
     AuthenticationError,
     AuthError,
     BuildError,
