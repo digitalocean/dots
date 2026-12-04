@@ -10,7 +10,7 @@ export interface ClientOptions {
     token?: string;
     /** The API origin. Defaults to `DIGITALOCEAN_API_URL`, then https://api.digitalocean.com. */
     apiUrl?: string;
-    /** Insights cell for {@link Sandbox.getMetrics}. Defaults to `DIGITALOCEAN_INSIGHTS_REGION`, then `ric1`. */
+    /** Insights cell for {@link Sandbox.getMetrics}. Defaults to `DIGITALOCEAN_INSIGHTS_REGION`, then `mem1`. */
     region?: string;
 }
 

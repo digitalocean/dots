@@ -4,7 +4,7 @@ import type { DigitalOceanClient } from "../digitalOceanClient.js";
 import { call, SandboxError } from "./errors.js";
 
 /** Insights cell used when no region is configured. */
-export const DEFAULT_INSIGHTS_REGION = "ric1";
+export const DEFAULT_INSIGHTS_REGION = "mem1";
 
 /** One E2B-shaped sandbox metrics sample. */
 export interface Metric {
@@ -24,7 +24,7 @@ export interface GetMetricsOptions {
     end: Date;
     /** PromQL step in seconds. Defaults to 30. */
     step?: number;
-    /** Insights cell. Defaults to client region, then env, then ric1. */
+    /** Insights cell. Defaults to client region, then env, then mem1. */
     region?: string;
 }
 

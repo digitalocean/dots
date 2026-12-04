@@ -5,6 +5,7 @@ import {
     type SandboxListOptions,
     type SandboxPaginator,
 } from "./sandbox.js";
+import type { GetMetricsOptions, Metric } from "./metrics.js";
 import { Snapshot, type SnapshotCreateOptions, type SnapshotListOptions } from "./snapshots.js";
 import { Template, type Pages, type TemplateCreateOptions, type TemplateListOptions } from "./templates.js";
 import type { SandboxInfo } from "./types.js";
@@ -26,6 +27,7 @@ export class SandboxClient {
         list(opts?: SandboxListOptions): SandboxPaginator;
         kill(sandboxId: string, opts?: ClientOptions): Promise<boolean>;
         pause(sandboxId: string, opts?: ClientOptions): Promise<SandboxInfo>;
+        getMetrics(sandboxId: string, opts: GetMetricsOptions & ClientOptions): Promise<Metric[]>;
     };
 
     readonly Template: {
@@ -57,6 +59,7 @@ export class SandboxClient {
             list: (o) => Sandbox.list({ ...opts, ...o }),
             kill: (id, o) => Sandbox.kill(id, { ...opts, ...o }),
             pause: (id, o) => Sandbox.pause(id, { ...opts, ...o }),
+            getMetrics: (id, o) => Sandbox.getMetrics(id, { ...opts, ...o }),
         };
         this.Template = {
             create: (o) => Template.create({ ...opts, ...o }),

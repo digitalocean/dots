@@ -120,6 +120,7 @@ export interface WaitOptions {
 
 const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
+const GET_METRICS_KEYS = ["start", "end", "step", "region"];
 
 export class Sandbox {
     /** The record as last returned by the API. Call {@link getInfo} to refresh it. */
@@ -235,6 +236,20 @@ export class Sandbox {
     /** Pauses a sandbox by id. */
     static async pause(sandboxId: string, opts: ClientOptions = {}): Promise<SandboxInfo> {
         return pauseSandbox(connect(opts).client, sandboxId);
+    }
+
+    /**
+     * Returns E2B-shaped host metrics for a sandbox id from Insights PromQL
+     * without fetching the sandbox first (same dual shape as {@link Sandbox.kill}
+     * / {@link Sandbox.pause}). The token needs `insights:read` or `monitoring:read`.
+     */
+    static async getMetrics(
+        sandboxId: string,
+        opts: GetMetricsOptions & ClientOptions,
+    ): Promise<Metric[]> {
+        rejectUnknownOptions(opts, GET_METRICS_KEYS, "Sandbox.getMetrics");
+        const conn = connect(opts);
+        return getMetrics(conn.client, requireId(sandboxId), opts, conn.region);
     }
 
     /** Reads the sandbox again. */
