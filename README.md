@@ -347,7 +347,7 @@ await template.delete();                                  // false if it is alre
 
 `Template.get(id)`, `Template.delete(id)` and `new SandboxClient(opts).Template` work like their sandbox counterparts. Global base templates are not listed: pass them by name to `Sandbox.create`.
 
-Output can only be read while a command runs: a command that exits before the stream attaches fails with `NotFoundError`.
+`commands.run(cmd)` makes one request with `wait=true` when the sandbox supports it, so instant commands work. If the API answers that `wait=true` is unavailable for the sandbox's image, `run` falls back to start + stream (and remembers that for the sandbox), where instant commands can fail with `NotFoundError`. It returns `stdout`, `stderr` (up to 1 MiB each), `exitCode`, `timedOut` (the process was SIGKILLed) and `stdoutTruncated`/`stderrTruncated`. `timeoutSeconds` defaults to 60 and must be at most 900. With `onStdout`/`onStderr` it starts the command and streams instead; output can then only be read while the command runs, so a command that exits before the stream attaches fails with `NotFoundError`.
 
 #### Snapshots
 ```typescript
@@ -433,7 +433,7 @@ await shell.resize(40, 120);
 shell.close();                                            // disconnects; the process may keep running
 ```
 
-Prefer `exec.run` over `commands.run` for short commands: `commands.run` attaches to the output after the command starts, so a command that exits first fails with `NotFoundError`. A stream that ends without an exit event throws `SandboxError`. Options are checked before the request is sent: a command is required unless `pty` is set, `timeoutSeconds` must be a non-negative integer, and PTY rows and columns must be 1 to 1000.
+A stream that ends without an exit event throws `SandboxError`. Options are checked before the request is sent: a command is required unless `pty` is set, `timeoutSeconds` must be a non-negative integer, and PTY rows and columns must be 1 to 1000.
 
 ## **Known Issues**
 

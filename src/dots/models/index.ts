@@ -61595,7 +61595,7 @@ export interface Sandbox_command_start extends AdditionalDataHolder, Parsable {
      */
     stdin?: boolean | null;
     /**
-     * Zero means no timeout. Encoded as a string per protobuf JSON.
+     * Zero means no timeout for an async start. With `wait=true`, zero becomes a 60s default; values above 900 are capped at 900. Encoded as a string per protobuf JSON.
      */
     timeoutSeconds?: string | null;
 }

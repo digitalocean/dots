@@ -16,9 +16,33 @@ export interface CommandsGetResponse extends AdditionalDataHolder, Parsable {
 }
 export interface CommandsPostResponse extends AdditionalDataHolder, Parsable {
     /**
+     * Present only when `wait=true`. On timeout this is typically 137 (`128+SIGKILL`).
+     */
+    exitCode?: number | null;
+    /**
      * The process ID of the started command.
      */
     pid?: number | null;
+    /**
+     * Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON this is base64-encoded (proto3 bytes).
+     */
+    stderr?: ArrayBuffer | null;
+    /**
+     * True when stderr exceeded the 1 MiB cap and was truncated.
+     */
+    stderrTruncated?: boolean | null;
+    /**
+     * Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON this is base64-encoded (proto3 bytes).
+     */
+    stdout?: ArrayBuffer | null;
+    /**
+     * True when stdout exceeded the 1 MiB cap and was truncated.
+     */
+    stdoutTruncated?: boolean | null;
+    /**
+     * True when the wait timeout expired and the process was SIGKILLed.
+     */
+    timedOut?: boolean | null;
 }
 /**
  * Builds and executes requests for operations under /v2/sandboxes/{sandbox_id}/commands
@@ -43,7 +67,7 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<CommandsGetResponse | undefined>;
     /**
-     * Start a command and return its `pid`. The process keeps running after thiscall returns. Use the attach stream to read output.
+     * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
      * @param body The body of a start-sandbox-command request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<CommandsPostResponse>}
@@ -55,7 +79,7 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     post(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<CommandsPostResponse | undefined>;
+     post(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<CommandsRequestBuilderPostQueryParameters> | undefined) : Promise<CommandsPostResponse | undefined>;
     /**
      * List running commands. Returns `pid`, `cmd`, and `cwd` only.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -63,12 +87,21 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
     /**
-     * Start a command and return its `pid`. The process keeps running after thiscall returns. Use the attach stream to read output.
+     * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
      * @param body The body of a start-sandbox-command request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
-     toPostRequestInformation(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
+     toPostRequestInformation(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<CommandsRequestBuilderPostQueryParameters> | undefined) : RequestInformation;
+}
+/**
+ * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+ */
+export interface CommandsRequestBuilderPostQueryParameters {
+    /**
+     * When true, block until the process exits and fill `stdout`, `stderr`, and `exit_code` in the response. Example: `POST /v2/sandboxes/{id}/commands?wait=true`.
+     */
+    wait?: boolean;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -107,7 +140,13 @@ export function deserializeIntoCommandsGetResponse(commandsGetResponse: Partial<
 // @ts-ignore
 export function deserializeIntoCommandsPostResponse(commandsPostResponse: Partial<CommandsPostResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "exit_code": n => { commandsPostResponse.exitCode = n.getNumberValue(); },
         "pid": n => { commandsPostResponse.pid = n.getNumberValue(); },
+        "stderr": n => { commandsPostResponse.stderr = n.getByteArrayValue(); },
+        "stderr_truncated": n => { commandsPostResponse.stderrTruncated = n.getBooleanValue(); },
+        "stdout": n => { commandsPostResponse.stdout = n.getByteArrayValue(); },
+        "stdout_truncated": n => { commandsPostResponse.stdoutTruncated = n.getBooleanValue(); },
+        "timed_out": n => { commandsPostResponse.timedOut = n.getBooleanValue(); },
     }
 }
 /**
@@ -131,13 +170,19 @@ export function serializeCommandsGetResponse(writer: SerializationWriter, comman
 // @ts-ignore
 export function serializeCommandsPostResponse(writer: SerializationWriter, commandsPostResponse: Partial<CommandsPostResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!commandsPostResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("exit_code", commandsPostResponse.exitCode);
     writer.writeNumberValue("pid", commandsPostResponse.pid);
+    writer.writeByteArrayValue("stderr", commandsPostResponse.stderr);
+    writer.writeBooleanValue("stderr_truncated", commandsPostResponse.stderrTruncated);
+    writer.writeByteArrayValue("stdout", commandsPostResponse.stdout);
+    writer.writeBooleanValue("stdout_truncated", commandsPostResponse.stdoutTruncated);
+    writer.writeBooleanValue("timed_out", commandsPostResponse.timedOut);
     writer.writeAdditionalData(commandsPostResponse.additionalData);
 }
 /**
  * Uri template for the request builder.
  */
-export const CommandsRequestBuilderUriTemplate = "{+baseurl}/v2/sandboxes/{sandbox_id}/commands";
+export const CommandsRequestBuilderUriTemplate = "{+baseurl}/v2/sandboxes/{sandbox_id}/commands{?wait*}";
 /**
  * Metadata for all the navigation properties in the request builder.
  */

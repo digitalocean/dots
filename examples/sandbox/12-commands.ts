@@ -53,7 +53,7 @@ await new Promise((r) => setTimeout(r, 1000));
 console.log(`5. killed, running now: ${(await sbx.commands.list()).length}`);
 
 // 6. Start a command that finishes, and wait for its output and exit code. It sleeps first
-//    because wait() reads from the moment it attaches.
+//    because wait() reads from the moment it attaches. (commands.run has no such limit: it uses wait=true.)
 const job = await sbx.commands.start("bash", { args: ["-lc", "sleep 1; echo working; sleep 2; echo done"] });
 const result = await job.wait({ onStdout: (text) => process.stdout.write(`   [live] ${text}`) });
 console.log(`6. finished, exit ${result.exitCode}`);
