@@ -94,5 +94,8 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
     const adapter = new FetchRequestAdapter(authProvider, undefined, undefined, KiotaClientFactory.create(guardedFetch));
     const baseUrl = (opts.apiUrl ?? env.DIGITALOCEAN_API_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     adapter.baseUrl = baseUrl;
-    return { client: createDigitalOceanClient(adapter), transport: { authProvider, baseUrl } };
+    return {
+        client: createDigitalOceanClient(adapter),
+        transport: { authProvider, baseUrl },
+    };
 }
