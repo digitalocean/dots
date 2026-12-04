@@ -28,6 +28,9 @@ describe("Sandbox commands", () => {
         delete process.env.DIGITALOCEAN_API_URL;
     });
     afterEach(() => nock.cleanAll());
+    const savedRetry = { ...gatewayRetry };
+    beforeEach(() => (gatewayRetry.baseDelayMs = 0));
+    afterEach(() => Object.assign(gatewayRetry, savedRetry));
 
     it("start sends the executable and returns a handle on the pid", async () => {
         const sb = await sandbox();
@@ -193,14 +196,8 @@ describe("Sandbox commands", () => {
 
         api().get(`/v2/sandboxes/${ID}/commands`).reply(200, "<html>login</html>", { "content-type": "text/html; charset=utf-8" });
         await expect(sb.commands.list()).rejects.toThrow(/unexpected text\/html response \(HTTP 200\)/);
-        const savedRetry = { ...gatewayRetry };
-        gatewayRetry.baseDelayMs = 0;
-        try {
-            api().get(`/v2/sandboxes/${ID}/commands`).times(gatewayRetry.attempts).reply(502, "bad gateway", { "content-type": "text/plain" });
-            await expect(sb.commands.list()).rejects.toMatchObject({ status: 502, name: "ServiceError" });
-        } finally {
-            Object.assign(gatewayRetry, savedRetry);
-        }
+        api().get(`/v2/sandboxes/${ID}/commands`).times(gatewayRetry.attempts).reply(502, "bad gateway", { "content-type": "text/plain" });
+        await expect(sb.commands.list()).rejects.toMatchObject({ status: 502, name: "ServiceError" });
     });
 
     it("API errors on start, list and signal are typed", async () => {

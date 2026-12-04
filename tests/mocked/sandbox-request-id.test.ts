@@ -12,11 +12,10 @@ describe("request ID on sandbox errors", () => {
         delete process.env.DIGITALOCEAN_ACCESS_TOKEN;
         delete process.env.DIGITALOCEAN_API_URL;
     });
+    afterEach(() => nock.cleanAll());
     const savedRetry = { ...gatewayRetry };
-    afterEach(() => {
-        nock.cleanAll();
-        Object.assign(gatewayRetry, savedRetry);
-    });
+    beforeEach(() => (gatewayRetry.baseDelayMs = 0));
+    afterEach(() => Object.assign(gatewayRetry, savedRetry));
 
     it("a JSON error without a request_id in the body takes the x-request-id header", async () => {
         api()
@@ -42,7 +41,6 @@ describe("request ID on sandbox errors", () => {
     });
 
     it("a non-JSON gateway reply carries the header ID too", async () => {
-        gatewayRetry.baseDelayMs = 0;
         api().get(`/v2/sandboxes/${MISSING}`).times(gatewayRetry.attempts).reply(502, "<html>Bad Gateway</html>", {
             "Content-Type": "text/html",
             "x-request-id": "req-gw",
