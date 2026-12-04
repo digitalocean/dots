@@ -75,6 +75,20 @@ describe("retry handling", () => {
         expect(fake.calls()).toBe(2);
     });
 
+    it("keeps the protection when retryUnprocessedMutationsOnly is explicitly undefined", async () => {
+        // An optional config field can easily arrive as `undefined`. Kiota only
+        // protects when the value is exactly true, so this must not switch it off.
+        const fake = countingFetch(504);
+        const adapter = createDigitalOceanRequestAdapter(authProvider, {
+            customFetch: fake.fetch,
+            retry: { ...fastRetry, retryUnprocessedMutationsOnly: undefined },
+        });
+
+        await send(adapter, HttpMethod.POST);
+
+        expect(fake.calls()).toBe(1);
+    });
+
     it("documents the default this fixes: a bare FetchRequestAdapter retries POST on 504", async () => {
         const fake = countingFetch(504);
         // Kiota's default chain, with only the delay shortened so the test is quick.

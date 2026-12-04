@@ -35,6 +35,8 @@ const client = createDigitalOceanClient(adapter);
 ```
 
 > Use `createDigitalOceanRequestAdapter()` rather than constructing Kiota's `FetchRequestAdapter` yourself. A `504` can arrive after the API has already processed a request, so Kiota's default adapter can resend a `POST` or `PATCH` and create a duplicate resource. The adapter from `dots` retries `POST` and `PATCH` only on `429` and `503`, and still retries other methods on `504`.
+>
+> This also applies to any adapter you pass to `createDigitalOceanClient(adapter)`: it accepts any Kiota request adapter, so one built with `new FetchRequestAdapter(...)` keeps the duplicate-create risk. If you have existing code or copied older examples that do this, switch to `createDigitalOceanRequestAdapter()`.
 
 #### Managing DigitalOcean Resources
 Find below a working example of creating a DigitalOcean volume via `dots`:

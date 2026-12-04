@@ -39,8 +39,11 @@ export function digitalOceanMiddlewares(options?: DigitalOceanRequestAdapterOpti
     const middlewares = MiddlewareFactory.getDefaultMiddlewares(options?.customFetch);
     const retry = new RetryHandler(
         new RetryHandlerOptions({
-            retryUnprocessedMutationsOnly: true,
             ...options?.retry,
+            // Set after the spread on purpose. An explicit `undefined` in
+            // `options.retry` would overwrite a default placed before it, and
+            // Kiota only protects when the value is exactly `true`.
+            retryUnprocessedMutationsOnly: options?.retry?.retryUnprocessedMutationsOnly ?? true,
         }),
     );
 
@@ -57,6 +60,11 @@ export function digitalOceanMiddlewares(options?: DigitalOceanRequestAdapterOpti
  * Creates a Kiota request adapter that is safe to use with the DigitalOcean API.
  * Prefer this over `new FetchRequestAdapter(authProvider)`, which retries POST
  * and PATCH requests on a 504.
+ *
+ * Any adapter you pass to the generated `createDigitalOceanClient(adapter)` must
+ * come from this function. That function accepts any Kiota request adapter and
+ * cannot tell whether it retries POST and PATCH on a 504, so an adapter built
+ * with `new FetchRequestAdapter(...)` keeps the duplicate-create risk.
  *
  * @example
  * const adapter = createDigitalOceanRequestAdapter(new DigitalOceanApiKeyAuthenticationProvider(token));
