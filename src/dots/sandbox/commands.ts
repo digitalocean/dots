@@ -23,7 +23,13 @@ import {
 } from "../streaming/harnessStream.js";
 import { StreamRequestBuilderUriTemplate } from "../v2/sandboxes/item/commands/item/stream/index.js";
 import type { Connection } from "./config.js";
-import { call, NotFoundError, SandboxError, toSandboxError } from "./errors.js";
+import {
+  call,
+  errorForStatus,
+  NotFoundError,
+  SandboxError,
+  toSandboxError,
+} from "./errors.js";
 import { readJsonObjects } from "./jsonStream.js";
 
 export { JsonObjectReader } from "./jsonStream.js";
@@ -384,10 +390,21 @@ export class Command {
       throw converted;
     }
 
+    const out = new TextDecoder();
+    const err = new TextDecoder();
     try {
       for await (const raw of readJsonObjects(body, signal)) {
-        const event = toEvent(raw as RawCommandEnvelope | undefined);
-        if (event) yield event;
+        const event = toEvent(raw as RawCommandEnvelope | undefined, out, err);
+        if (!event) continue;
+        if (event.type === "exit") {
+          const tailOut = out.decode();
+          const tailErr = err.decode();
+          if (tailOut)
+            yield { type: "stdout", data: new Uint8Array(), text: tailOut };
+          if (tailErr)
+            yield { type: "stderr", data: new Uint8Array(), text: tailErr };
+        }
+        yield event;
       }
     } catch (err) {
       throw toSandboxError(err);
@@ -397,6 +414,8 @@ export class Command {
 
 /** Decodes one `{result}` or `{error}` envelope. Keepalives and unknown events are dropped. */
 /** The wire shape of one stream envelope. Protobuf JSON omits zero values. */
+type Utf8Decoder = InstanceType<typeof TextDecoder>;
+
 interface RawCommandEnvelope {
   error?: { http_code?: number | string; message?: string };
   result?: {
@@ -409,21 +428,23 @@ interface RawCommandEnvelope {
 
 function toEvent(
   raw: RawCommandEnvelope | undefined,
+  out: Utf8Decoder,
+  err: Utf8Decoder,
 ): CommandEvent | undefined {
   if (raw?.error) {
     const e = raw.error;
-    throw new SandboxError(
-      e.message ?? "the command stream failed",
+    throw errorForStatus(
       Number(e.http_code ?? 0),
+      e.message ?? "the command stream failed",
     );
   }
   const r = raw?.result;
   if (!r) return undefined;
   if (r.started) return { type: "started", pid: Number(r.started.pid) };
   if (typeof r.stdout === "string" && r.stdout !== "")
-    return output("stdout", r.stdout);
+    return output("stdout", r.stdout, out);
   if (typeof r.stderr === "string" && r.stderr !== "")
-    return output("stderr", r.stderr);
+    return output("stderr", r.stderr, err);
   if (r.exit) {
     return {
       type: "exit",
@@ -435,7 +456,11 @@ function toEvent(
   return undefined;
 }
 
-function output(type: "stdout" | "stderr", base64: string): CommandEvent {
+function output(
+  type: "stdout" | "stderr",
+  base64: string,
+  decoder: Utf8Decoder,
+): CommandEvent {
   const data = new Uint8Array(Buffer.from(base64, "base64"));
-  return { type, data, text: new TextDecoder().decode(data) };
+  return { type, data, text: decoder.decode(data, { stream: true }) };
 }
