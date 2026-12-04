@@ -22127,6 +22127,15 @@ export function createExport_optionsFromDiscriminatorValue(parseNode: ParseNode 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_download}
+ */
+// @ts-ignore
+export function createFile_downloadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_download;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {File_entry}
  */
 // @ts-ignore
@@ -22163,11 +22172,56 @@ export function createFile_moveFromDiscriminatorValue(parseNode: ParseNode | und
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_part_upload_url}
+ */
+// @ts-ignore
+export function createFile_part_upload_urlFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_part_upload_url;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {File_remove}
  */
 // @ts-ignore
 export function createFile_removeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoFile_remove;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_transfer_cancel}
+ */
+// @ts-ignore
+export function createFile_transfer_cancelFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_transfer_cancel;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload_commit}
+ */
+// @ts-ignore
+export function createFile_upload_commitFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload_commit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload_part_urls}
+ */
+// @ts-ignore
+export function createFile_upload_part_urlsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload_part_urls;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload}
+ */
+// @ts-ignore
+export function createFile_uploadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -42110,6 +42164,18 @@ export function deserializeIntoExport_options_filters(export_options_filters: Pa
 }
 /**
  * The deserialization information for the current model
+ * @param File_download The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_download(file_download: Partial<File_download> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "as_archive": n => { file_download.asArchive = n.getBooleanValue(); },
+        "path": n => { file_download.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param File_entry The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -42169,6 +42235,18 @@ export function deserializeIntoFile_move(file_move: Partial<File_move> | undefin
 }
 /**
  * The deserialization information for the current model
+ * @param File_part_upload_url The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_part_upload_url(file_part_upload_url: Partial<File_part_upload_url> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "part_number": n => { file_part_upload_url.partNumber = n.getNumberValue(); },
+        "upload_url": n => { file_part_upload_url.uploadUrl = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param File_remove The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -42176,6 +42254,53 @@ export function deserializeIntoFile_move(file_move: Partial<File_move> | undefin
 export function deserializeIntoFile_remove(file_remove: Partial<File_remove> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "path": n => { file_remove.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_transfer_cancel The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_transfer_cancel(file_transfer_cancel: Partial<File_transfer_cancel> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "reason": n => { file_transfer_cancel.reason = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload(file_upload: Partial<File_upload> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "is_archive": n => { file_upload.isArchive = n.getBooleanValue(); },
+        "path": n => { file_upload.path = n.getStringValue(); },
+        "sha256": n => { file_upload.sha256 = n.getStringValue(); },
+        "size_bytes": n => { file_upload.sizeBytes = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload_commit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload_commit(file_upload_commit: Partial<File_upload_commit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "sha256": n => { file_upload_commit.sha256 = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload_part_urls The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload_part_urls(file_upload_part_urls: Partial<File_upload_part_urls> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "part_numbers": n => { file_upload_part_urls.partNumbers = n.getCollectionOfPrimitiveValues<number>("number"); },
     }
 }
 /**
@@ -53676,6 +53801,19 @@ export interface Export_options_filters extends AdditionalDataHolder, Parsable {
     signalType?: string[] | null;
 }
 /**
+ * The body of a start-file-download request.
+ */
+export interface File_download extends AdditionalDataHolder, Parsable {
+    /**
+     * Export `path` as a tar archive. Required to download a directory.
+     */
+    asArchive?: boolean | null;
+    /**
+     * The file or directory in the sandbox to download.
+     */
+    path?: string | null;
+}
+/**
  * A file, directory, or symlink in a sandbox workspace.
  */
 export interface File_entry extends AdditionalDataHolder, Parsable {
@@ -53773,6 +53911,19 @@ export interface File_move extends AdditionalDataHolder, Parsable {
     source?: string | null;
 }
 /**
+ * A presigned URL for sending one part of an upload.
+ */
+export interface File_part_upload_url extends AdditionalDataHolder, Parsable {
+    /**
+     * The part number, starting at 1.
+     */
+    partNumber?: number | null;
+    /**
+     * Send the part's bytes here with an HTTP `PUT`.
+     */
+    uploadUrl?: string | null;
+}
+/**
  * The body of a remove-file request.
  */
 export interface File_remove extends AdditionalDataHolder, Parsable {
@@ -53780,6 +53931,54 @@ export interface File_remove extends AdditionalDataHolder, Parsable {
      * The file or directory to remove.
      */
     path?: string | null;
+}
+/**
+ * The body of a cancel-file-upload or cancel-file-download request.
+ */
+export interface File_transfer_cancel extends AdditionalDataHolder, Parsable {
+    /**
+     * The reason the transfer was canceled.
+     */
+    reason?: string | null;
+}
+/**
+ * The body of a start-file-upload request.
+ */
+export interface File_upload extends AdditionalDataHolder, Parsable {
+    /**
+     * The uploaded bytes are an uncompressed tar archive to extract at `path`.
+     */
+    isArchive?: boolean | null;
+    /**
+     * Where to write the file in the sandbox. With `is_archive`, the directory to extract the tar archive into.
+     */
+    path?: string | null;
+    /**
+     * The lowercase hex SHA-256 of the whole file. The sandbox checks it after the copy.
+     */
+    sha256?: string | null;
+    /**
+     * The size of the file in bytes, from 0 to 50 GiB. When given, the commit checks the uploaded size against it, and `part_urls` is filled in the response when the file needs at most 1000 parts.
+     */
+    sizeBytes?: number | null;
+}
+/**
+ * The body of a commit-file-upload request.
+ */
+export interface File_upload_commit extends AdditionalDataHolder, Parsable {
+    /**
+     * The lowercase hex SHA-256 of the whole file. Checked after the copy. When the upload was started with a `sha256`, the two must match.
+     */
+    sha256?: string | null;
+}
+/**
+ * The body of a create-upload-part-URLs request.
+ */
+export interface File_upload_part_urls extends AdditionalDataHolder, Parsable {
+    /**
+     * The parts to mint URLs for. Part numbers start at 1 and go up to 10000; request at most 1000 at a time.
+     */
+    partNumbers?: number[] | null;
 }
 export interface Firewall extends Firewall_rules, Parsable {
     /**
@@ -75337,6 +75536,19 @@ export function serializeExport_options_filters(writer: SerializationWriter, exp
 }
 /**
  * Serializes information the current object
+ * @param File_download The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_download(writer: SerializationWriter, file_download: Partial<File_download> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_download || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("as_archive", file_download.asArchive);
+    writer.writeStringValue("path", file_download.path);
+    writer.writeAdditionalData(file_download.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param File_entry The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -75391,6 +75603,19 @@ export function serializeFile_move(writer: SerializationWriter, file_move: Parti
 }
 /**
  * Serializes information the current object
+ * @param File_part_upload_url The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_part_upload_url(writer: SerializationWriter, file_part_upload_url: Partial<File_part_upload_url> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_part_upload_url || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("part_number", file_part_upload_url.partNumber);
+    writer.writeStringValue("upload_url", file_part_upload_url.uploadUrl);
+    writer.writeAdditionalData(file_part_upload_url.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param File_remove The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -75400,6 +75625,57 @@ export function serializeFile_remove(writer: SerializationWriter, file_remove: P
     if (!file_remove || isSerializingDerivedType) { return; }
     writer.writeStringValue("path", file_remove.path);
     writer.writeAdditionalData(file_remove.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_transfer_cancel The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_transfer_cancel(writer: SerializationWriter, file_transfer_cancel: Partial<File_transfer_cancel> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_transfer_cancel || isSerializingDerivedType) { return; }
+    writer.writeStringValue("reason", file_transfer_cancel.reason);
+    writer.writeAdditionalData(file_transfer_cancel.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload(writer: SerializationWriter, file_upload: Partial<File_upload> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("is_archive", file_upload.isArchive);
+    writer.writeStringValue("path", file_upload.path);
+    writer.writeStringValue("sha256", file_upload.sha256);
+    writer.writeNumberValue("size_bytes", file_upload.sizeBytes);
+    writer.writeAdditionalData(file_upload.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload_commit The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload_commit(writer: SerializationWriter, file_upload_commit: Partial<File_upload_commit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload_commit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("sha256", file_upload_commit.sha256);
+    writer.writeAdditionalData(file_upload_commit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload_part_urls The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload_part_urls(writer: SerializationWriter, file_upload_part_urls: Partial<File_upload_part_urls> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload_part_urls || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<number>("part_numbers", file_upload_part_urls.partNumbers);
+    writer.writeAdditionalData(file_upload_part_urls.additionalData);
 }
 /**
  * Serializes information the current object

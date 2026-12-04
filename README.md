@@ -383,14 +383,14 @@ await workspace.delete();                                 // false if already go
 
 #### Files
 ```typescript
-// Write and read a file (up to 50 MiB). A string is written as UTF-8; Uint8Array, ArrayBuffer and Blob work too.
-await sandbox.files.write("/workspace/hello.txt", "Hello\n");   // { path, bytesWritten }
-const text = await sandbox.files.readText("/workspace/hello.txt");
-const bytes = await sandbox.files.read("/workspace/hello.txt");  // Uint8Array
+// Move file content with upload and download, for a file of any size up to 50 GiB.
+await sandbox.files.upload("/workspace/hello.txt", new TextEncoder().encode("Hello\n")); // Uint8Array, ArrayBuffer or Blob
+await sandbox.files.upload("/workspace/data.bin", "data.bin");   // a string is a local path, streamed from disk
+await sandbox.files.download("/workspace/data.bin", "copy.bin"); // to a path, a Node Writable or a WritableStream
 
 // Directories travel as tar archives
-await sandbox.files.writeArchive("/workspace/src", tarBytes);    // extracts into /workspace/src
-const tar = await sandbox.files.readArchive("/workspace/src");
+await sandbox.files.upload("/workspace/src", "src.tar", { isArchive: true });      // extracts into /workspace/src
+await sandbox.files.download("/workspace/src", "src.tar", { asArchive: true });
 
 for (const e of await sandbox.files.list("/workspace", { depth: 2 })) console.log(e.type, e.path, e.size);
 const info = await sandbox.files.getInfo("/workspace/hello.txt");  // NotFoundError when missing
@@ -400,7 +400,9 @@ await sandbox.files.move("/workspace/hello.txt", "/workspace/out/hello.txt");
 await sandbox.files.remove("/workspace/out");                     // a missing path is not an error
 ```
 
-Every upload sends the body's SHA-256 in `X-Content-Sha256`, and the sandbox checks it after the write. Every download ends in an integrity footer that the SDK checks against the payload and strips; a mismatch or a missing footer throws `SandboxError`. A transfer that answers `503` (too many concurrent transfers) is retried three times with backoff, honoring `Retry-After`, before it throws `ServiceError`. A `FileEntry` has `name`, `type` (`"file"`, `"directory"`, `"symlink"` or `"unspecified"`), `path`, `size` and `mode` as numbers, and `permissions`, `owner`, `group`, `modifiedTime` and `symlinkTarget` when set. Paths are checked before the request is sent.
+`upload` and `download` are the only calls that move file content. Both resolve to `{ transferId, bytesWritten, sha256 }`. The upload source is a `Uint8Array`, `ArrayBuffer`, `Blob` or a local path; a `string` is always a path, never the content, so encode text first. The download destination is a path, a Node `Writable` or a web `WritableStream`; to keep a file in memory, download to a `Writable` that collects the chunks. Options: `concurrency` (default 4) sets how many parts are sent at once, `onProgress(done, total)` reports bytes (it may be async), and `signal` aborts the transfer.
+
+The bytes go to and from DigitalOcean Spaces in parts, and the API token is never sent to Spaces. The file is hashed before the upload and checked after it; a download is written to a `.part` file and renamed into place only when its SHA-256 matches, so a failed download leaves nothing behind. If a transfer fails or is aborted it is canceled, and the error carries `transferId` for support. When the sandbox is over its transfer limit (429) or the storage is briefly unavailable (503) the SDK retries up to 3 times (0.5 s, 1 s, 2 s, or the `Retry-After` wait), then throws `RateLimitError` or `ServiceError`; a file over 50 GiB throws `TooLargeError`. At the default part size each of the `concurrency` parts in flight holds up to 16 MiB in memory. A `FileEntry` has `name`, `type` (`"file"`, `"directory"`, `"symlink"` or `"unspecified"`), `path`, `size` and `mode` as numbers, and `permissions`, `owner`, `group`, `modifiedTime` and `symlinkTarget` when set. Paths are checked before the request is sent.
 
 #### Exec
 ```typescript

@@ -1,6 +1,6 @@
 {
-  "descriptionHash": "D04C70F28F83BE2F7F8025B54AE03992DBB994D6BBBFD65B726B991F7EF330F35C09C170631C6FDC87B2DB7546B931D581B70124A2F504894523F55502765E5F",
-  "descriptionLocation": "../../../../../tmp/claude-0/-root-sandbox-api/30bb410e-2d09-4ab2-ac08-7391682b8add/scratchpad/agent-base.yaml",
+  "descriptionHash": "6F7FC21A0CCBE558DEACB508258653B8F315768794BE88E1886F4D9467DAAECB8A522C6951308906F4A7CDBD281915236BAF1A413777E4700304ADC3CCD0D9C1",
+  "descriptionLocation": "../../../../../tmp/claude-0/-root-sandbox-api/30bb410e-2d09-4ab2-ac08-7391682b8add/scratchpad/.merged.yaml",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.38.0",
   "clientClassName": "DigitalOceanClient",
