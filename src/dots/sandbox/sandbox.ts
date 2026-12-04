@@ -249,7 +249,7 @@ export class Sandbox {
     ): Promise<Metric[]> {
         rejectUnknownOptions(opts, GET_METRICS_KEYS, "Sandbox.getMetrics");
         const conn = connect(opts);
-        return getMetrics(conn.client, requireId(sandboxId), opts, conn.region);
+        return getMetrics(conn.client, requireId(sandboxId), opts);
     }
 
     /** Reads the sandbox again. */
@@ -263,7 +263,7 @@ export class Sandbox {
      * The token needs `insights:read` or `monitoring:read`.
      */
     async getMetrics(opts: GetMetricsOptions): Promise<Metric[]> {
-        return getMetrics(this.client, this.sandboxId, opts, this.conn.region);
+        return getMetrics(this.client, this.sandboxId, opts);
     }
 
     /** True when the sandbox is running right now. Reads the API. */
