@@ -10,11 +10,9 @@ export interface ClientOptions {
     token?: string;
     /** The API origin. Defaults to `DIGITALOCEAN_API_URL`, then https://api.digitalocean.com. */
     apiUrl?: string;
-    /** Insights cell for {@link Sandbox.getMetrics}. Defaults to `DIGITALOCEAN_INSIGHTS_REGION`, then `mem1`. */
-    region?: string;
 }
 
-const CONNECTION_KEYS = new Set(["token", "apiUrl", "region"]);
+const CONNECTION_KEYS = new Set(["token", "apiUrl"]);
 
 /** Throws on an option the SDK does not support, rather than dropping it silently. */
 export function rejectUnknownOptions(opts: object, allowed: Iterable<string>, where: string): void {
@@ -82,8 +80,6 @@ async function gatewayError(response: Response, type: string, input: Parameters<
 export interface Connection {
     client: DigitalOceanClient;
     transport: Pick<HarnessStreamOptions, "authProvider" | "baseUrl">;
-    /** Insights cell for GetMetrics. */
-    region?: string;
 }
 
 /** Resolves the token and builds the {@link Connection} the SDK sends every call through. */
@@ -101,6 +97,5 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
     return {
         client: createDigitalOceanClient(adapter),
         transport: { authProvider, baseUrl },
-        region: opts.region?.trim() || undefined,
     };
 }
