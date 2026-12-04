@@ -101,7 +101,7 @@ describe("Sandbox", () => {
         expect(nock.isDone()).toBe(true);
 
         const ok = { ...mount, readOnly: undefined };
-        const bad: Record<string, any> = {
+        const bad: Record<string, Parameters<typeof Sandbox.create>[0]> = {
             "outside workspace": { mounts: [{ ...ok, path: "/data" }] },
             "workspace itself": { mounts: [{ ...ok, path: "/workspace" }] },
             "bucket path": { mounts: [{ ...ok, bucket: "b/p" }] },
@@ -159,7 +159,7 @@ describe("Sandbox", () => {
 
     it("rejects an empty template and unsupported options before sending", async () => {
         await expect(Sandbox.create({ ...OPTS, template: " " })).rejects.toThrow(/template/);
-        await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as any)).rejects.toThrow(/unsupported option timeoutMs/);
+        await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as Parameters<typeof Sandbox.create>[0])).rejects.toThrow(/unsupported option timeoutMs/);
         await expect(Sandbox.create({ template: "b" })).rejects.toBeInstanceOf(AuthenticationError);
     });
 
