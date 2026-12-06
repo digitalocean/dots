@@ -37,8 +37,8 @@ const client = createDigitalOceanClient(adapter);
 #### Managing DigitalOcean Resources
 Find below a working example of creating a DigitalOcean volume via `dots`:
 ```typescript
-import { createDigitalOceanClient, DigitalOceanApiKeyAuthenticationProvider,
- FetchRequestAdapter, Volumes_ext4 } from "@digitalocean/dots";
+import { createDigitalOceanClient, DigitalOceanApiKeyAuthenticationProvider, Volumes_ext4 } from "@digitalocean/dots";
+import { FetchRequestAdapter } from '@microsoft/kiota-http-fetchlibrary';
 
 const token = process.env.DIGITALOCEAN_TOKEN;
 if (!token) {
