@@ -14,9 +14,9 @@
  * ```
  */
 
-import { FetchRequestAdapter } from "@microsoft/kiota-http-fetchlibrary";
 import { createDigitalOceanClient, type DigitalOceanClient } from "../digitalOceanClient.js";
 import { DigitalOceanApiKeyAuthenticationProvider } from "../DigitalOceanApiKeyAuthenticationProvider.js";
+import { createDigitalOceanRequestAdapter } from "../http/requestAdapter.js";
 import { DEFAULT_BASE_URL } from "../streaming/harnessStream.js";
 import type { WebSocketFactory } from "../streaming/portForward.js";
 import type {
@@ -81,7 +81,7 @@ export class HarnessRuntime {
             throw new Error("no API token: pass `token` or set DIGITALOCEAN_ACCESS_TOKEN");
         }
         const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token);
-        const adapter = new FetchRequestAdapter(authProvider);
+        const adapter = createDigitalOceanRequestAdapter(authProvider);
         adapter.baseUrl = regionalHost(options) ?? options.baseUrl ?? env("DIGITALOCEAN_API_URL") ?? DEFAULT_BASE_URL;
         this.client = createDigitalOceanClient(adapter);
 

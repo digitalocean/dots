@@ -6,9 +6,9 @@
  * Source spec: DigitalOcean-public.v2.yaml
  */
 
-import { FetchRequestAdapter } from "@microsoft/kiota-http-fetchlibrary";
 import { createDigitalOceanClient } from "../dots/digitalOceanClient.js";
 import { DigitalOceanApiKeyAuthenticationProvider } from "../dots/DigitalOceanApiKeyAuthenticationProvider.js";
+import { createDigitalOceanRequestAdapter } from "../dots/http/requestAdapter.js";
 
 export const INFERENCE_OPENAPI_PATHS = [
     "/v1/async-invoke",
@@ -41,7 +41,7 @@ export function createDigitalOceanInferenceClient(
     baseUrl: string = DEFAULT_INFERENCE_BASE_URL,
 ): ReturnType<typeof createDigitalOceanClient> {
     const authProvider = new DigitalOceanApiKeyAuthenticationProvider(modelAccessKey);
-    const adapter = new FetchRequestAdapter(authProvider);
+    const adapter = createDigitalOceanRequestAdapter(authProvider);
     adapter.baseUrl = normalizeInferenceBaseUrl(baseUrl);
     return createDigitalOceanClient(adapter);
 }
