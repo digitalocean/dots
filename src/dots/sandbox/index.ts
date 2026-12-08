@@ -43,6 +43,14 @@ export {
     type SnapshotWaitOptions,
 } from "./snapshots.js";
 export {
+    DEFAULT_PREVIEW_PORTS,
+    PreviewUrl,
+    type ExposeOptions,
+    type PreviewUrlInfo,
+    type PreviewUrlState,
+    type PreviewUrlWaitOptions,
+} from "./ingress.js";
+export {
     Workspace,
     type WorkspaceCreateOptions,
     type WorkspaceInfo,
