@@ -4,7 +4,7 @@
 // @ts-ignore
 import { createEndpoint_search_responseFromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, type Endpoint_search_response, type ErrorEscaped } from '../../../../models/index.js';
 // @ts-ignore
-import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
+import { type BaseRequestBuilder, type Guid, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
 /**
  * Builds and executes requests for operations under /v2/action-gateway/endpoints/search
@@ -37,6 +37,10 @@ export interface SearchRequestBuilderGetQueryParameters {
      */
     actorId?: string;
     /**
+     * Exact account UUID owner filter. You may filter for yourself; filtering for another team member requires action_gateway:admin. Without this filter, administrators see all team endpoints and other callers see only their own.
+     */
+    owningUserId?: Guid;
+    /**
      * Page size; defaults to 20 when omitted. Supplied values outside 1 through 100 return 400. Sizes are not clamped.
      */
     pageSize?: number;
@@ -52,12 +56,13 @@ export interface SearchRequestBuilderGetQueryParameters {
 /**
  * Uri template for the request builder.
  */
-export const SearchRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/endpoints/search?query={query}{&actor_id*,page_size*,page_token*}";
+export const SearchRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/endpoints/search?query={query}{&actor_id*,owning_user_id*,page_size*,page_token*}";
 /**
  * Mapper for query parameters from symbol name to serialization name represented as a constant.
  */
 const SearchRequestBuilderGetQueryParametersMapper: Record<string, string> = {
     "actorId": "actor_id",
+    "owningUserId": "owning_user_id",
     "pageSize": "page_size",
     "pageToken": "page_token",
 };

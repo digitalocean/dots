@@ -71,9 +71,17 @@ export interface EndpointsRequestBuilderGetQueryParameters {
      */
     actorId?: string;
     /**
+     * When true, returns only the owner's default endpoint, or an empty list when none exists. Owning_user_id selects that owner and defaults to the caller; selecting another member requires action_gateway:admin. Combines with the other filters.
+     */
+    defaultOnly?: boolean;
+    /**
      * Filter by endpoint name.
      */
     name?: string;
+    /**
+     * Exact account UUID owner filter. You may filter for yourself; filtering for another team member requires action_gateway:admin. Without this filter, administrators see all team endpoints and other callers see only their own.
+     */
+    owningUserId?: Guid;
     /**
      * Page size; defaults to 20 when omitted. Supplied values outside 1 through 100 return 400. Sizes are not clamped.
      */
@@ -86,12 +94,14 @@ export interface EndpointsRequestBuilderGetQueryParameters {
 /**
  * Uri template for the request builder.
  */
-export const EndpointsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,name*,page_size*,page_token*}";
+export const EndpointsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,default_only*,name*,owning_user_id*,page_size*,page_token*}";
 /**
  * Mapper for query parameters from symbol name to serialization name represented as a constant.
  */
 const EndpointsRequestBuilderGetQueryParametersMapper: Record<string, string> = {
     "actorId": "actor_id",
+    "defaultOnly": "default_only",
+    "owningUserId": "owning_user_id",
     "pageSize": "page_size",
     "pageToken": "page_token",
 };
