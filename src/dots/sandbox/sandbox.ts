@@ -20,6 +20,7 @@ import { createExec, type ExecCallable } from "./exec.js";
 import { Files } from "./files.js";
 import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
+import { checkIngressPorts, expose, type ExposeOptions, type PreviewUrl } from "./ingress.js";
 import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
@@ -62,6 +63,12 @@ export interface SandboxCreateOptions extends ClientOptions {
      * workspace must be `AVAILABLE`. Not with `restoreFromSnapshotId` or `mounts`.
      */
     workspaceId?: string;
+    /**
+     * Guest ports the sandbox may publish as preview URLs, for `sandbox.expose(port)`. At most 5, each from 1024
+     * to 65535, no duplicates. Leave it out for the defaults (8642, 8080, 9090, 8000, 9000); a list replaces
+     * them. Fixed for the life of the sandbox. The `openhands` template publishes none.
+     */
+    ingressPorts?: number[];
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -118,7 +125,7 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId"];
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
 const GET_METRICS_KEYS = ["start", "end", "step"];
 
@@ -190,6 +197,8 @@ export class Sandbox {
             if (restore !== undefined) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `restoreFromSnapshotId`");
             if (mounts?.length) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `mounts`");
         }
+        const ingressPorts = opts.ingressPorts;
+        if (ingressPorts?.length) checkIngressPorts(ingressPorts);
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -201,6 +210,7 @@ export class Sandbox {
                 mounts: mounts?.length ? mounts.map((m) => ({ ...m })) : undefined,
                 network: net ? { ...net } : undefined,
                 workspaceId,
+                ingressPorts: ingressPorts?.length ? [...ingressPorts] : undefined,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));
@@ -250,6 +260,16 @@ export class Sandbox {
         rejectUnknownOptions(opts, GET_METRICS_KEYS, "Sandbox.getMetrics");
         const conn = connect(opts);
         return getMetrics(conn.client, requireId(sandboxId), opts);
+    }
+
+    /**
+     * Returns the HTTPS preview URL of one of the sandbox's ingress ports, publishing it on the first call, and by
+     * default waits until it serves requests. The port must be one the sandbox published (see `ingressPorts`).
+     * Your service must listen on `0.0.0.0`. Requests to the URL carry a DigitalOcean token as a Bearer header.
+     * Pausing the sandbox suspends the URL.
+     */
+    async expose(port: number, opts: ExposeOptions = {}): Promise<PreviewUrl> {
+        return expose(this.client, this.sandboxId, port, opts);
     }
 
     /** Reads the sandbox again. */

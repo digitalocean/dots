@@ -12,6 +12,8 @@ import { FilesRequestBuilderNavigationMetadata, type FilesRequestBuilder } from 
 // @ts-ignore
 import { ForkRequestBuilderRequestsMetadata, type ForkRequestBuilder } from './fork/index.js';
 // @ts-ignore
+import { IngressRequestBuilderRequestsMetadata, type IngressRequestBuilder } from './ingress/index.js';
+// @ts-ignore
 import { PauseRequestBuilderRequestsMetadata, type PauseRequestBuilder } from './pause/index.js';
 // @ts-ignore
 import { ResumeRequestBuilderRequestsMetadata, type ResumeRequestBuilder } from './resume/index.js';
@@ -80,6 +82,10 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      * The fork property
      */
     get fork(): ForkRequestBuilder;
+    /**
+     * The ingress property
+     */
+    get ingress(): IngressRequestBuilder;
     /**
      * The pause property
      */
@@ -153,6 +159,9 @@ export const WithSandbox_ItemRequestBuilderNavigationMetadata: Record<Exclude<ke
     },
     fork: {
         requestsMetadata: ForkRequestBuilderRequestsMetadata,
+    },
+    ingress: {
+        requestsMetadata: IngressRequestBuilderRequestsMetadata,
     },
     pause: {
         requestsMetadata: PauseRequestBuilderRequestsMetadata,
