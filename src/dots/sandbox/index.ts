@@ -97,9 +97,16 @@ export {
     type SandboxNetwork,
     type SandboxMount,
     type ForkResult,
+    type GetPreviewUrlOptions,
+    type PreviewURL,
     type SandboxListOptions,
     type WaitOptions,
 } from "./sandbox.js";
+export {
+    DEFAULT_PREVIEW_PORTS,
+    PREVIEW_URL_PENDING,
+    PREVIEW_URL_READY,
+} from "./ingress.js";
 export type { ShellOptions } from "./shell.js";
 export type { SandboxInfo, SandboxState } from "./types.js";
 export { Sandbox as default } from "./sandbox.js";

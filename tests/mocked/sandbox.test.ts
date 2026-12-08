@@ -299,4 +299,62 @@ describe("Sandbox", () => {
         await sb.waitUntilRunning({ pollIntervalMs: 1 });
         expect(sb.state).toBe("SANDBOX_STATE_RUNNING");
     });
+
+    it("create sends ingressPorts and rejects bad ones before sending", async () => {
+        api()
+            .post("/v2/sandboxes", {
+                template: "coding-base",
+                size_slug: "mars-2vcpu-4gb",
+                ingress_ports: [8080, 3000],
+            })
+            .reply(201, { sandbox: raw("sb-1") });
+        await Sandbox.create({ ...OPTS, ingressPorts: [8080, 3000] });
+        expect(nock.isDone()).toBe(true);
+
+        await expect(Sandbox.create({ ...OPTS, ingressPorts: [8080, 8080] })).rejects.toThrow(/duplicate/);
+        await expect(Sandbox.create({ ...OPTS, ingressPorts: [80] })).rejects.toThrow(/between/);
+        await expect(Sandbox.create({ ...OPTS, ingressPorts: [4317] })).rejects.toThrow(/reserved/);
+        await expect(Sandbox.create({ ...OPTS, ingressPorts: [8080, 3000, 9000, 8000, 9090, 8642] })).rejects.toThrow(/at most/);
+    });
+
+    it("getPreviewUrl waits until ready and supports by-id without wait", async () => {
+        const pending = {
+            ingress_url: {
+                ingress_url_id: "iu-1",
+                sandbox_id: "sb-1",
+                port: 8080,
+                url: "https://sb-1.nyc3.sandbox.ondigitalocean.com",
+                state: "INGRESS_URL_STATE_PENDING",
+                created_at: "2026-12-07T12:00:00Z",
+            },
+        };
+        const ready = {
+            ingress_url: { ...pending.ingress_url, state: "INGRESS_URL_STATE_READY" },
+        };
+        api().post("/v2/sandboxes").reply(201, { sandbox: raw("sb-1") });
+        api().get("/v2/sandboxes/sb-1/ingress").query({ port: "8080" }).reply(200, pending);
+        api().get("/v2/sandboxes/sb-1/ingress").query({ port: "8080" }).reply(200, ready);
+        const sb = await Sandbox.create(OPTS);
+        const preview = await sb.getPreviewUrl(8080, { pollIntervalMs: 1 });
+        expect(preview.ready).toBe(true);
+        expect(preview.url).toMatch(/^https:\/\//);
+        expect(preview.port).toBe(8080);
+
+        api().get("/v2/sandboxes/sb-1/ingress").query({ port: "8080" }).reply(200, pending);
+        const byId = await Sandbox.getPreviewUrl("sb-1", 8080, { ...OPTS, wait: false });
+        expect(byId.ready).toBe(false);
+        expect(byId.state).toBe("INGRESS_URL_STATE_PENDING");
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("getPreviewUrl maps HTTP errors", async () => {
+        api()
+            .get("/v2/sandboxes/sb-1/ingress")
+            .query({ port: "3001" })
+            .reply(400, {
+                id: "invalid_argument",
+                message: "port 3001 is not one of the sandbox's ingress_ports",
+            });
+        await expect(Sandbox.getPreviewUrl("sb-1", 3001, { ...OPTS, wait: false })).rejects.toBeInstanceOf(InvalidRequestError);
+    });
 });

@@ -48329,6 +48329,7 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
     return {
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
+        "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
@@ -61834,6 +61835,10 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      * Environment variables for the sandbox. The values are secrets.
      */
     envVars?: Sandbox_create_env_vars | null;
+    /**
+     * Optional. Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list replaces them. At most 5, each 1024–65535, no duplicates. Ports the platform uses inside the sandbox are refused. Fixed for the life of the sandbox. The `openhands` template publishes none.
+     */
+    ingressPorts?: number[] | null;
     /**
      * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Your team must be enrolled for S3 mounts. Cannot be combined with `restore_from_snapshot_id`. When network or deny-all egress is set, mount endpoint hosts are unioned into the allowlist. Credentials are used only for the mount and are never echoed on get.
      */
@@ -81905,6 +81910,7 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     if (!sandbox_create || isSerializingDerivedType) { return; }
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
+    writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
     writer.writeCollectionOfObjectValues<Sandbox_mount>("mounts", sandbox_create.mounts, serializeSandbox_mount);
     writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
     writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);

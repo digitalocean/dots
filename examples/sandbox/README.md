@@ -75,6 +75,7 @@ npx tsx check.ts && rm check.ts
 | [`22-mounts.ts`](22-mounts.ts) | `mounts`: a Spaces or S3 bucket mounted with FUSE (needs a bucket and keys) |
 | [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
 | [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
+| [`25-preview-url.ts`](25-preview-url.ts) | `ingressPorts` + `getPreviewUrl(port)`: an HTTPS URL for a guest port (needs a team token) |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts

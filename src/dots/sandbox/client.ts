@@ -5,6 +5,7 @@ import {
     type SandboxListOptions,
     type SandboxPaginator,
 } from "./sandbox.js";
+import type { GetPreviewUrlOptions, PreviewURL } from "./ingress.js";
 import type { GetMetricsOptions, Metric } from "./metrics.js";
 import { Snapshot, type SnapshotCreateOptions, type SnapshotListOptions } from "./snapshots.js";
 import { Template, type Pages, type TemplateCreateOptions, type TemplateListOptions } from "./templates.js";
@@ -28,6 +29,7 @@ export class SandboxClient {
         kill(sandboxId: string, opts?: ClientOptions): Promise<boolean>;
         pause(sandboxId: string, opts?: ClientOptions): Promise<SandboxInfo>;
         getMetrics(sandboxId: string, opts: GetMetricsOptions & ClientOptions): Promise<Metric[]>;
+        getPreviewUrl(sandboxId: string, port: number, opts?: GetPreviewUrlOptions & ClientOptions): Promise<PreviewURL>;
     };
 
     readonly Template: {
@@ -60,6 +62,7 @@ export class SandboxClient {
             kill: (id, o) => Sandbox.kill(id, { ...opts, ...o }),
             pause: (id, o) => Sandbox.pause(id, { ...opts, ...o }),
             getMetrics: (id, o) => Sandbox.getMetrics(id, { ...opts, ...o }),
+            getPreviewUrl: (id, port, o) => Sandbox.getPreviewUrl(id, port, { ...opts, ...o }),
         };
         this.Template = {
             create: (o) => Template.create({ ...opts, ...o }),

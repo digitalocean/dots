@@ -22,8 +22,18 @@ import { connect, rejectUnknownOptions, type ClientOptions, type Connection } fr
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
 import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
+import {
+    checkIngressPorts,
+    getPreviewUrlOnce,
+    requirePort,
+    waitUntilPreviewReady,
+    type GetPreviewUrlOptions,
+    type PreviewURL,
+} from "./ingress.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
+
+export type { GetPreviewUrlOptions, PreviewURL };
 
 /** The private `Sandbox` constructor, for the paginator in this module. */
 type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
@@ -62,6 +72,12 @@ export interface SandboxCreateOptions extends ClientOptions {
      * workspace must be `AVAILABLE`. Not with `restoreFromSnapshotId` or `mounts`.
      */
     workspaceId?: string;
+    /**
+     * Guest ports the sandbox may publish as preview URLs (see {@link Sandbox.getPreviewUrl}). Empty or
+     * omitted takes the defaults (8642, 8080, 9090, 8000, 9000); a non-empty list replaces them. At most 5,
+     * each 1024–65535, no duplicates. Platform ports are refused. Fixed for the life of the sandbox.
+     */
+    ingressPorts?: number[];
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -118,9 +134,10 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId"];
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts"];
 const LIST_KEYS = ["state", "limit", "nextToken"];
 const GET_METRICS_KEYS = ["start", "end", "step"];
+const GET_PREVIEW_URL_KEYS = ["wait", "timeoutMs", "pollIntervalMs"];
 
 export class Sandbox {
     /** The record as last returned by the API. Call {@link getInfo} to refresh it. */
@@ -190,6 +207,7 @@ export class Sandbox {
             if (restore !== undefined) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `restoreFromSnapshotId`");
             if (mounts?.length) throw new SandboxError("Sandbox.create: `workspaceId` cannot be combined with `mounts`");
         }
+        const ingressPorts = opts.ingressPorts !== undefined ? checkIngressPorts(opts.ingressPorts) : undefined;
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -201,6 +219,7 @@ export class Sandbox {
                 mounts: mounts?.length ? mounts.map((m) => ({ ...m })) : undefined,
                 network: net ? { ...net } : undefined,
                 workspaceId,
+                ingressPorts,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));
@@ -264,6 +283,34 @@ export class Sandbox {
      */
     async getMetrics(opts: GetMetricsOptions): Promise<Metric[]> {
         return getMetrics(this.client, this.sandboxId, opts);
+    }
+
+    /**
+     * Publishes (on the first call) and returns the HTTPS preview URL for `port`.
+     * The port must be one of the sandbox's `ingressPorts` (or the defaults when create named none).
+     * By default waits until the URL is ready. Also available as {@link Sandbox.getPreviewUrl} by id.
+     */
+    async getPreviewUrl(port: number, opts: GetPreviewUrlOptions = {}): Promise<PreviewURL> {
+        rejectUnknownOptions(opts, GET_PREVIEW_URL_KEYS, "Sandbox.getPreviewUrl");
+        const p = requirePort(port);
+        if (opts.wait === false) return getPreviewUrlOnce(this.conn, this.sandboxId, p);
+        return waitUntilPreviewReady(this.conn, this.sandboxId, p, opts);
+    }
+
+    /**
+     * Publishes (on the first call) and returns the HTTPS preview URL for `port` of a sandbox id,
+     * without fetching the sandbox first.
+     */
+    static async getPreviewUrl(
+        sandboxId: string,
+        port: number,
+        opts: GetPreviewUrlOptions & ClientOptions = {},
+    ): Promise<PreviewURL> {
+        rejectUnknownOptions(opts, GET_PREVIEW_URL_KEYS, "Sandbox.getPreviewUrl");
+        const conn = connect(opts);
+        const p = requirePort(port);
+        if (opts.wait === false) return getPreviewUrlOnce(conn, requireId(sandboxId), p);
+        return waitUntilPreviewReady(conn, requireId(sandboxId), p, opts);
     }
 
     /** True when the sandbox is running right now. Reads the API. */
