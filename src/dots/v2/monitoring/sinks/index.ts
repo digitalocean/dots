@@ -78,7 +78,7 @@ export function serializeSinksPostRequestBody(writer: SerializationWriter, sinks
 }
 export interface SinksGetResponse extends AdditionalDataHolder, Parsable {
     /**
-     * List of sinks identified by their URNs.
+     * List of sinks identified by their IDs.
      */
     sinks?: Sinks_response[] | null;
 }
@@ -111,6 +111,7 @@ export interface SinksRequestBuilder extends BaseRequestBuilder<SinksRequestBuil
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<SinksGetResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
+     * @throws {ErrorEscaped} error when the service returns a 403 status code
      * @throws {ErrorEscaped} error when the service returns a 404 status code
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
@@ -183,6 +184,7 @@ export const SinksRequestBuilderRequestsMetadata: RequestsMetadata = {
         responseBodyContentType: "application/json",
         errorMappings: {
             401: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
+            403: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             404: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             429: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,

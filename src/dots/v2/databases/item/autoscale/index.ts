@@ -4,14 +4,8 @@
 // @ts-ignore
 import { createDatabase_autoscale_paramsFromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, serializeDatabase_autoscale_params, type Database_autoscale_params, type ErrorEscaped } from '../../../../models/index.js';
 // @ts-ignore
-import { type AdditionalDataHolder, type BaseRequestBuilder, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
+import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
-export interface AutoscaleGetResponse extends AdditionalDataHolder, Parsable {
-    /**
-     * Contains all autoscaling configuration for a database cluster
-     */
-    autoscale?: Database_autoscale_params | null;
-}
 /**
  * Builds and executes requests for operations under /v2/databases/{database_cluster_uuid}/autoscale
  */
@@ -19,14 +13,14 @@ export interface AutoscaleRequestBuilder extends BaseRequestBuilder<AutoscaleReq
     /**
      * To retrieve the autoscale configuration for an existing database cluster, send a GET request to `/v2/databases/$DATABASE_ID/autoscale`.The response will be a JSON object with autoscaling configuration details.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @returns {Promise<AutoscaleGetResponse>}
+     * @returns {Promise<Database_autoscale_params>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
      * @throws {ErrorEscaped} error when the service returns a 404 status code
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<AutoscaleGetResponse | undefined>;
+     get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Database_autoscale_params | undefined>;
     /**
      * To configure autoscale settings for an existing database cluster, send a PUT request to `/v2/databases/$DATABASE_ID/autoscale`, specifying the autoscale configuration.A successful request will receive a 204 No Content status code with no body in response.
      * @param body Contains all autoscaling configuration for a database cluster
@@ -54,38 +48,6 @@ export interface AutoscaleRequestBuilder extends BaseRequestBuilder<AutoscaleReq
      toPutRequestInformation(body: Database_autoscale_params, requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
 }
 /**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {AutoscaleGetResponse}
- */
-// @ts-ignore
-export function createAutoscaleGetResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoAutoscaleGetResponse;
-}
-/**
- * The deserialization information for the current model
- * @param AutoscaleGetResponse The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoAutoscaleGetResponse(autoscaleGetResponse: Partial<AutoscaleGetResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "autoscale": n => { autoscaleGetResponse.autoscale = n.getObjectValue<Database_autoscale_params>(createDatabase_autoscale_paramsFromDiscriminatorValue); },
-    }
-}
-/**
- * Serializes information the current object
- * @param AutoscaleGetResponse The instance to serialize from.
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeAutoscaleGetResponse(writer: SerializationWriter, autoscaleGetResponse: Partial<AutoscaleGetResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!autoscaleGetResponse || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Database_autoscale_params>("autoscale", autoscaleGetResponse.autoscale, serializeDatabase_autoscale_params);
-    writer.writeAdditionalData(autoscaleGetResponse.additionalData);
-}
-/**
  * Uri template for the request builder.
  */
 export const AutoscaleRequestBuilderUriTemplate = "{+baseurl}/v2/databases/{database_cluster_uuid}/autoscale";
@@ -104,7 +66,7 @@ export const AutoscaleRequestBuilderRequestsMetadata: RequestsMetadata = {
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
         },
         adapterMethodName: "send",
-        responseBodyFactory:  createAutoscaleGetResponseFromDiscriminatorValue,
+        responseBodyFactory:  createDatabase_autoscale_paramsFromDiscriminatorValue,
     },
     put: {
         uriTemplate: AutoscaleRequestBuilderUriTemplate,
