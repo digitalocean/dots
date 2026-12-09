@@ -106,7 +106,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      get(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : Promise<SandboxesGetResponse | undefined>;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optionally restore from a `COMPLETE` snapshot (`restore_from_snapshot_id`),attach a persistent workspace (`workspace_id`), set create-time egress(`network`), or attach Spaces/S3 FUSE mounts (`mounts`). Snapshot restorecannot be combined with `workspace_id` or `mounts`.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<SandboxesPostResponse>}
@@ -128,7 +128,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optionally restore from a `COMPLETE` snapshot (`restore_from_snapshot_id`),attach a persistent workspace (`workspace_id`), set create-time egress(`network`), or attach Spaces/S3 FUSE mounts (`mounts`). Snapshot restorecannot be combined with `workspace_id` or `mounts`.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}

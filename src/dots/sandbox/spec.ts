@@ -356,7 +356,7 @@ const NOT_BUILT: Record<string, string> = {
     workspace: "workspaces are not built into Sandbox.create",
     profile: "profiles are not built",
     signals: "Signals are not built",
-    mounts: "bucket mounts are not built",
+    mounts: "bucket mounts are not built for an agent sandbox",
     gpu: "GPU sandboxes are not built",
     managed: "there is no managed flag: pass `agent` to run a managed agent",
 };

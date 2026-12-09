@@ -120,6 +120,8 @@ export {
     type SandboxGetOptions,
     type SandboxKind,
     type SandboxNetwork,
+    type SandboxMount,
+    type ForkResult,
     type SandboxListOptions,
     type SandboxTriggerOptions,
     type SessionGetOptions,

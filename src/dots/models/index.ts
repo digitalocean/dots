@@ -26333,6 +26333,15 @@ export function createSandbox_ingress_urlFromDiscriminatorValue(parseNode: Parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_mount}
+ */
+// @ts-ignore
+export function createSandbox_mountFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_mount;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_network}
  */
 // @ts-ignore
@@ -48113,10 +48122,12 @@ export function deserializeIntoRule_verdict(rule_verdict: Partial<Rule_verdict> 
 export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
+        "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
         "size_slug": n => { sandbox.sizeSlug = n.getStringValue(); },
         "state": n => { sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
         "template": n => { sandbox.template = n.getStringValue(); },
+        "workspace_id": n => { sandbox.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -48241,6 +48252,7 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
         "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
@@ -48422,6 +48434,23 @@ export function deserializeIntoSandbox_ingress_url(sandbox_ingress_url: Partial<
         "sandbox_id": n => { sandbox_ingress_url.sandboxId = n.getStringValue(); },
         "state": n => { sandbox_ingress_url.state = n.getEnumValue<Ingress_url_state2>(Ingress_url_state2Object) ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED; },
         "url": n => { sandbox_ingress_url.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_mount The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_mount(sandbox_mount: Partial<Sandbox_mount> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "access_key": n => { sandbox_mount.accessKey = n.getStringValue(); },
+        "bucket": n => { sandbox_mount.bucket = n.getStringValue(); },
+        "endpoint": n => { sandbox_mount.endpoint = n.getStringValue(); },
+        "path": n => { sandbox_mount.path = n.getStringValue(); },
+        "prefix": n => { sandbox_mount.prefix = n.getStringValue(); },
+        "read_only": n => { sandbox_mount.readOnly = n.getBooleanValue(); },
+        "secret_key": n => { sandbox_mount.secretKey = n.getStringValue(); },
     }
 }
 /**
@@ -61537,6 +61566,10 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
+     * The snapshot the sandbox was started from, if any.
+     */
+    restoredFromSnapshotId?: string | null;
+    /**
      * The ID of the sandbox.
      */
     sandboxId?: string | null;
@@ -61552,6 +61585,10 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      * The name of the template the sandbox was created from.
      */
     template?: string | null;
+    /**
+     * The persistent workspace attached to the sandbox, if any.
+     */
+    workspaceId?: string | null;
 }
 /**
  * A command running in a sandbox.
@@ -61649,7 +61686,7 @@ export interface Sandbox_command_start extends AdditionalDataHolder, Parsable {
      */
     stdin?: boolean | null;
     /**
-     * Zero means no timeout. Encoded as a string per protobuf JSON.
+     * Zero means no timeout for an async start. With `wait=true`, zero becomes a 60s default; values above 900 are capped at 900. Encoded as a string per protobuf JSON.
      */
     timeoutSeconds?: string | null;
 }
@@ -61694,11 +61731,15 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     ingressPorts?: number[] | null;
     /**
+     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Your team must be enrolled for S3 mounts. Cannot be combined with `restore_from_snapshot_id`. When network or deny-all egress is set, mount endpoint hosts are unioned into the allowlist. Credentials are used only for the mount and are never echoed on get.
+     */
+    mounts?: Sandbox_mount[] | null;
+    /**
      * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
      */
     network?: Sandbox_network | null;
     /**
-     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment. Cannot be combined with `workspace_id` or `mounts`.
      */
     restoreFromSnapshotId?: string | null;
     /**
@@ -61710,7 +61751,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     template?: string | null;
     /**
-     * The ID of a persistent workspace to attach to the sandbox. The workspace must be `WORKSPACE_STATE_AVAILABLE`. Create one with `POST /v2/sandboxes/workspaces`.
+     * Attach a persistent workspace to the sandbox. The workspace must belong to your team and be available, and a workspace attaches to one sandbox at a time. Create one with `POST /v2/sandboxes/workspaces`. Cannot be combined with `restore_from_snapshot_id`.
      */
     workspaceId?: string | null;
 }
@@ -61872,7 +61913,7 @@ export interface Sandbox_fork extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_fork_error extends AdditionalDataHolder, Parsable {
     /**
-     * A short, stable ID for the error: `too_many_requests`, `not_found`, `conflict`, `timeout` or `internal`.
+     * A short, stable ID for the error, for example `too_many_requests`.
      */
     id?: string | null;
     /**
@@ -61921,6 +61962,39 @@ export interface Sandbox_ingress_url extends AdditionalDataHolder, Parsable {
      * The URL, for example `https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com`.
      */
     url?: string | null;
+}
+/**
+ * One Spaces/S3 FUSE mount attached during create. Credentials are used only for the mount and are never written into the guest environment or returned on get. Paths must be plain absolute paths below `/workspace`.
+ */
+export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
+    /**
+     * Access key for the bucket. Sensitive; never echoed on get.
+     */
+    accessKey?: string | null;
+    /**
+     * Object-storage bucket name only (not a path or prefix).
+     */
+    bucket?: string | null;
+    /**
+     * Storage endpoint as an `https://` URL, for example `https://nyc3.digitaloceanspaces.com`. May name the bucket in the host or first path segment; that form is normalized before mount.
+     */
+    endpoint?: string | null;
+    /**
+     * Absolute guest path the mount appears at, for example `/workspace/data`. Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+     */
+    path?: string | null;
+    /**
+     * Optional folder inside the bucket, for example `data/2026`.
+     */
+    prefix?: string | null;
+    /**
+     * When true, the mount is read-only.
+     */
+    readOnly?: boolean | null;
+    /**
+     * Secret key for the bucket. Sensitive; never echoed on get.
+     */
+    secretKey?: string | null;
 }
 /**
  * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
@@ -81718,6 +81792,7 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
     writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
+    writer.writeCollectionOfObjectValues<Sandbox_mount>("mounts", sandbox_create.mounts, serializeSandbox_mount);
     writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
     writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
@@ -81909,6 +81984,24 @@ export function serializeSandbox_ingress_url(writer: SerializationWriter, sandbo
     if (!sandbox_ingress_url || isSerializingDerivedType) { return; }
     writer.writeEnumValue<Ingress_url_state2>("state", sandbox_ingress_url.state ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED);
     writer.writeAdditionalData(sandbox_ingress_url.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_mount The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_mount(writer: SerializationWriter, sandbox_mount: Partial<Sandbox_mount> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_mount || isSerializingDerivedType) { return; }
+    writer.writeStringValue("access_key", sandbox_mount.accessKey);
+    writer.writeStringValue("bucket", sandbox_mount.bucket);
+    writer.writeStringValue("endpoint", sandbox_mount.endpoint);
+    writer.writeStringValue("path", sandbox_mount.path);
+    writer.writeStringValue("prefix", sandbox_mount.prefix);
+    writer.writeBooleanValue("read_only", sandbox_mount.readOnly);
+    writer.writeStringValue("secret_key", sandbox_mount.secretKey);
+    writer.writeAdditionalData(sandbox_mount.additionalData);
 }
 /**
  * Serializes information the current object

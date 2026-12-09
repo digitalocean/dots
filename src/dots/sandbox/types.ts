@@ -10,6 +10,10 @@ export interface SandboxInfo {
     state: SandboxState;
     sizeSlug?: string;
     createdAt?: Date;
+    /** The snapshot the sandbox was started from, if any. */
+    restoredFromSnapshotId?: string;
+    /** The persistent workspace attached to the sandbox, if any. */
+    workspaceId?: string;
 }
 
 import { SandboxError } from "./errors.js";
@@ -22,5 +26,7 @@ export function toInfo(model: SandboxModel | null | undefined): SandboxInfo {
         state: model.state ?? "SANDBOX_STATE_UNSPECIFIED",
         sizeSlug: model.sizeSlug ?? undefined,
         createdAt: model.createdAt ?? undefined,
+        restoredFromSnapshotId: model.restoredFromSnapshotId ?? undefined,
+        workspaceId: model.workspaceId ?? undefined,
     };
 }

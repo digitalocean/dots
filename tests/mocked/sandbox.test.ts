@@ -87,6 +87,65 @@ describe("Sandbox", () => {
         await expect(Sandbox.create({ ...OPTS, network: { allowHosts: ["a.com"] }, allowInternetAccess: false })).rejects.toThrow(/allowInternetAccess/);
     });
 
+    it("create sends mounts and checks them before sending", async () => {
+        const mount = { path: "/workspace/data", bucket: "my-bucket", prefix: "data/2026", endpoint: "https://nyc3.digitaloceanspaces.com", readOnly: true, accessKey: "AK", secretKey: "SK" };
+        api()
+            .post("/v2/sandboxes", {
+                template: "coding-base",
+                size_slug: "mars-2vcpu-4gb",
+                mounts: [{ path: "/workspace/data", bucket: "my-bucket", prefix: "data/2026", endpoint: "https://nyc3.digitaloceanspaces.com", read_only: true, access_key: "AK", secret_key: "SK" }],
+            })
+            .reply(201, { sandbox: raw("sb-1") });
+        await Sandbox.create({ ...OPTS, mounts: [mount] });
+        expect(nock.isDone()).toBe(true);
+
+        const ok = { ...mount, readOnly: undefined };
+        const bad: Record<string, any> = {
+            "outside workspace": { mounts: [{ ...ok, path: "/data" }] },
+            "workspace itself": { mounts: [{ ...ok, path: "/workspace" }] },
+            "bucket path": { mounts: [{ ...ok, bucket: "b/p" }] },
+            "http endpoint": { mounts: [{ ...ok, endpoint: "http://x" }] },
+            "no keys": { mounts: [{ ...ok, accessKey: "" }] },
+            "with restore": { restoreFromSnapshotId: "s", mounts: [ok] },
+            "too many": { mounts: Array(9).fill(ok) },
+        };
+        for (const [name, o] of Object.entries(bad)) {
+            await expect(Sandbox.create({ ...OPTS, ...o })).rejects.toBeInstanceOf(SandboxError);
+            expect(name).toBeTruthy();
+        }
+    });
+
+    it("rollback sends the snapshot id and updates info", async () => {
+        api().post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb" }).reply(201, { sandbox: raw("sb-1") });
+        const sb = await Sandbox.create(OPTS);
+        api().post("/v2/sandboxes/sb-1/rollback", { snapshot_id: "snap-1" }).reply(200, { sandbox: { ...raw("sb-1"), restored_from_snapshot_id: "snap-1" } });
+        const info = await sb.rollback("snap-1");
+        expect(info.restoredFromSnapshotId).toBe("snap-1");
+        expect(sb.info.restoredFromSnapshotId).toBe("snap-1");
+        await expect(sb.rollback(" ")).rejects.toBeInstanceOf(SandboxError);
+    });
+
+    it("fork returns each result in order", async () => {
+        api().post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb" }).reply(201, { sandbox: raw("sb-1") });
+        const sb = await Sandbox.create(OPTS);
+        api()
+            .post("/v2/sandboxes/sb-1/fork", { count: 2 })
+            .reply(201, {
+                forks: [
+                    { sandbox: { sandbox_id: "sb-2", state: "SANDBOX_STATE_RUNNING", size_slug: "mars-2vcpu-4gb", created_at: "2026-11-20T12:00:00Z", snapshot_id: "snap-9" } },
+                    { error: { id: "too_many_requests", message: "The team is at its sandbox limit." } },
+                ],
+            });
+        const forks = await sb.fork(2);
+        expect(forks).toHaveLength(2);
+        expect(forks[0].sandbox?.sandboxId).toBe("sb-2");
+        expect(forks[0].sandbox?.template).toBe("coding-base");
+        expect(forks[0].snapshotId).toBe("snap-9");
+        expect(forks[1].sandbox).toBeUndefined();
+        expect(forks[1].error).toEqual({ id: "too_many_requests", message: "The team is at its sandbox limit." });
+        for (const n of [0, 5, 1.5]) await expect(sb.fork(n)).rejects.toBeInstanceOf(SandboxError);
+    });
+
     it("rejects an empty template and unsupported options before sending", async () => {
         await expect(Sandbox.create({ ...OPTS, template: " " })).rejects.toThrow(/template/);
         await expect(Sandbox.create({ ...OPTS, template: "b", timeoutMs: 5 } as any)).rejects.toThrow(/unsupported option timeoutMs/);
