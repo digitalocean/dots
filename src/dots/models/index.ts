@@ -41551,8 +41551,10 @@ export function deserializeIntoEndpoint(endpoint: Partial<Endpoint> | undefined 
         "id": n => { endpoint.id = n.getGuidValue(); },
         "insights": n => { endpoint.insights = n.getObjectValue<Endpoint_insights>(createEndpoint_insightsFromDiscriminatorValue); },
         "is_default": n => { endpoint.isDefault = n.getBooleanValue(); },
+        "is_user_default": n => { endpoint.isUserDefault = n.getBooleanValue(); },
         "mcp_url": n => { endpoint.mcpUrl = n.getStringValue(); },
         "name": n => { endpoint.name = n.getStringValue(); },
+        "owning_user_id": n => { endpoint.owningUserId = n.getGuidValue(); },
         "updated_at": n => { endpoint.updatedAt = n.getDateValue(); },
     }
 }
@@ -41589,7 +41591,9 @@ export function deserializeIntoEndpoint_config_outputViews(endpoint_config_outpu
 export function deserializeIntoEndpoint_create(endpoint_create: Partial<Endpoint_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "insights": n => { endpoint_create.insights = n.getObjectValue<Endpoint_insights>(createEndpoint_insightsFromDiscriminatorValue); },
+        "is_default": n => { endpoint_create.isDefault = n.getBooleanValue(); },
         "name": n => { endpoint_create.name = n.getStringValue(); },
+        "owning_user_id": n => { endpoint_create.owningUserId = n.getGuidValue(); },
         "version": n => { endpoint_create.version = n.getObjectValue<Endpoint_version_spec>(createEndpoint_version_specFromDiscriminatorValue); },
     }
 }
@@ -52938,9 +52942,13 @@ export interface Endpoint extends AdditionalDataHolder, Parsable {
      */
     insights?: Endpoint_insights | null;
     /**
-     * True only for your own default endpoint in the team: the one the generic MCP URL and data-plane requests without `X-Session-Id` or `X-Endpoint-Id` resolve to for you, which Action Gateway creates on first use. False for every other endpoint, including other team members' default endpoints that a team owner can see, so a response marks at most one endpoint. A default endpoint does not count toward your team's endpoint limit or reserve its name. After it is deleted, the next such request creates a new default. Returned in responses only.
+     * True only for your own default endpoint in the team: the one the generic MCP URL and data-plane requests without `X-Session-Id` or `X-Endpoint-Id` resolve to for you, which Action Gateway creates on first use. False for every other endpoint, including other team members' default endpoints that a team owner can see, so a response marks at most one endpoint. A default endpoint does not count toward the team's endpoint limit or reserve its name. After it is deleted, the next such request creates a new default. Returned in responses only.
      */
     isDefault?: boolean | null;
+    /**
+     * True when this endpoint is its owner's default, regardless of who is viewing it. Unlike is_default, an administrator inspecting another member's default sees is_default: false and is_user_default: true. A default endpoint does not count toward the team's endpoint limit. Returned in responses only.
+     */
+    isUserDefault?: boolean | null;
     /**
      * MCP URL that resolves the highest-numbered live version on every request. Its host follows the head version's VPC region, or the default host when no version is live. It is the same value the create response returns as mcp_url. Returned in responses only.
      */
@@ -52949,6 +52957,10 @@ export interface Endpoint extends AdditionalDataHolder, Parsable {
      * Endpoint name, unique within your team.
      */
     name?: string | null;
+    /**
+     * Account UUID of the team member who owns this endpoint. Null or omitted only for a legacy unowned endpoint. Returned in responses only.
+     */
+    owningUserId?: Guid | null;
     /**
      * When the endpoint was last changed.
      */
@@ -52989,9 +53001,17 @@ export interface Endpoint_create extends AdditionalDataHolder, Parsable {
      */
     insights?: Endpoint_insights | null;
     /**
+     * When true, creates the target owner's default endpoint, available at their generic /mcp URL. Name is optional for a default endpoint, which does not count toward the team endpoint limit. If the target owner already has a default, returns 409 default_endpoint_already_exists.
+     */
+    isDefault?: boolean | null;
+    /**
      * Endpoint name, unique within your team.
      */
     name?: string | null;
+    /**
+     * Account UUID of the active team member who will own the endpoint. Defaults to the caller. Creating for another member requires action_gateway:admin; an invalid or inactive team member returns 400.
+     */
+    owningUserId?: Guid | null;
     /**
      * Immutable version configuration. The endpoint owner and actor cannot change between versions. Omitted or empty actor_id means no actor binding.
      */
@@ -74587,7 +74607,11 @@ export function serializeEndpoint(writer: SerializationWriter, endpoint: Partial
     writer.writeObjectValue<Endpoint_head_version>("head_version", endpoint.headVersion, serializeEndpoint_head_version);
     writer.writeGuidValue("id", endpoint.id);
     writer.writeObjectValue<Endpoint_insights>("insights", endpoint.insights, serializeEndpoint_insights);
+    writer.writeBooleanValue("is_default", endpoint.isDefault);
+    writer.writeBooleanValue("is_user_default", endpoint.isUserDefault);
+    writer.writeStringValue("mcp_url", endpoint.mcpUrl);
     writer.writeStringValue("name", endpoint.name);
+    writer.writeGuidValue("owning_user_id", endpoint.owningUserId);
     writer.writeDateValue("updated_at", endpoint.updatedAt);
     writer.writeAdditionalData(endpoint.additionalData);
 }
@@ -74627,7 +74651,9 @@ export function serializeEndpoint_config_outputViews(writer: SerializationWriter
 export function serializeEndpoint_create(writer: SerializationWriter, endpoint_create: Partial<Endpoint_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!endpoint_create || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Endpoint_insights>("insights", endpoint_create.insights, serializeEndpoint_insights);
+    writer.writeBooleanValue("is_default", endpoint_create.isDefault);
     writer.writeStringValue("name", endpoint_create.name);
+    writer.writeGuidValue("owning_user_id", endpoint_create.owningUserId);
     writer.writeObjectValue<Endpoint_version_spec>("version", endpoint_create.version, serializeEndpoint_version_spec);
     writer.writeAdditionalData(endpoint_create.additionalData);
 }
