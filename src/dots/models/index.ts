@@ -22329,6 +22329,15 @@ export function createFork_session_responseFromDiscriminatorValue(parseNode: Par
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Forked_sandbox}
+ */
+// @ts-ignore
+export function createForked_sandboxFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoForked_sandbox;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Forward_links}
  */
 // @ts-ignore
@@ -24269,6 +24278,15 @@ export function createMicrovm_optionsFromDiscriminatorValue(parseNode: ParseNode
 // @ts-ignore
 export function createMicrovm_sizeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoMicrovm_size;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_source_registry_credential}
+ */
+// @ts-ignore
+export function createMicrovm_source_registry_credentialFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_source_registry_credential;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -26275,6 +26293,60 @@ export function createSandbox_exec_startFromDiscriminatorValue(parseNode: ParseN
 // @ts-ignore
 export function createSandbox_exec_stdinFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSandbox_exec_stdin;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork_error}
+ */
+// @ts-ignore
+export function createSandbox_fork_errorFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork_error;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork_result}
+ */
+// @ts-ignore
+export function createSandbox_fork_resultFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork_result;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_fork}
+ */
+// @ts-ignore
+export function createSandbox_forkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_fork;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_ingress_url}
+ */
+// @ts-ignore
+export function createSandbox_ingress_urlFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_ingress_url;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_network}
+ */
+// @ts-ignore
+export function createSandbox_networkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_network;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_rollback}
+ */
+// @ts-ignore
+export function createSandbox_rollbackFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_rollback;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -28754,6 +28826,15 @@ export function createWebhook_signature_configFromDiscriminatorValue(parseNode: 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Workspace_create}
+ */
+// @ts-ignore
+export function createWorkspace_createFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWorkspace_create;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Workspace_part_upload_url}
  */
 // @ts-ignore
@@ -28813,6 +28894,15 @@ export function createWorkspace_upload_committedFromDiscriminatorValue(parseNode
 // @ts-ignore
 export function createWorkspace_upload_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWorkspace_upload_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Workspace2}
+ */
+// @ts-ignore
+export function createWorkspace2FromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWorkspace2;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -29107,7 +29197,7 @@ export interface Database_backup extends AdditionalDataHolder, Parsable {
 }
 export interface Database_cluster extends AdditionalDataHolder, Parsable {
     /**
-     * Autoscaling configuration for the database cluster. Currently only supports storage autoscaling. If null, autoscaling is not configured for the cluster.
+     * Autoscaling configuration for the database cluster. Currently only supports storage autoscaling. If null, autoscaling is not configured for the cluster. To configure storage autoscaling when creating a cluster, use `storage_autoscale`.
      */
     autoscale?: Database_autoscale_params | null;
     /**
@@ -29194,6 +29284,10 @@ export interface Database_cluster extends AdditionalDataHolder, Parsable {
      * A string representing the current status of the database cluster.
      */
     status?: Database_cluster_status | null;
+    /**
+     * Storage autoscaling configuration to apply when creating the cluster. If omitted, storage autoscaling is not configured, except on Advanced Edition clusters (the `advanced_pg` and `advanced_mysql` engines), where it is enabled with an 80% threshold and 10 GiB increments. Responses return the configuration in `autoscale`. To change the configuration of an existing cluster, send a PUT request to `/v2/databases/$DATABASE_ID/autoscale`.
+     */
+    storageAutoscale?: Database_storage_autoscale_params | null;
     /**
      * Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the 'size' and any previously added additional storage.
      */
@@ -29932,7 +30026,7 @@ export interface Definitions_session extends AdditionalDataHolder, Parsable {
      */
     idleTimeoutSeconds?: number | null;
     /**
-     * Session is exempt from idle auto-pause (manifest keep_warm, or the agent-kind default: hermes sessions keep warm). It still accepts a manual pause. Omitted when false.
+     * Session is exempt from idle auto-pause (manifest keep_warm, or the agent-kind default: hermes sessions keep warm). It still accepts a manual pause. Can be turned on or off later with PATCH /v2/harness-runtime/sessions/{session_id}. Omitted when false.
      */
     keepWarm?: boolean | null;
     /**
@@ -29948,7 +30042,7 @@ export interface Definitions_session extends AdditionalDataHolder, Parsable {
      */
     mutability?: Session_mutability | null;
     /**
-     * User-assignable display name, unique per team among non-terminal sessions. Usable in place of session_id by clients (doctl / Console resolve it to the id via the ListSessions ?name= filter; the {session_id} path stays UUID-only). Supplied via the environment-spec metadata.name, or auto-generated ("session-<agent-type>-<date-time>") when omitted.
+     * User-assignable display name, unique per team among non-terminal sessions. Usable in place of session_id by clients (doctl / Console resolve it to the id via the ListSessions ?name= filter; the {session_id} path stays UUID-only). Supplied via the environment-spec metadata.name, or auto-generated ("session-<agent-type>-<date-time>") when omitted. Can be changed later with PATCH /v2/harness-runtime/sessions/{session_id}, after which the old name no longer resolves.
      */
     name?: string | null;
     /**
@@ -29976,7 +30070,7 @@ export interface Definitions_session extends AdditionalDataHolder, Parsable {
      */
     repoHint?: string | null;
     /**
-     * Session consents to being resumed automatically when the team's prepayment balance is restored after a low-balance pause. Defaults to false at create time; may be toggled later via PATCH /v2/harness-runtime/sessions/{session_id} (resume_on_topoff only). Only a session paused with reason low_balance whose latest run did not complete is ever resumed automatically - a session the customer paused themselves, or one that idled out, stays paused regardless. Not an environment-spec field, and forks do not inherit it. Omitted when false.
+     * Session consents to being resumed automatically when the team's prepayment balance is restored after a low-balance pause. Defaults to false at create time; may be toggled later via PATCH /v2/harness-runtime/sessions/{session_id}. Only a session paused with reason low_balance whose latest run did not complete is ever resumed automatically - a session the customer paused themselves, or one that idled out, stays paused regardless. Not an environment-spec field, and forks do not inherit it. Omitted when false.
      */
     resumeOnTopoff?: boolean | null;
     /**
@@ -40207,6 +40301,7 @@ export function deserializeIntoDatabase_cluster(database_cluster: Partial<Databa
         "standby_connection": n => { database_cluster.standbyConnection = n.getObjectValue<Database_connection>(createDatabase_connectionFromDiscriminatorValue); },
         "standby_private_connection": n => { database_cluster.standbyPrivateConnection = n.getObjectValue<Database_connection>(createDatabase_connectionFromDiscriminatorValue); },
         "status": n => { database_cluster.status = n.getEnumValue<Database_cluster_status>(Database_cluster_statusObject); },
+        "storage_autoscale": n => { database_cluster.storageAutoscale = n.getObjectValue<Database_storage_autoscale_params>(createDatabase_storage_autoscale_paramsFromDiscriminatorValue); },
         "storage_size_mib": n => { database_cluster.storageSizeMib = n.getNumberValue(); },
         "tags": n => { database_cluster.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "ui_connection": n => { database_cluster.uiConnection = n.getObjectValue<Opensearch_connection>(createOpensearch_connectionFromDiscriminatorValue); },
@@ -42282,6 +42377,21 @@ export function deserializeIntoFork_session_response(fork_session_response: Part
 }
 /**
  * The deserialization information for the current model
+ * @param Forked_sandbox The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoForked_sandbox(forked_sandbox: Partial<Forked_sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { forked_sandbox.createdAt = n.getDateValue(); },
+        "sandbox_id": n => { forked_sandbox.sandboxId = n.getStringValue(); },
+        "size_slug": n => { forked_sandbox.sizeSlug = n.getStringValue(); },
+        "snapshot_id": n => { forked_sandbox.snapshotId = n.getStringValue(); },
+        "state": n => { forked_sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Forward_links The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -43942,7 +44052,7 @@ export function deserializeIntoLog_export_destination_config(log_export_destinat
 // @ts-ignore
 export function deserializeIntoLog_export_destination_create_request(log_export_destination_create_request: Partial<Log_export_destination_create_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "enabled": n => { log_export_destination_create_request.enabled = n.getBooleanValue(); },
+        "enabled": n => { log_export_destination_create_request.enabled = n.getBooleanValue() ?? true; },
         "endpoint": n => { log_export_destination_create_request.endpoint = n.getStringValue(); },
         "headers": n => { log_export_destination_create_request.headers = n.getCollectionOfObjectValues<Log_export_header_write>(createLog_export_header_writeFromDiscriminatorValue); },
         "name": n => { log_export_destination_create_request.name = n.getStringValue(); },
@@ -44008,7 +44118,7 @@ export function deserializeIntoLog_export_destination_update_request(log_export_
 export function deserializeIntoLog_export_header_write(log_export_header_write: Partial<Log_export_header_write> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "name": n => { log_export_header_write.name = n.getStringValue(); },
-        "secret": n => { log_export_header_write.secret = n.getBooleanValue(); },
+        "secret": n => { log_export_header_write.secret = n.getBooleanValue() ?? false; },
         "secret_configured": n => { log_export_header_write.secretConfigured = n.getBooleanValue(); },
         "value": n => { log_export_header_write.value = n.getStringValue(); },
     }
@@ -44078,7 +44188,7 @@ export function deserializeIntoLog_export_policy(log_export_policy: Partial<Log_
 export function deserializeIntoLog_export_policy_create_request(log_export_policy_create_request: Partial<Log_export_policy_create_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "destination_uuid": n => { log_export_policy_create_request.destinationUuid = n.getGuidValue(); },
-        "enabled": n => { log_export_policy_create_request.enabled = n.getBooleanValue(); },
+        "enabled": n => { log_export_policy_create_request.enabled = n.getBooleanValue() ?? true; },
         "name": n => { log_export_policy_create_request.name = n.getStringValue(); },
         "region": n => { log_export_policy_create_request.region = n.getStringValue(); },
         "resource_urns": n => { log_export_policy_create_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
@@ -45039,7 +45149,9 @@ export function deserializeIntoMicrovm_create(microvm_create: Partial<Microvm_cr
     return {
         "auto_pause": n => { microvm_create.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "auto_resume": n => { microvm_create.autoResume = n.getBooleanValue() ?? true; },
+        "command": n => { microvm_create.command = n.getCollectionOfPrimitiveValues<string>("string"); },
         "egress_policy": n => { microvm_create.egressPolicy = n.getObjectValue<Microvm_egress_policy>(createMicrovm_egress_policyFromDiscriminatorValue); },
+        "entrypoint": n => { microvm_create.entrypoint = n.getCollectionOfPrimitiveValues<string>("string"); },
         "environment": n => { microvm_create.environment = n.getObjectValue<Microvm_create_environment>(createMicrovm_create_environmentFromDiscriminatorValue); },
         "http_port": n => { microvm_create.httpPort = n.getNumberValue() ?? 8080; },
         "http_protocol": n => { microvm_create.httpProtocol = n.getEnumValue<Microvm_create_http_protocol>(Microvm_create_http_protocolObject); },
@@ -45222,6 +45334,19 @@ export function deserializeIntoMicrovm_source(microvm_source: Partial<Microvm_so
     return {
         "checkpoint_id": n => { microvm_source.checkpointId = n.getGuidValue(); },
         "oci_ref": n => { microvm_source.ociRef = n.getStringValue(); },
+        "registry_credential": n => { microvm_source.registryCredential = n.getObjectValue<Microvm_source_registry_credential>(createMicrovm_source_registry_credentialFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_source_registry_credential The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_source_registry_credential(microvm_source_registry_credential: Partial<Microvm_source_registry_credential> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "password": n => { microvm_source_registry_credential.password = n.getStringValue(); },
+        "username": n => { microvm_source_registry_credential.username = n.getStringValue(); },
     }
 }
 /**
@@ -46614,7 +46739,9 @@ export function deserializeIntoPartner_attachment_writable_bgp(partner_attachmen
 // @ts-ignore
 export function deserializeIntoPatch_session_request(patch_session_request: Partial<Patch_session_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "keep_warm": n => { patch_session_request.keepWarm = n.getBooleanValue(); },
         "manifest_yaml": n => { patch_session_request.manifestYaml = n.getStringValue(); },
+        "name": n => { patch_session_request.name = n.getStringValue(); },
         "resume_on_topoff": n => { patch_session_request.resumeOnTopoff = n.getBooleanValue(); },
     }
 }
@@ -48113,8 +48240,12 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
     return {
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
+        "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
+        "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
         "template": n => { sandbox_create.template = n.getStringValue(); },
+        "workspace_id": n => { sandbox_create.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -48240,6 +48371,82 @@ export function deserializeIntoSandbox_exec_stdin(sandbox_exec_stdin: Partial<Sa
         "data": n => { sandbox_exec_stdin.data = n.getByteArrayValue(); },
         "eof": n => { sandbox_exec_stdin.eof = n.getBooleanValue(); },
         "offset": n => { sandbox_exec_stdin.offset = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_fork The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork(sandbox_fork: Partial<Sandbox_fork> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "count": n => { sandbox_fork.count = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_fork_error The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork_error(sandbox_fork_error: Partial<Sandbox_fork_error> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "id": n => { sandbox_fork_error.id = n.getStringValue(); },
+        "message": n => { sandbox_fork_error.message = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_fork_result The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_fork_result(sandbox_fork_result: Partial<Sandbox_fork_result> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "error": n => { sandbox_fork_result.errorEscaped = n.getObjectValue<Sandbox_fork_error>(createSandbox_fork_errorFromDiscriminatorValue); },
+        "sandbox": n => { sandbox_fork_result.sandbox = n.getObjectValue<Forked_sandbox>(createForked_sandboxFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_ingress_url The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_ingress_url(sandbox_ingress_url: Partial<Sandbox_ingress_url> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { sandbox_ingress_url.createdAt = n.getDateValue(); },
+        "ingress_url_id": n => { sandbox_ingress_url.ingressUrlId = n.getStringValue(); },
+        "port": n => { sandbox_ingress_url.port = n.getNumberValue(); },
+        "sandbox_id": n => { sandbox_ingress_url.sandboxId = n.getStringValue(); },
+        "state": n => { sandbox_ingress_url.state = n.getEnumValue<Ingress_url_state2>(Ingress_url_state2Object) ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED; },
+        "url": n => { sandbox_ingress_url.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_network The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_network(sandbox_network: Partial<Sandbox_network> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allow_hosts": n => { sandbox_network.allowHosts = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "allow_ips": n => { sandbox_network.allowIps = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "subnet_uuid": n => { sandbox_network.subnetUuid = n.getStringValue(); },
+        "vpc_uuid": n => { sandbox_network.vpcUuid = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_rollback The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_rollback(sandbox_rollback: Partial<Sandbox_rollback> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "snapshot_id": n => { sandbox_rollback.snapshotId = n.getStringValue(); },
     }
 }
 /**
@@ -51933,6 +52140,18 @@ export function deserializeIntoWorkspace(workspace: Partial<Workspace> | undefin
 }
 /**
  * The deserialization information for the current model
+ * @param Workspace_create The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWorkspace_create(workspace_create: Partial<Workspace_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { workspace_create.name = n.getStringValue(); },
+        "size_limit_gib": n => { workspace_create.sizeLimitGib = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Workspace_part_upload_url The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -52026,6 +52245,23 @@ export function deserializeIntoWorkspace_upload_response(workspace_upload_respon
     return {
         "bytes_written": n => { workspace_upload_response.bytesWritten = n.getNumberValue(); },
         "path": n => { workspace_upload_response.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Workspace2 The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWorkspace2(workspace2: Partial<Workspace2> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "attached_sandbox_id": n => { workspace2.attachedSandboxId = n.getStringValue(); },
+        "created_at": n => { workspace2.createdAt = n.getDateValue(); },
+        "last_saved_at": n => { workspace2.lastSavedAt = n.getDateValue(); },
+        "name": n => { workspace2.name = n.getStringValue(); },
+        "size_limit_gib": n => { workspace2.sizeLimitGib = n.getNumberValue(); },
+        "state": n => { workspace2.state = n.getEnumValue<Workspace_state2>(Workspace_state2Object) ?? Workspace_state2Object.WORKSPACE_STATE_UNSPECIFIED; },
+        "workspace_id": n => { workspace2.workspaceId = n.getStringValue(); },
     }
 }
 /**
@@ -53717,6 +53953,31 @@ export interface Fork_session_response extends AdditionalDataHolder, Parsable {
      */
     sessions?: Definitions_session[] | null;
 }
+/**
+ * A sandbox that a fork started. It is shown once, when the fork starts. Read the sandbox itself with retrieve a sandbox.
+ */
+export interface Forked_sandbox extends AdditionalDataHolder, Parsable {
+    /**
+     * The time the new sandbox was created, in ISO 8601 format.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the new sandbox.
+     */
+    sandboxId?: string | null;
+    /**
+     * The size of the new sandbox, as a size slug.
+     */
+    sizeSlug?: string | null;
+    /**
+     * The snapshot every fork of this request started from. You own it: it counts against your snapshot quota until you delete it like any snapshot, and deleting it does not affect the forks.
+     */
+    snapshotId?: string | null;
+    /**
+     * The state of a sandbox. Destroying, destroyed, and failed sandboxes are not returned.- `SANDBOX_STATE_RUNNING`: The sandbox is ready to use. - `SANDBOX_STATE_PAUSED`: The sandbox is paused. - `SANDBOX_STATE_CREATING`: The sandbox is still being created and cannot be  used yet. CreateSandbox answers only after the sandbox is running, so only  a concurrent get or list sees this state.
+     */
+    state?: Sandbox_state | null;
+}
 export interface Forward_links extends AdditionalDataHolder, Parsable {
     /**
      * URI of the last page of the results.
@@ -54492,6 +54753,7 @@ export interface Images_usage_input_tokens_details extends AdditionalDataHolder,
     textTokens?: number | null;
 }
 export type Ingress_url_state = (typeof Ingress_url_stateObject)[keyof typeof Ingress_url_stateObject];
+export type Ingress_url_state2 = (typeof Ingress_url_state2Object)[keyof typeof Ingress_url_state2Object];
 /**
  * Per-signal DigitalOcean Insights telemetry opt-in, mirroring the Insights-owned schema insights.telemetry.opt_in. Each signal is independently optional and tri-state: omitted or null records that the customer expressed no choice and falls back to the product default, which is NOT equivalent to false.
  */
@@ -57255,9 +57517,17 @@ export interface Microvm_create extends AdditionalDataHolder, Parsable {
      */
     autoResume?: boolean | null;
     /**
+     * Replaces the container image's `CMD`, the arguments passed to the entrypoint. Set it alone to keep the image's `ENTRYPOINT`. Follows the same rules and limits as `entrypoint`.
+     */
+    command?: string[] | null;
+    /**
      * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
      */
     egressPolicy?: Microvm_egress_policy | null;
+    /**
+     * Replaces the container image's `ENTRYPOINT`. Only valid with `source.oci_ref` and fixed at create. Rejected with `source.checkpoint_id`, because a restored MicroVM keeps its origin's entrypoint. Setting `entrypoint` without `command` also drops the image's `CMD`, as with `docker run --entrypoint`. Up to 128 non-empty elements, each up to 4096 bytes and 64 KiB in total. Not returned in responses. Do not put secrets here; use `environment` instead.
+     */
+    entrypoint?: string[] | null;
     /**
      * Environment variables passed into the MicroVM at boot, as key and value pairs. Not returned in responses.
      */
@@ -57391,7 +57661,7 @@ export interface Microvm_options extends AdditionalDataHolder, Parsable {
      */
     defaultRegion?: string | null;
     /**
-     * Features and whether they are enabled for your team. `exec_pty` gates `exec` and `console`; `port_forward` gates `port_forward`; `file_transfer` gates `files`; `egress_policy` gates `egress_policy` on create; `egress_credentials` gates `egress_policy.credentials` (requires `egress_policy`, and only in regions that support credential injection).
+     * Features and whether they are enabled for your team. `exec_pty` gates `exec` and `console`; `port_forward` gates `port_forward`; `file_transfer` gates `files`; `egress_policy` gates `egress_policy` on create; `egress_credentials` gates `egress_policy.credentials` (requires `egress_policy`, and only in regions that support credential injection); `registry_credentials` gates `source.registry_credential` on create.
      */
     features?: Microvm_options_features[] | null;
     /**
@@ -57520,9 +57790,26 @@ export interface Microvm_source extends AdditionalDataHolder, Parsable {
      */
     checkpointId?: Guid | null;
     /**
-     * A reference to a `linux/amd64` container image in the form `registry/repository:tag`. The image can be public, such as an image on Docker Hub, or private in your team's DigitalOcean Container Registry.
+     * A reference to a `linux/amd64` container image in the form `registry/repository:tag`. The image can be public, such as an image on Docker Hub, or private in your team's DigitalOcean Container Registry. A private image in any other registry needs `registry_credential`.
      */
     ociRef?: string | null;
+    /**
+     * The login for a private `oci_ref` image in a registry other than DigitalOcean Container Registry, for example Amazon ECR. Only valid with `oci_ref`, and rejected for a DigitalOcean Container Registry image. The image is pulled once, during the create. The login is held in a secrets vault for that pull, deleted when the create ends, and never returned by the API. Requires the `registry_credentials` feature.
+     */
+    registryCredential?: Microvm_source_registry_credential | null;
+}
+/**
+ * The login for a private `oci_ref` image in a registry other than DigitalOcean Container Registry, for example Amazon ECR. Only valid with `oci_ref`, and rejected for a DigitalOcean Container Registry image. The image is pulled once, during the create. The login is held in a secrets vault for that pull, deleted when the create ends, and never returned by the API. Requires the `registry_credentials` feature.
+ */
+export interface Microvm_source_registry_credential extends AdditionalDataHolder, Parsable {
+    /**
+     * The registry password or token. A short-lived token must be valid when the create runs. For Amazon ECR, use the output of `aws ecr get-login-password`.
+     */
+    password?: string | null;
+    /**
+     * The registry user name. For Amazon ECR this is `AWS`.
+     */
+    username?: string | null;
 }
 /**
  * The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.
@@ -59422,9 +59709,17 @@ export type Partner_attachment_writable_region = (typeof Partner_attachment_writ
  */
 export interface Patch_session_request extends Parsable {
     /**
+     * Whether the session is exempt from idle auto-pause, replacing the value set when the session was created. Setting it to `true` doesn't resume a paused session and doesn't stop a pause that is already running; setting it to `false` starts a full idle timeout from the time of the request, and a running agent turn still defers the pause. Returns `409` when the session has `idle_timeout_seconds` set. A fork of the session inherits the current value. Changing `keep_warm` must be enabled for your team (`403` otherwise). Can't be combined with `manifest_yaml`.
+     */
+    keepWarm?: boolean | null;
+    /**
      * A partial agent manifest, as a YAML string, that holds only the sections to change. Can'tbe combined with `resume_on_topoff`. Requires session settings updates to be enabled foryour team (`403` otherwise).Supported sections are `tools`, `env`, `secrets`, `egress`, `permissions`, and `skills`.Sections you omit are not changed. Any other top-level key returns `400`, including `model`(set the model in `env` instead; see **Changing the model**).Each section you include replaces that section in full:- `tools`: the complete list of tools for the session. Action Gateway tools  (`do.actions` entries) can be added, removed, or changed. A custom MCP server can be  added, modified, or removed only where the session's `mutability.custom_tools` is  `true`; otherwise the request returns `409`. Include the session's current custom MCP  servers exactly as they are unless you are changing them. A server with `auth` that is  added, moved to another `url`, or given another secret slot needs its secret's value in  the same request, or a URL-bound secret that covers its `url`; otherwise the request  returns `400`. To remove all Action Gateway tools from a session that has no custom MCP  servers, send `tools: []`. `tools: null` returns `400`.- `env`: the complete set of environment variables, as name-value pairs. A variable you  leave out is removed. `env: {}` removes all variables; `env: null` returns `400`.- `secrets`: the complete set of secrets, as name-value pairs. A secret you leave out is  removed. For each secret, set the value to a string to add or rotate it, or to `{}` to  keep its current value. URL-bound and OAuth secrets also accept an object; see  **URL-bound secrets** and **Switching an OAuth connection**. A `null` value returns  `400`.- `egress`: the complete egress allowlist, as an object with `allow_hosts` (hostnames) and  `allow_ips` (exact IPv4 or IPv6 addresses, not CIDR ranges). Only this object form is  supported in an update. It replaces the session's  current allowlist: a host or IP address you leave out is removed. Leave out `vpc_uuid`  and `subnet_uuid` to keep the session's current VPC, or set them to their current values.  A different value returns `422`. See **Egress**.- `permissions`: the complete permission policy, `default` and the full `rules` list,  with the same fields as at session creation. A rule you leave out is removed.  `permissions: {}` removes the policy (the agent's built-in default applies);  `permissions: null` returns `400`. What can change depends on the session's agent, and  `permissions.filesystem` and `permissions.network` can't be changed. Removing a rule is  a change too: a rule of a type the agent can't change must be kept, so `{}` returns  `409` while the policy has one. If any change  can't be applied on the agent, the request returns `409` and nothing is applied; the  error message names the unsupported changes so you can remove them and send the update  again. Sessions created before live permissions updates were released return `409`.- `skills`: the complete list of inline skills, with the same fields and limits as at  session creation. A skill you leave out is removed. `skills: []` removes every skill;  `skills: null` returns `400`. The same skills in a different order are not a change.  Supported on `claude-code`, `codex`, and `opencode` sessions (`409` otherwise), and must  be enabled for your team (`403` otherwise). The agent reloads its skills without a  restart. If the agent refuses them (for example, a skill named like one the session's  repository already ships), the update ends in `FAILED` with `error` set to  `update_failed` and the session keeps its previous skills: rename the skill and send the  update again. Only an agent that can't reload skills on a running session ends with  `requires_new_session`.**URL-bound secrets.** The egress proxy sends a URL-bound secret only to requests thatmatch its `url`; the agent never receives the value. An update to a URL-bound secretdoesn't restart the agent. In `secrets`, you can:- Rotate the value: set the secret to the new value as a string. Its `url` and `scheme`  don't change.- Move it to another URL or scheme: set it to `{value, url, scheme}`. A new host or path,  or a change to `scheme: raw`, requires `value` (`400` otherwise). Sending the current  `value`, `url`, and `scheme` again is not a change.- Add one: set it to `{value, url}`. `scheme` is optional and defaults to `bearer`  (`Authorization: Bearer <value>`); `raw` sends the value exactly as stored.- Bind an existing plain secret to a URL: set it to `{url}`. The secret keeps its current  value.- Keep one unchanged: set it to `{}`.- Remove one: leave it out of `secrets`.`url` must use `https://` and name an exact hostname (no wildcards, IP addresses, or`localhost`), with an optional path and no port, query, or fragment. A session can have upto 16 URL-bound secrets, fewer if it has storage mounts, which count toward the same limit. A URL-bound secret can't be changed back to a plain secret. Ifthe session has an egress allowlist, the secret's host is added to it. After a rollback orfork, a URL-bound secret that was moved off its agent config's URL can need its valueagain: the request returns `409` until you send `value`.**Egress.** `egress` changes the hosts and IP addresses the session can reach. The newallowlist takes effect on the session's next outbound connection, without an agentrestart. Connections that are already open stay open, including connections to a host youremoved. Only `allow_hosts` and `allow_ips` can change; the VPC is fixed when the sessionis created. A session created with unrestricted egress and no URL-bound secrets can't gainan allowlist: the update ends in `FAILED` with `error` set to `requires_new_session`.**Switching an OAuth connection.** An OAuth secret that was created with `actor` can moveto another connection of the same provider: set it to `{source: oauth, provider, actor}`with the new connection's `user_id` as `actor`; leaving out `provider` or `actor` returns`400`. The connection must be active and owned by you, except when you switch back to theconnection the agent config names. Another team member's connection returns `400`.Switching OAuth connections must be enabled for your team (`403` otherwise). The agentrestarts to read the new token. Sending the connection the secret already uses is not achange. Adding or removing an OAuth secret, changing its provider, or switching one thatwas created without `actor` returns `422`.This example switches `GITHUB_TOKEN` to the connection `github2` and assumes the sessionhas no other secrets:```yamlsecrets:  GITHUB_TOKEN:    source: oauth    provider: github    actor: github2```**Changing the model.** You change a session's model through `env`. The key to set dependson the model endpoint the session was created with:- DigitalOcean Serverless Inference (created with `HARNESS_INFERENCE_MODEL` and without  `OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL`, or an `ANTHROPIC_API_KEY` secret): set  `HARNESS_INFERENCE_MODEL` to a Serverless Inference model ID, or to `router:<name>` for  an inference router. Removing the key, or moving the session to its own endpoint,  returns `422`. Adding the key to a session that was created without it also returns  `422`.- Your own OpenAI-compatible endpoint (created with `OPENAI_BASE_URL`): set `MODEL`. The  session reads `MODEL` before `OPENAI_MODEL`, so set `OPENAI_MODEL` only if the session  uses it and doesn't have `MODEL`.- Your own Anthropic endpoint (created with `ANTHROPIC_BASE_URL`), or the Anthropic API  (created with an `ANTHROPIC_API_KEY` secret and no base URL): set `ANTHROPIC_MODEL`. The  session reads `ANTHROPIC_MODEL` before `MODEL`.On a session that uses its own endpoint, the following rules also apply:- Removing the model key makes the agent use its default model for that endpoint.- The model provider and the base URL (`OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL`) can't be  changed (`422`). Include the base URL with its current value.- The provider API key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) can only be rotated: set  it to the new value as a string, or to `{}` to keep it. Removing it, adding it to a  session that was created without it, or changing its `url` or `scheme` returns `422`.  If the key is URL-bound, rotating it follows the URL-bound secret rules: the agent isn't  restarted, and URL-bound secret updates must be enabled for your team (`403`  otherwise).A model name can't be empty, start or end with whitespace, span more than one line, belonger than 256 bytes, or contain ` #` or `: ` (`400`). Whether the endpoint serves themodel is not checked when you send the request; an unknown model fails on the agent's nextturn.**Reserved keys.** `HARNESS_INFERENCE_API_KEY` and `HARNESS_INFERENCE_BASE_URL` aremanaged by the platform: include them with their current values, or the request returns`422`. Framework keys can't be changed either (`422`). Mount-only secrets (`env: false`)can't be changed on an existing session: set them to `{}` (`422` otherwise). Set an OAuthsecret to `{}` unless you switch its connection.Example that changes the model, keeps one secret, and rotates another. Because eachsection is a full replacement, the example assumes the session has no other envvariables or secrets:```yamlenv:  HARNESS_INFERENCE_MODEL: llama3.3-70b-instruct  LOG_LEVEL: infosecrets:  GITHUB_TOKEN: {}  JIRA_API_TOKEN: new-token-value```Example that changes the model and rotates the provider API key of a session that wascreated with its own OpenAI-compatible endpoint. The example assumes the session has noother env variables or secrets:```yamlenv:  OPENAI_BASE_URL: https://llm.example.com/v1  MODEL: my-model-v2secrets:  OPENAI_API_KEY: new-api-key```Example that keeps one URL-bound secret, moves another to a new URL, and replaces theegress allowlist. The example assumes the session has no other secrets:```yamlsecrets:  GITHUB_TOKEN: {}  JIRA_API_TOKEN:    value: new-token-value    url: https://example.atlassian.net/rest/api/3egress:  allow_hosts:    - api.github.com    - example.atlassian.net  allow_ips:    - 203.0.113.10```
      */
     manifestYaml?: string | null;
+    /**
+     * A new name for the session. Use 1 to 64 letters, digits, `-`, `.`, and `_`, starting and ending with a letter or a digit, and not in the form of a UUID (`400` otherwise). The name must be unique among your team's live sessions (`409` otherwise), and it can't be emptied. You can rename a session in any state except destroyed, failed, or being destroyed. The new name takes effect at once, so `GET /v2/harness-runtime/sessions?name=` finds the session under the new name only. The agent config the session was created from keeps its own name. Renaming must be enabled for your team (`403` otherwise). Can't be combined with `manifest_yaml`.
+     */
+    name?: string | null;
     /**
      * Whether this session resumes automatically after it is paused for low balance and your team's prepaid balance is topped up. Applies to this session only. Can't be combined with `manifest_yaml`.
      */
@@ -61387,13 +61682,25 @@ export interface Sandbox_command_stdin extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_create extends AdditionalDataHolder, Parsable {
     /**
-     * Let the sandbox reach the internet. When unset or true, egress is unrestricted. When false, the sandbox can reach only the platform file-transfer host. Allow-lists of hosts and IPs are not part of this contract yet.
+     * Let the sandbox reach the internet. When unset or true and `network` is omitted, egress is unrestricted. When false and `network` is omitted, the sandbox can reach only the platform file-transfer host. It cannot be false when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is set.
      */
     allowInternetAccess?: boolean | null;
     /**
      * Environment variables for the sandbox. The values are secrets.
      */
     envVars?: Sandbox_create_env_vars | null;
+    /**
+     * Optional. Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list replaces them. At most 5, each 1024–65535, no duplicates. Ports the platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119, 18000, 49983, 50051) are refused. Fixed for the life of the sandbox. The `openhands` template publishes none.
+     */
+    ingressPorts?: number[] | null;
+    /**
+     * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+     */
+    network?: Sandbox_network | null;
+    /**
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     */
+    restoreFromSnapshotId?: string | null;
     /**
      * The size of the sandbox, as a size slug. It must be an enabled size.
      */
@@ -61402,6 +61709,10 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      * The name of the template to create the sandbox from.
      */
     template?: string | null;
+    /**
+     * The ID of a persistent workspace to attach to the sandbox. The workspace must be `WORKSPACE_STATE_AVAILABLE`. Create one with `POST /v2/sandboxes/workspaces`.
+     */
+    workspaceId?: string | null;
 }
 /**
  * Environment variables for the sandbox. The values are secrets.
@@ -61546,6 +61857,100 @@ export interface Sandbox_exec_stdin extends AdditionalDataHolder, Parsable {
      * Bytes the guest has already accepted. Zero is a valid first write. Encoded as a string per protobuf JSON.
      */
     offset?: string | null;
+}
+/**
+ * The body of a fork request.
+ */
+export interface Sandbox_fork extends AdditionalDataHolder, Parsable {
+    /**
+     * How many forks to start, 1 to 4.
+     */
+    count?: number | null;
+}
+/**
+ * Why one fork did not start. It has the same `id` and `message` as an error body.
+ */
+export interface Sandbox_fork_error extends AdditionalDataHolder, Parsable {
+    /**
+     * A short, stable ID for the error: `too_many_requests`, `not_found`, `conflict`, `timeout` or `internal`.
+     */
+    id?: string | null;
+    /**
+     * A message that explains the error.
+     */
+    message?: string | null;
+}
+/**
+ * The outcome of one fork: the new sandbox, or why it did not start. Exactly one of `sandbox` and `error` is set.
+ */
+export interface Sandbox_fork_result extends AdditionalDataHolder, Parsable {
+    /**
+     * Why one fork did not start. It has the same `id` and `message` as an error body.
+     */
+    errorEscaped?: Sandbox_fork_error | null;
+    /**
+     * A sandbox that a fork started. It is shown once, when the fork starts. Read the sandbox itself with retrieve a sandbox.
+     */
+    sandbox?: Forked_sandbox | null;
+}
+/**
+ * An HTTPS preview URL for one port of a sandbox.
+ */
+export interface Sandbox_ingress_url extends AdditionalDataHolder, Parsable {
+    /**
+     * The time the URL was created.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the preview URL.
+     */
+    ingressUrlId?: string | null;
+    /**
+     * The sandbox port the URL routes to.
+     */
+    port?: number | null;
+    /**
+     * The ID of the sandbox the URL routes to.
+     */
+    sandboxId?: string | null;
+    /**
+     * The publish state of a preview URL. There is no failed state: the platform retries until the URL is ready.- `INGRESS_URL_STATE_PENDING`: The URL is being published and does not serve  requests yet.- `INGRESS_URL_STATE_READY`: The URL serves requests.
+     */
+    state?: Ingress_url_state2 | null;
+    /**
+     * The URL, for example `https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com`.
+     */
+    url?: string | null;
+}
+/**
+ * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+ */
+export interface Sandbox_network extends AdditionalDataHolder, Parsable {
+    /**
+     * Domains allowed through the forward proxy, for example `api.github.com`, or `*.example.com` with a two-label base. Hostnames are lowercased. Do not use IP literals, URLs, or `host:port`; put IPs in `allow_ips`. A non-empty `allow_hosts` or `allow_ips` turns on a default-deny proxy. The platform file-transfer host stays allowed when the proxy is on.
+     */
+    allowHosts?: string[] | null;
+    /**
+     * Exact IPv4 or IPv6 addresses only. CIDRs and hostnames are not accepted.
+     */
+    allowIps?: string[] | null;
+    /**
+     * The ID of a subnet within `vpc_uuid`. When empty, the VPC's default subnet is used. It is invalid without `vpc_uuid`.
+     */
+    subnetUuid?: string | null;
+    /**
+     * The ID of a customer VPC to route the sandbox's egress through. When empty, egress uses shared public NAT. The VPC must belong to your team and be in the sandbox's region. Set at create time only.
+     */
+    vpcUuid?: string | null;
+}
+/**
+ * The body of a rollback request.
+ */
+export interface Sandbox_rollback extends AdditionalDataHolder, Parsable {
+    /**
+     * The ID of a `COMPLETE` snapshot taken from this sandbox.
+     */
+    snapshotId?: string | null;
 }
 /**
  * A customer-selectable sandbox (microVM) size.
@@ -72916,7 +73321,6 @@ export function serializeDatabase_backup(writer: SerializationWriter, database_b
 // @ts-ignore
 export function serializeDatabase_cluster(writer: SerializationWriter, database_cluster: Partial<Database_cluster> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!database_cluster || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Database_autoscale_params>("autoscale", database_cluster.autoscale, serializeDatabase_autoscale_params);
     writer.writeObjectValue<Database_connection>("connection", database_cluster.connection, serializeDatabase_connection);
     writer.writeObjectValue<Do_settings>("do_settings", database_cluster.doSettings, serializeDo_settings);
     writer.writeEnumValue<Database_cluster_engine>("engine", database_cluster.engine);
@@ -72932,6 +73336,7 @@ export function serializeDatabase_cluster(writer: SerializationWriter, database_
     writer.writeStringValue("size", database_cluster.size);
     writer.writeObjectValue<Database_connection>("standby_connection", database_cluster.standbyConnection, serializeDatabase_connection);
     writer.writeObjectValue<Database_connection>("standby_private_connection", database_cluster.standbyPrivateConnection, serializeDatabase_connection);
+    writer.writeObjectValue<Database_storage_autoscale_params>("storage_autoscale", database_cluster.storageAutoscale, serializeDatabase_storage_autoscale_params);
     writer.writeNumberValue("storage_size_mib", database_cluster.storageSizeMib);
     writer.writeCollectionOfPrimitiveValues<string>("tags", database_cluster.tags);
     writer.writeObjectValue<Opensearch_connection>("ui_connection", database_cluster.uiConnection, serializeOpensearch_connection);
@@ -75143,6 +75548,18 @@ export function serializeFork_session_response(writer: SerializationWriter, fork
 }
 /**
  * Serializes information the current object
+ * @param Forked_sandbox The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeForked_sandbox(writer: SerializationWriter, forked_sandbox: Partial<Forked_sandbox> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!forked_sandbox || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Sandbox_state>("state", forked_sandbox.state ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED);
+    writer.writeAdditionalData(forked_sandbox.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Forward_links The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -76901,7 +77318,7 @@ export function serializeLog_export_destination_config(writer: SerializationWrit
 // @ts-ignore
 export function serializeLog_export_destination_create_request(writer: SerializationWriter, log_export_destination_create_request: Partial<Log_export_destination_create_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!log_export_destination_create_request || isSerializingDerivedType) { return; }
-    writer.writeBooleanValue("enabled", log_export_destination_create_request.enabled);
+    writer.writeBooleanValue("enabled", log_export_destination_create_request.enabled ?? true);
     writer.writeStringValue("endpoint", log_export_destination_create_request.endpoint);
     writer.writeCollectionOfObjectValues<Log_export_header_write>("headers", log_export_destination_create_request.headers, serializeLog_export_header_write);
     writer.writeStringValue("name", log_export_destination_create_request.name);
@@ -76968,7 +77385,7 @@ export function serializeLog_export_destination_update_request(writer: Serializa
 export function serializeLog_export_header_write(writer: SerializationWriter, log_export_header_write: Partial<Log_export_header_write> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!log_export_header_write || isSerializingDerivedType) { return; }
     writer.writeStringValue("name", log_export_header_write.name);
-    writer.writeBooleanValue("secret", log_export_header_write.secret);
+    writer.writeBooleanValue("secret", log_export_header_write.secret ?? false);
     writer.writeBooleanValue("secret_configured", log_export_header_write.secretConfigured);
     writer.writeStringValue("value", log_export_header_write.value);
     writer.writeAdditionalData(log_export_header_write.additionalData);
@@ -77040,7 +77457,7 @@ export function serializeLog_export_policy(writer: SerializationWriter, log_expo
 export function serializeLog_export_policy_create_request(writer: SerializationWriter, log_export_policy_create_request: Partial<Log_export_policy_create_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!log_export_policy_create_request || isSerializingDerivedType) { return; }
     writer.writeGuidValue("destination_uuid", log_export_policy_create_request.destinationUuid);
-    writer.writeBooleanValue("enabled", log_export_policy_create_request.enabled);
+    writer.writeBooleanValue("enabled", log_export_policy_create_request.enabled ?? true);
     writer.writeStringValue("name", log_export_policy_create_request.name);
     writer.writeStringValue("region", log_export_policy_create_request.region);
     writer.writeCollectionOfPrimitiveValues<string>("resource_urns", log_export_policy_create_request.resourceUrns);
@@ -78058,7 +78475,9 @@ export function serializeMicrovm_create(writer: SerializationWriter, microvm_cre
     if (!microvm_create || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Microvm_auto_pause>("auto_pause", microvm_create.autoPause, serializeMicrovm_auto_pause);
     writer.writeBooleanValue("auto_resume", microvm_create.autoResume ?? true);
+    writer.writeCollectionOfPrimitiveValues<string>("command", microvm_create.command);
     writer.writeObjectValue<Microvm_egress_policy>("egress_policy", microvm_create.egressPolicy, serializeMicrovm_egress_policy);
+    writer.writeCollectionOfPrimitiveValues<string>("entrypoint", microvm_create.entrypoint);
     writer.writeObjectValue<Microvm_create_environment>("environment", microvm_create.environment, serializeMicrovm_create_environment);
     writer.writeNumberValue("http_port", microvm_create.httpPort ?? 8080);
     writer.writeEnumValue<Microvm_create_http_protocol>("http_protocol", microvm_create.httpProtocol);
@@ -78253,7 +78672,21 @@ export function serializeMicrovm_source(writer: SerializationWriter, microvm_sou
     if (!microvm_source || isSerializingDerivedType) { return; }
     writer.writeGuidValue("checkpoint_id", microvm_source.checkpointId);
     writer.writeStringValue("oci_ref", microvm_source.ociRef);
+    writer.writeObjectValue<Microvm_source_registry_credential>("registry_credential", microvm_source.registryCredential, serializeMicrovm_source_registry_credential);
     writer.writeAdditionalData(microvm_source.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_source_registry_credential The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_source_registry_credential(writer: SerializationWriter, microvm_source_registry_credential: Partial<Microvm_source_registry_credential> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_source_registry_credential || isSerializingDerivedType) { return; }
+    writer.writeStringValue("password", microvm_source_registry_credential.password);
+    writer.writeStringValue("username", microvm_source_registry_credential.username);
+    writer.writeAdditionalData(microvm_source_registry_credential.additionalData);
 }
 /**
  * Serializes information the current object
@@ -79683,7 +80116,9 @@ export function serializePartner_attachment_writable_bgp(writer: SerializationWr
 // @ts-ignore
 export function serializePatch_session_request(writer: SerializationWriter, patch_session_request: Partial<Patch_session_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!patch_session_request || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("keep_warm", patch_session_request.keepWarm);
     writer.writeStringValue("manifest_yaml", patch_session_request.manifestYaml);
+    writer.writeStringValue("name", patch_session_request.name);
     writer.writeBooleanValue("resume_on_topoff", patch_session_request.resumeOnTopoff);
 }
 /**
@@ -81282,8 +81717,12 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     if (!sandbox_create || isSerializingDerivedType) { return; }
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
+    writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
+    writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
+    writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
     writer.writeStringValue("template", sandbox_create.template);
+    writer.writeStringValue("workspace_id", sandbox_create.workspaceId);
     writer.writeAdditionalData(sandbox_create.additionalData);
 }
 /**
@@ -81420,6 +81859,83 @@ export function serializeSandbox_exec_stdin(writer: SerializationWriter, sandbox
     writer.writeBooleanValue("eof", sandbox_exec_stdin.eof);
     writer.writeStringValue("offset", sandbox_exec_stdin.offset);
     writer.writeAdditionalData(sandbox_exec_stdin.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork(writer: SerializationWriter, sandbox_fork: Partial<Sandbox_fork> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("count", sandbox_fork.count);
+    writer.writeAdditionalData(sandbox_fork.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork_error The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork_error(writer: SerializationWriter, sandbox_fork_error: Partial<Sandbox_fork_error> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork_error || isSerializingDerivedType) { return; }
+    writer.writeStringValue("id", sandbox_fork_error.id);
+    writer.writeStringValue("message", sandbox_fork_error.message);
+    writer.writeAdditionalData(sandbox_fork_error.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_fork_result The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_fork_result(writer: SerializationWriter, sandbox_fork_result: Partial<Sandbox_fork_result> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_fork_result || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_fork_error>("error", sandbox_fork_result.errorEscaped, serializeSandbox_fork_error);
+    writer.writeObjectValue<Forked_sandbox>("sandbox", sandbox_fork_result.sandbox, serializeForked_sandbox);
+    writer.writeAdditionalData(sandbox_fork_result.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_ingress_url The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_ingress_url(writer: SerializationWriter, sandbox_ingress_url: Partial<Sandbox_ingress_url> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_ingress_url || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Ingress_url_state2>("state", sandbox_ingress_url.state ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED);
+    writer.writeAdditionalData(sandbox_ingress_url.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_network The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_network(writer: SerializationWriter, sandbox_network: Partial<Sandbox_network> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_network || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("allow_hosts", sandbox_network.allowHosts);
+    writer.writeCollectionOfPrimitiveValues<string>("allow_ips", sandbox_network.allowIps);
+    writer.writeStringValue("subnet_uuid", sandbox_network.subnetUuid);
+    writer.writeStringValue("vpc_uuid", sandbox_network.vpcUuid);
+    writer.writeAdditionalData(sandbox_network.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_rollback The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_rollback(writer: SerializationWriter, sandbox_rollback: Partial<Sandbox_rollback> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_rollback || isSerializingDerivedType) { return; }
+    writer.writeStringValue("snapshot_id", sandbox_rollback.snapshotId);
+    writer.writeAdditionalData(sandbox_rollback.additionalData);
 }
 /**
  * Serializes information the current object
@@ -85315,6 +85831,19 @@ export function serializeWorkspace(writer: SerializationWriter, workspace: Parti
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Workspace_create The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWorkspace_create(writer: SerializationWriter, workspace_create: Partial<Workspace_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!workspace_create || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", workspace_create.name);
+    writer.writeNumberValue("size_limit_gib", workspace_create.sizeLimitGib);
+    writer.writeAdditionalData(workspace_create.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Workspace_part_upload_url The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -85415,6 +85944,18 @@ export function serializeWorkspace_upload_response(writer: SerializationWriter, 
     writer.writeNumberValue("bytes_written", workspace_upload_response.bytesWritten);
     writer.writeStringValue("path", workspace_upload_response.path);
     writer.writeAdditionalData(workspace_upload_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Workspace2 The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWorkspace2(writer: SerializationWriter, workspace2: Partial<Workspace2> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!workspace2 || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Workspace_state2>("state", workspace2.state ?? Workspace_state2Object.WORKSPACE_STATE_UNSPECIFIED);
+    writer.writeAdditionalData(workspace2.additionalData);
 }
 /**
  * Serializes information the current object
@@ -89732,6 +90273,19 @@ export interface Workspace extends AdditionalDataHolder, Parsable {
      */
     workspaceId?: string | null;
 }
+/**
+ * The body of a create-workspace request.
+ */
+export interface Workspace_create extends AdditionalDataHolder, Parsable {
+    /**
+     * An optional label for the workspace.
+     */
+    name?: string | null;
+    /**
+     * The size limit of the workspace, in GiB. At most 100.
+     */
+    sizeLimitGib?: number | null;
+}
 export interface Workspace_part_upload_url extends AdditionalDataHolder, Parsable {
     /**
      * The part_number property
@@ -89757,6 +90311,7 @@ export interface Workspace_part_upload_urls extends AdditionalDataHolder, Parsab
     transferId?: string | null;
 }
 export type Workspace_state = (typeof Workspace_stateObject)[keyof typeof Workspace_stateObject];
+export type Workspace_state2 = (typeof Workspace_state2Object)[keyof typeof Workspace_state2Object];
 export interface Workspace_transfer_cancelled extends AdditionalDataHolder, Parsable {
     /**
      * True if this call transitioned an active transfer to terminal; false if it was already terminal.
@@ -89863,6 +90418,39 @@ export interface Workspace_upload_response extends AdditionalDataHolder, Parsabl
      * Absolute guest path the payload was written to.
      */
     path?: string | null;
+}
+/**
+ * A persistent disk that outlives any one sandbox.
+ */
+export interface Workspace2 extends AdditionalDataHolder, Parsable {
+    /**
+     * The ID of the sandbox the workspace is attached to. Empty when it is not attached.
+     */
+    attachedSandboxId?: string | null;
+    /**
+     * The time the workspace was created, in ISO 8601 format.
+     */
+    createdAt?: Date | null;
+    /**
+     * The last time the workspace data was saved, in ISO 8601 format.
+     */
+    lastSavedAt?: Date | null;
+    /**
+     * The name of the workspace. Empty when none was given.
+     */
+    name?: string | null;
+    /**
+     * The size limit of the workspace, in GiB.
+     */
+    sizeLimitGib?: number | null;
+    /**
+     * The state of a workspace.- `WORKSPACE_STATE_CREATING`: The workspace is being created. - `WORKSPACE_STATE_AVAILABLE`: The workspace is ready to attach to a sandbox. - `WORKSPACE_STATE_ATTACHING`: A sandbox is starting with the workspace  attached.- `WORKSPACE_STATE_ATTACHED`: The workspace is attached to a sandbox. - `WORKSPACE_STATE_RELEASING`: The workspace is being saved after its sandbox  went away.- `WORKSPACE_STATE_DELETING`: The workspace is being deleted. - `WORKSPACE_STATE_FAILED`: The workspace failed.
+     */
+    state?: Workspace_state2 | null;
+    /**
+     * The unique ID of the workspace.
+     */
+    workspaceId?: string | null;
 }
 export interface Write_exec_stdin_request extends AdditionalDataHolder, Parsable {
     /**
@@ -91938,6 +92526,14 @@ export const Image_typeObject = {
     Admin: "admin",
 } as const;
 /**
+ * The publish state of a preview URL. There is no failed state: the platform retries until the URL is ready.- `INGRESS_URL_STATE_PENDING`: The URL is being published and does not serve  requests yet.- `INGRESS_URL_STATE_READY`: The URL serves requests.
+ */
+export const Ingress_url_state2Object = {
+    INGRESS_URL_STATE_UNSPECIFIED: "INGRESS_URL_STATE_UNSPECIFIED",
+    INGRESS_URL_STATE_PENDING: "INGRESS_URL_STATE_PENDING",
+    INGRESS_URL_STATE_READY: "INGRESS_URL_STATE_READY",
+} as const;
+/**
  * PENDING: route not yet published, URL not servable. READY: servable. There is no failed state; the substrate retries until READY.
  */
 export const Ingress_url_stateObject = {
@@ -93573,6 +94169,19 @@ export const Webhook_signature_schemeObject = {
     HmacSha256: "hmac-sha256",
     Plaintext: "plaintext",
     DoSignatureV1: "do-signature-v1",
+} as const;
+/**
+ * The state of a workspace.- `WORKSPACE_STATE_CREATING`: The workspace is being created. - `WORKSPACE_STATE_AVAILABLE`: The workspace is ready to attach to a sandbox. - `WORKSPACE_STATE_ATTACHING`: A sandbox is starting with the workspace  attached.- `WORKSPACE_STATE_ATTACHED`: The workspace is attached to a sandbox. - `WORKSPACE_STATE_RELEASING`: The workspace is being saved after its sandbox  went away.- `WORKSPACE_STATE_DELETING`: The workspace is being deleted. - `WORKSPACE_STATE_FAILED`: The workspace failed.
+ */
+export const Workspace_state2Object = {
+    WORKSPACE_STATE_UNSPECIFIED: "WORKSPACE_STATE_UNSPECIFIED",
+    WORKSPACE_STATE_CREATING: "WORKSPACE_STATE_CREATING",
+    WORKSPACE_STATE_AVAILABLE: "WORKSPACE_STATE_AVAILABLE",
+    WORKSPACE_STATE_ATTACHING: "WORKSPACE_STATE_ATTACHING",
+    WORKSPACE_STATE_ATTACHED: "WORKSPACE_STATE_ATTACHED",
+    WORKSPACE_STATE_RELEASING: "WORKSPACE_STATE_RELEASING",
+    WORKSPACE_STATE_DELETING: "WORKSPACE_STATE_DELETING",
+    WORKSPACE_STATE_FAILED: "WORKSPACE_STATE_FAILED",
 } as const;
 /**
  * Lifecycle state of a persistent workspace. `AVAILABLE`: ready to attach to a new session. `ATTACHING`: a session is being created with it. `ATTACHED`: a session is using it. `RELEASING`: the session was removed and the files are being saved. `FAILED`: the workspace could not be saved or created; it keeps its last successful save. `DELETING`: a delete is in progress. States may be added; treat an unknown value as unavailable.

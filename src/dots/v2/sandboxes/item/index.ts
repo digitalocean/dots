@@ -10,9 +10,15 @@ import { ExecRequestBuilderNavigationMetadata, ExecRequestBuilderRequestsMetadat
 // @ts-ignore
 import { FilesRequestBuilderNavigationMetadata, type FilesRequestBuilder } from './files/index.js';
 // @ts-ignore
+import { ForkRequestBuilderRequestsMetadata, type ForkRequestBuilder } from './fork/index.js';
+// @ts-ignore
+import { IngressRequestBuilderRequestsMetadata, type IngressRequestBuilder } from './ingress/index.js';
+// @ts-ignore
 import { PauseRequestBuilderRequestsMetadata, type PauseRequestBuilder } from './pause/index.js';
 // @ts-ignore
 import { ResumeRequestBuilderRequestsMetadata, type ResumeRequestBuilder } from './resume/index.js';
+// @ts-ignore
+import { RollbackRequestBuilderRequestsMetadata, type RollbackRequestBuilder } from './rollback/index.js';
 // @ts-ignore
 import { SnapshotsRequestBuilderRequestsMetadata, type SnapshotsRequestBuilder } from './snapshots/index.js';
 // @ts-ignore
@@ -105,6 +111,14 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      */
     get files(): FilesRequestBuilder;
     /**
+     * The fork property
+     */
+    get fork(): ForkRequestBuilder;
+    /**
+     * The ingress property
+     */
+    get ingress(): IngressRequestBuilder;
+    /**
      * The pause property
      */
     get pause(): PauseRequestBuilder;
@@ -112,6 +126,10 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      * The resume property
      */
     get resume(): ResumeRequestBuilder;
+    /**
+     * The rollback property
+     */
+    get rollback(): RollbackRequestBuilder;
     /**
      * The snapshots property
      */
@@ -172,11 +190,20 @@ export const WithSandbox_ItemRequestBuilderNavigationMetadata: Record<Exclude<ke
     files: {
         navigationMetadata: FilesRequestBuilderNavigationMetadata,
     },
+    fork: {
+        requestsMetadata: ForkRequestBuilderRequestsMetadata,
+    },
+    ingress: {
+        requestsMetadata: IngressRequestBuilderRequestsMetadata,
+    },
     pause: {
         requestsMetadata: PauseRequestBuilderRequestsMetadata,
     },
     resume: {
         requestsMetadata: ResumeRequestBuilderRequestsMetadata,
+    },
+    rollback: {
+        requestsMetadata: RollbackRequestBuilderRequestsMetadata,
     },
     snapshots: {
         requestsMetadata: SnapshotsRequestBuilderRequestsMetadata,

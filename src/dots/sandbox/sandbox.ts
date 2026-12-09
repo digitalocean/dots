@@ -71,6 +71,25 @@ export interface SandboxCreateOptions extends ClientOptions {
     egress?: Egress;
     /** Credentials as environment variables. The same as `envVars`, but a {@link Secret} bound to hosts is refused. */
     secrets?: Record<string, string | Secret>;
+    /**
+     * Start from a `COMPLETE` snapshot of your team. `size` must match the snapshot's source sandbox (pass it if
+     * the source did not use the default) and `envVars` must be empty: the snapshot keeps its environment.
+     */
+    restoreFromSnapshotId?: string;
+    /** Egress allow lists and an optional customer VPC. Set at create time only and never returned. */
+    network?: SandboxNetwork;
+}
+
+/** Create-time egress for a sandbox. At least one of `allowHosts`, `allowIps` or `vpcUuid` is required. */
+export interface SandboxNetwork {
+    /** Domains allowed through the proxy, such as `api.github.com` or `*.example.com`. No IPs, URLs or ports. */
+    allowHosts?: string[];
+    /** Exact IPv4 or IPv6 addresses. No CIDRs or hostnames. */
+    allowIps?: string[];
+    /** A customer VPC in the sandbox's region to route egress through. */
+    vpcUuid?: string;
+    /** A subnet of `vpcUuid`. The VPC's default subnet is used when omitted. */
+    subnetUuid?: string;
 }
 
 /** Which API a `get` or `list` call uses. `"sandbox"` (the default) is the sandbox API and `"session"` the harness API. */
@@ -174,6 +193,8 @@ interface AgentCreateBase extends ClientOptions {
     size?: never;
     allowInternetAccess?: never;
     envVars?: never;
+    restoreFromSnapshotId?: never;
+    network?: never;
 }
 
 /**
@@ -184,7 +205,7 @@ interface AgentCreateBase extends ClientOptions {
 export type AgentSandboxCreateOptions = AgentCreateBase &
     ({ agent: Agent | AgentOptions; manifest?: never } | { manifest: Manifest; agent?: never });
 
-const BARE_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars"];
+const BARE_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network"];
 const CREATE_KEYS = [...BARE_ONLY_KEYS, "image", "environment", "egress", "secrets"];
 const AGENT_CREATE_KEYS = ["agent", "manifest", "name", "wait", "timeoutMs", "manageModelAccessKey", "image", "environment", "egress", "secrets"];
 const LIST_KEYS = ["kind", "state", "limit", "nextToken"];
@@ -283,6 +304,20 @@ export class Sandbox {
             if (dup.length) throw new SandboxError(`Sandbox.create: ${dup.join(", ")} is in both \`secrets\` and \`envVars\``);
             envVars = { ...opts.envVars, ...fromSecrets };
         }
+        const restore = opts.restoreFromSnapshotId;
+        if (restore !== undefined && !restore.trim()) {
+            throw new SandboxError("Sandbox.create: `restoreFromSnapshotId` must not be empty");
+        }
+        if (restore !== undefined && envVars && Object.keys(envVars).length) {
+            throw new SandboxError("Sandbox.create: `envVars` must be empty when restoring: the snapshot keeps its environment");
+        }
+        const net = opts.network;
+        if (net && !net.allowHosts?.length && !net.allowIps?.length && !net.vpcUuid) {
+            throw new SandboxError("Sandbox.create: `network` needs at least one of allowHosts, allowIps or vpcUuid");
+        }
+        if (net && allowInternetAccess === false) {
+            throw new SandboxError("Sandbox.create: no internet access (`allowInternetAccess: false` or `egress: \"none\"`) cannot be combined with `network`");
+        }
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -290,6 +325,8 @@ export class Sandbox {
                 sizeSlug: opts.size ?? DEFAULT_SIZE,
                 allowInternetAccess,
                 envVars: envVars ? { additionalData: { ...envVars } } : undefined,
+                restoreFromSnapshotId: restore,
+                network: net ? { ...net } : undefined,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));

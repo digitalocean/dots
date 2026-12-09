@@ -119,6 +119,7 @@ export {
     type SandboxCreateOptions,
     type SandboxGetOptions,
     type SandboxKind,
+    type SandboxNetwork,
     type SandboxListOptions,
     type SandboxTriggerOptions,
     type SessionGetOptions,

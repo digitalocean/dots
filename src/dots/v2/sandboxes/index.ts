@@ -10,6 +10,8 @@ import { SnapshotsRequestBuilderNavigationMetadata, SnapshotsRequestBuilderReque
 // @ts-ignore
 import { TemplatesRequestBuilderNavigationMetadata, TemplatesRequestBuilderRequestsMetadata, type TemplatesRequestBuilder } from './templates/index.js';
 // @ts-ignore
+import { type WorkspacesRequestBuilder, WorkspacesRequestBuilderNavigationMetadata, WorkspacesRequestBuilderRequestsMetadata } from './workspaces/index.js';
+// @ts-ignore
 import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
 
 /**
@@ -81,6 +83,10 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      * The templates property
      */
     get templates(): TemplatesRequestBuilder;
+    /**
+     * The workspaces property
+     */
+    get workspaces(): WorkspacesRequestBuilder;
     /**
      * Gets an item from the ApiSdk.v2.sandboxes.item collection
      * @param sandbox_id The unique ID of the sandbox.
@@ -198,6 +204,10 @@ export const SandboxesRequestBuilderNavigationMetadata: Record<Exclude<keyof San
     templates: {
         requestsMetadata: TemplatesRequestBuilderRequestsMetadata,
         navigationMetadata: TemplatesRequestBuilderNavigationMetadata,
+    },
+    workspaces: {
+        requestsMetadata: WorkspacesRequestBuilderRequestsMetadata,
+        navigationMetadata: WorkspacesRequestBuilderNavigationMetadata,
     },
 };
 /**
