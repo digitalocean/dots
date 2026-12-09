@@ -530,7 +530,7 @@ console.log((await sbx.exec("pytest -q")).stdout); // mapped to the harness exec
 
 `image` on an agent is sent as the manifest key `template`, and `egress` as `egress`. The `egress` key is documented for the flat manifest. `template` as a flat key is not, so if the API refuses it, pass a full `manifest` instead. The token is read from `DIGITALOCEAN_ACCESS_TOKEN`, then `DIGITALOCEAN_TOKEN`.
 
-Runnable examples, one per call: [examples/agentSandbox](examples/agentSandbox/README.md) (create, get and list, exec, files, run/send/events, spawn, lifecycle, errors, client, approvals, the `agent` option, triggers, the spec surface). A short side-by-side of both kinds: [examples/sandbox/12-agent-session.ts](examples/sandbox/12-agent-session.ts).
+Runnable examples, one per call: [examples/agentSandbox](examples/agentSandbox/README.md) (create, get and list, exec, files, run/send/events, spawn, lifecycle, errors, client, approvals, the `agent` option, triggers, the spec surface). A short side-by-side of both kinds: [examples/sandbox/26-agent-session.ts](examples/sandbox/26-agent-session.ts).
 
 ## **Known Issues**
 

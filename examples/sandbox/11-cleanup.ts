@@ -12,11 +12,13 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Read the settings. Only DELETE=1 deletes anything.
 const maxAgeHours = Number(process.env.MAX_AGE_HOURS ?? "1");
 if (!Number.isFinite(maxAgeHours) || maxAgeHours < 0) throw new Error("MAX_AGE_HOURS must be a number of hours");
 const reallyDelete = process.env.DELETE === "1";
 const cutoff = Date.now() - maxAgeHours * 3_600_000;
 
+// 2. Walk every sandbox. Skip the ones newer than the limit, print the rest.
 let old = 0;
 let deleted = 0;
 for await (const sbx of Sandbox.list()) {
@@ -25,7 +27,11 @@ for await (const sbx of Sandbox.list()) {
     old++;
     const ageHours = ((Date.now() - created.getTime()) / 3_600_000).toFixed(1);
     console.log(`${sbx.sandboxId}  ${sbx.state}  ${ageHours} h old`);
+
+    // 3. Delete it only when DELETE=1.
     if (reallyDelete && (await sbx.kill())) deleted++;
 }
-console.log(`${old} sandboxes older than ${maxAgeHours} h`);
-console.log(reallyDelete ? `deleted ${deleted}` : "dry run: nothing deleted. Set DELETE=1 to delete them.");
+
+// 4. Summary.
+console.log(`4. ${old} sandboxes older than ${maxAgeHours} h`);
+console.log(reallyDelete ? `   deleted ${deleted}` : "   dry run: nothing deleted. Set DELETE=1 to delete them.");

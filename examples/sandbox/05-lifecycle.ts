@@ -9,38 +9,42 @@
  */
 import { NotFoundError, Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox. `await using` deletes it at the end if a step fails.
 await using sbx = await Sandbox.create();
 process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 const id = sbx.sandboxId;
-console.log(`created   ${id}  state ${sbx.state}`);
+console.log(`1. created ${id}, state ${sbx.state}`);
 
-// list() walks every page. Find the sandbox we just made.
+// 2. list() walks every page. Look for the sandbox we just made.
 let found = false;
 for await (const item of Sandbox.list()) {
     if (item.sandboxId === id) found = true;
 }
-console.log(`listed    found in list: ${found}`);
+console.log(`2. found in list: ${found}`);
 
-// get() fetches by id and does not change the state.
+// 3. get() fetches by id and does not change the state.
 const fetched = await Sandbox.get(id);
-console.log(`get       state ${fetched.state}, template ${fetched.template}`);
+console.log(`3. get: state ${fetched.state}, template ${fetched.template}`);
 
+// 4. Pause it, then ask the API for its state.
 await sbx.pause();
-console.log(`paused    state ${(await sbx.getInfo()).state}, isRunning ${await sbx.isRunning()}`);
+console.log(`4. paused: state ${(await sbx.getInfo()).state}, isRunning ${await sbx.isRunning()}`);
 
+// 5. Resume it.
 await sbx.resume();
-console.log(`resumed   state ${(await sbx.getInfo()).state}, isRunning ${await sbx.isRunning()}`);
+console.log(`5. resumed: state ${(await sbx.getInfo()).state}, isRunning ${await sbx.isRunning()}`);
 
-// pause it again, then connect() by id: it resumes a paused sandbox for you.
+// 6. Pause again, then connect() by id. It resumes a paused sandbox for you.
 await sbx.pause();
 const again = await Sandbox.connect(id);
-console.log(`connect   state ${again.state} (it was paused)`);
+console.log(`6. connect: state ${again.state} (it was paused)`);
 
-console.log(`kill      deleted: ${await sbx.kill()}`);
+// 7. Delete it, then check that it is gone.
+console.log(`7. kill: deleted ${await sbx.kill()}`);
 try {
     await Sandbox.get(id);
-    console.log("get       still there");
+    console.log("   get: still there");
 } catch (err) {
     if (!(err instanceof NotFoundError)) throw err;
-    console.log("get       NotFoundError, the sandbox is gone");
+    console.log(`   get: NotFoundError, the sandbox is gone (requestId ${err.requestId ?? "none"})`);
 }

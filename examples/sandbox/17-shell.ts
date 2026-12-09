@@ -10,8 +10,10 @@
  */
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
+// 1. Create a sandbox. `await using` deletes it at the end.
 await using sbx = await Sandbox.create();
-console.log(`sandbox ${sbx.sandboxId} ready. Try: ls /workspace, then exit`);
+console.log(`1. sandbox ${sbx.sandboxId} ready. Try: ls /workspace, then exit`);
 
+// 2. Open a shell on your terminal. It returns the shell's exit code when you exit.
 const exitCode = await sbx.shell({ cwd: "/workspace" });
-console.log(`shell exited with ${exitCode}`);
+console.log(`2. shell exited with ${exitCode}`);

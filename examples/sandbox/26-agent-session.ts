@@ -1,7 +1,7 @@
 /**
  * A bare sandbox and an agent session from the same `Sandbox` entry point.
  *
- *   npx tsx examples/sandbox/12-agent-session.ts
+ *   npx tsx examples/sandbox/26-agent-session.ts
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
  * `Sandbox.create()` calls the sandbox API and returns a Sandbox. `Sandbox.create({ manifest })` calls the
