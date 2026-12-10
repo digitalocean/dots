@@ -323,6 +323,22 @@ describe("Sandbox exec", () => {
         expect(nock.isDone()).toBe(true);
     });
 
+    it("keepAlive start tolerates a stream that ends without exit (detach)", async () => {
+        const sb = await sandbox();
+        execReply(line({ started: { exec_id: "ex-ka-2" } }) + line({ stdout: b64("tick\n") }));
+        const session = await sb.exec.start(undefined, { pty: true, keepAlive: true });
+        expect(session.execId).toBe("ex-ka-2");
+        const types: string[] = [];
+        let stdout = "";
+        for await (const e of session) {
+            types.push(e.type);
+            if (e.type === "stdout") stdout += e.text;
+        }
+        expect(types).toEqual(["started", "stdout"]);
+        expect(stdout).toBe("tick\n");
+        expect(nock.isDone()).toBe(true);
+    });
+
     it("list returns keep_alive PTYs by execId", async () => {
         const sb = await sandbox();
         api()
