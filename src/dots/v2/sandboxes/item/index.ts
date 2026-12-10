@@ -27,30 +27,11 @@ import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeF
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {WithSandbox_DeleteResponse}
- */
-// @ts-ignore
-export function createWithSandbox_DeleteResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoWithSandbox_DeleteResponse;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {WithSandbox_GetResponse}
  */
 // @ts-ignore
 export function createWithSandbox_GetResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWithSandbox_GetResponse;
-}
-/**
- * The deserialization information for the current model
- * @param WithSandbox_DeleteResponse The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoWithSandbox_DeleteResponse(withSandbox_DeleteResponse: Partial<WithSandbox_DeleteResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-    }
 }
 /**
  * The deserialization information for the current model
@@ -66,17 +47,6 @@ export function deserializeIntoWithSandbox_GetResponse(withSandbox_GetResponse: 
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param WithSandbox_DeleteResponse The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeWithSandbox_DeleteResponse(writer: SerializationWriter, withSandbox_DeleteResponse: Partial<WithSandbox_DeleteResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!withSandbox_DeleteResponse || isSerializingDerivedType) { return; }
-    writer.writeAdditionalData(withSandbox_DeleteResponse.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param WithSandbox_GetResponse The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -85,8 +55,6 @@ export function serializeWithSandbox_GetResponse(writer: SerializationWriter, wi
     if (!withSandbox_GetResponse || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Sandbox>("sandbox", withSandbox_GetResponse.sandbox, serializeSandbox);
     writer.writeAdditionalData(withSandbox_GetResponse.additionalData);
-}
-export interface WithSandbox_DeleteResponse extends AdditionalDataHolder, Parsable {
 }
 export interface WithSandbox_GetResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -135,9 +103,8 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      */
     get snapshots(): SnapshotsRequestBuilder;
     /**
-     * Delete a sandbox.
+     * Delete a sandbox. A successful request returns `204 No Content`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @returns {Promise<WithSandbox_DeleteResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
@@ -145,7 +112,7 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithSandbox_DeleteResponse | undefined>;
+     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<void>;
     /**
      * Retrieve details about an existing sandbox by its ID. The sandbox must belongto your team.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -159,7 +126,7 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithSandbox_GetResponse | undefined>;
     /**
-     * Delete a sandbox.
+     * Delete a sandbox. A successful request returns `204 No Content`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
@@ -224,8 +191,7 @@ export const WithSandbox_ItemRequestBuilderRequestsMetadata: RequestsMetadata = 
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
         },
-        adapterMethodName: "send",
-        responseBodyFactory:  createWithSandbox_DeleteResponseFromDiscriminatorValue,
+        adapterMethodName: "sendNoResponseContent",
     },
     get: {
         uriTemplate: WithSandbox_ItemRequestBuilderUriTemplate,

@@ -11,15 +11,6 @@ import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeF
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {WithTemplate_DeleteResponse}
- */
-// @ts-ignore
-export function createWithTemplate_DeleteResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoWithTemplate_DeleteResponse;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {WithTemplate_GetResponse}
  */
 // @ts-ignore
@@ -34,16 +25,6 @@ export function createWithTemplate_GetResponseFromDiscriminatorValue(parseNode: 
 // @ts-ignore
 export function createWithTemplate_PutResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWithTemplate_PutResponse;
-}
-/**
- * The deserialization information for the current model
- * @param WithTemplate_DeleteResponse The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoWithTemplate_DeleteResponse(withTemplate_DeleteResponse: Partial<WithTemplate_DeleteResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-    }
 }
 /**
  * The deserialization information for the current model
@@ -70,17 +51,6 @@ export function deserializeIntoWithTemplate_PutResponse(withTemplate_PutResponse
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param WithTemplate_DeleteResponse The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeWithTemplate_DeleteResponse(writer: SerializationWriter, withTemplate_DeleteResponse: Partial<WithTemplate_DeleteResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!withTemplate_DeleteResponse || isSerializingDerivedType) { return; }
-    writer.writeAdditionalData(withTemplate_DeleteResponse.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param WithTemplate_GetResponse The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -102,8 +72,6 @@ export function serializeWithTemplate_PutResponse(writer: SerializationWriter, w
     writer.writeObjectValue<Template>("template", withTemplate_PutResponse.template, serializeTemplate);
     writer.writeAdditionalData(withTemplate_PutResponse.additionalData);
 }
-export interface WithTemplate_DeleteResponse extends AdditionalDataHolder, Parsable {
-}
 export interface WithTemplate_GetResponse extends AdditionalDataHolder, Parsable {
     /**
      * A team custom sandbox template.
@@ -121,7 +89,6 @@ export interface WithTemplate_ItemRequestBuilder extends BaseRequestBuilder<With
     /**
      * Delete a team custom template.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @returns {Promise<WithTemplate_DeleteResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
@@ -129,7 +96,7 @@ export interface WithTemplate_ItemRequestBuilder extends BaseRequestBuilder<With
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithTemplate_DeleteResponse | undefined>;
+     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<void>;
     /**
      * Retrieve a team custom template by ID. The template must belong to your team.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -212,8 +179,7 @@ export const WithTemplate_ItemRequestBuilderRequestsMetadata: RequestsMetadata =
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
         },
-        adapterMethodName: "send",
-        responseBodyFactory:  createWithTemplate_DeleteResponseFromDiscriminatorValue,
+        adapterMethodName: "sendNoResponseContent",
     },
     get: {
         uriTemplate: WithTemplate_ItemRequestBuilderUriTemplate,

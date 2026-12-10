@@ -4,6 +4,8 @@
 // @ts-ignore
 import { Droplet_neighbors_idsRequestBuilderRequestsMetadata, type Droplet_neighbors_idsRequestBuilder } from './droplet_neighbors_ids/index.js';
 // @ts-ignore
+import { Droplet_pending_reclaimRequestBuilderRequestsMetadata, type Droplet_pending_reclaimRequestBuilder } from './droplet_pending_reclaim/index.js';
+// @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata } from '@microsoft/kiota-abstractions';
 
 /**
@@ -14,6 +16,10 @@ export interface ReportsRequestBuilder extends BaseRequestBuilder<ReportsRequest
      * The droplet_neighbors_ids property
      */
     get droplet_neighbors_ids(): Droplet_neighbors_idsRequestBuilder;
+    /**
+     * The droplet_pending_reclaim property
+     */
+    get droplet_pending_reclaim(): Droplet_pending_reclaimRequestBuilder;
 }
 /**
  * Uri template for the request builder.
@@ -25,6 +31,9 @@ export const ReportsRequestBuilderUriTemplate = "{+baseurl}/v2/reports";
 export const ReportsRequestBuilderNavigationMetadata: Record<Exclude<keyof ReportsRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     droplet_neighbors_ids: {
         requestsMetadata: Droplet_neighbors_idsRequestBuilderRequestsMetadata,
+    },
+    droplet_pending_reclaim: {
+        requestsMetadata: Droplet_pending_reclaimRequestBuilderRequestsMetadata,
     },
 };
 /* tslint:enable */
