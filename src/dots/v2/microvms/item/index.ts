@@ -156,8 +156,8 @@ export interface WithMicrovm_ItemRequestBuilder extends BaseRequestBuilder<WithM
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithMicrovm_GetResponse | undefined>;
     /**
-     * To change a MicroVM's name or tags, send a PATCH request to`/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.
-     * @param body The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.
+     * To change a MicroVM's name, tags, or auto-pause idle timeout, send a PATCHrequest to `/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.`auto_pause` must include `idle_timeout`. A new idle timeout takes effectwithin about a minute.
+     * @param body The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<WithMicrovm_PatchResponse>}
      * @throws {Microvm_error} error when the service returns a 400 status code
@@ -182,8 +182,8 @@ export interface WithMicrovm_ItemRequestBuilder extends BaseRequestBuilder<WithM
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
     /**
-     * To change a MicroVM's name or tags, send a PATCH request to`/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.
-     * @param body The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.
+     * To change a MicroVM's name, tags, or auto-pause idle timeout, send a PATCHrequest to `/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.`auto_pause` must include `idle_timeout`. A new idle timeout takes effectwithin about a minute.
+     * @param body The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
