@@ -106,7 +106,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      get(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : Promise<SandboxesGetResponse | undefined>;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before thecreate call returns (cap 8).To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<SandboxesPostResponse>}
@@ -128,7 +128,7 @@ export interface SandboxesRequestBuilder extends BaseRequestBuilder<SandboxesReq
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<SandboxesRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
     /**
-     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
+     * Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before thecreate call returns (cap 8).To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
      * @param body The body of a create-sandbox request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
