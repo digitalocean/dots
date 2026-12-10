@@ -112,7 +112,7 @@ export interface WorkspacesRequestBuilder extends BaseRequestBuilder<WorkspacesR
      */
      get(requestConfiguration?: RequestConfiguration<WorkspacesRequestBuilderGetQueryParameters> | undefined) : Promise<WorkspacesGetResponse | undefined>;
     /**
-     * Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.
+     * Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the workspace the first request created,with the same `201`. If that workspace was deleted, the retry creates a newone.
      * @param body The body of a create-workspace request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<WorkspacesPostResponse>}
@@ -133,7 +133,7 @@ export interface WorkspacesRequestBuilder extends BaseRequestBuilder<WorkspacesR
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<WorkspacesRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
     /**
-     * Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.
+     * Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the workspace the first request created,with the same `201`. If that workspace was deleted, the retry creates a newone.
      * @param body The body of a create-workspace request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}

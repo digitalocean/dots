@@ -37,7 +37,7 @@ export interface ForkPostResponse extends AdditionalDataHolder, Parsable {
  */
 export interface ForkRequestBuilder extends BaseRequestBuilder<ForkRequestBuilder> {
     /**
-     * Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Retries create new forks: there is no idempotency key. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must be on a microVM cell, mustnot be locked, must not have a workspace, must have been created throughthis API, and must have a network that can be copied to the forks.
+     * Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Without an `Idempotency-Key`, a retry creates new forks. With one, a retrywithin 24 hours with the same key and body returns the forks the firstrequest started, with the same `201`; a fork deleted since then is an`error` entry in its position. If every fork was deleted, the retry forksagain. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
      * @param body The body of a fork request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<ForkPostResponse>}
@@ -46,13 +46,14 @@ export interface ForkRequestBuilder extends BaseRequestBuilder<ForkRequestBuilde
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
      * @throws {Error2} error when the service returns a 409 status code
+     * @throws {Error2} error when the service returns a 422 status code
      * @throws {Error2} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
      post(body: Sandbox_fork, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<ForkPostResponse | undefined>;
     /**
-     * Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Retries create new forks: there is no idempotency key. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must be on a microVM cell, mustnot be locked, must not have a workspace, must have been created throughthis API, and must have a network that can be copied to the forks.
+     * Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Without an `Idempotency-Key`, a retry creates new forks. With one, a retrywithin 24 hours with the same key and body returns the forks the firstrequest started, with the same `201`; a fork deleted since then is an`error` entry in its position. If every fork was deleted, the retry forksagain. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
      * @param body The body of a fork request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
@@ -88,6 +89,7 @@ export const ForkRequestBuilderRequestsMetadata: RequestsMetadata = {
             403: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             404: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             409: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
+            422: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             429: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,

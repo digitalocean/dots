@@ -12895,6 +12895,10 @@ export interface Cluster extends AdditionalDataHolder, Parsable {
      */
     maintenancePolicy?: Maintenance_policy | null;
     /**
+     * The maximum number of pods that can run on each worker node in the cluster. When omitted on create, the default value is 110. This can only be set at creation time. Supported on Kubernetes 1.34.12-do.3 and later, 1.35.9-do.3 and later, 1.36.5-do.3 and later, and 1.37.0-do.3 and later.
+     */
+    maxPodsPerNode?: number | null;
+    /**
      * A human-readable name for a Kubernetes cluster.
      */
     name?: string | null;
@@ -13054,6 +13058,10 @@ export interface Cluster_read extends AdditionalDataHolder, Parsable {
      * An object specifying the maintenance window policy for the Kubernetes cluster.
      */
     maintenancePolicy?: Maintenance_policy | null;
+    /**
+     * The maximum number of pods that can run on each worker node in the cluster. When omitted on create, the default value is 110. This can only be set at creation time. Supported on Kubernetes 1.34.12-do.3 and later, 1.35.9-do.3 and later, 1.36.5-do.3 and later, and 1.37.0-do.3 and later.
+     */
+    maxPodsPerNode?: number | null;
     /**
      * A human-readable name for a Kubernetes cluster.
      */
@@ -21290,15 +21298,6 @@ export function createDestination_requestFromDiscriminatorValue(parseNode: Parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Destination}
- */
-// @ts-ignore
-export function createDestinationFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoDestination;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Destroy_associated_kubernetes_resources}
  */
 // @ts-ignore
@@ -21637,6 +21636,15 @@ export function createDroplet_networksFromDiscriminatorValue(parseNode: ParseNod
 // @ts-ignore
 export function createDroplet_next_backup_windowFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoDroplet_next_backup_window;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Droplet_pending_reclaim}
+ */
+// @ts-ignore
+export function createDroplet_pending_reclaimFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoDroplet_pending_reclaim;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -24858,15 +24866,6 @@ export function createOpensearch_advanced_configFromDiscriminatorValue(parseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Opensearch_config_credentials}
- */
-// @ts-ignore
-export function createOpensearch_config_credentialsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoOpensearch_config_credentials;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Opensearch_config_omit_credentials}
  */
 // @ts-ignore
@@ -24890,15 +24889,6 @@ export function createOpensearch_config_request_credentialsFromDiscriminatorValu
 // @ts-ignore
 export function createOpensearch_config_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoOpensearch_config_request;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Opensearch_config}
- */
-// @ts-ignore
-export function createOpensearch_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoOpensearch_config;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -39021,6 +39011,7 @@ export function deserializeIntoCluster(cluster: Partial<Cluster> | undefined = {
         "ipv4": n => { cluster.ipv4 = n.getStringValue(); },
         "isolated_workers": n => { cluster.isolatedWorkers = n.getBooleanValue() ?? false; },
         "maintenance_policy": n => { cluster.maintenancePolicy = n.getObjectValue<Maintenance_policy>(createMaintenance_policyFromDiscriminatorValue); },
+        "max_pods_per_node": n => { cluster.maxPodsPerNode = n.getNumberValue() ?? 110; },
         "name": n => { cluster.name = n.getStringValue(); },
         "nfs_csi_plugin": n => { cluster.nfsCsiPlugin = n.getObjectValue<Nfs_csi_plugin>(createNfs_csi_pluginFromDiscriminatorValue); },
         "node_pools": n => { cluster.nodePools = n.getCollectionOfObjectValues<Kubernetes_node_pool>(createKubernetes_node_poolFromDiscriminatorValue); },
@@ -39079,6 +39070,7 @@ export function deserializeIntoCluster_read(cluster_read: Partial<Cluster_read> 
         "ipv4": n => { cluster_read.ipv4 = n.getStringValue(); },
         "isolated_workers": n => { cluster_read.isolatedWorkers = n.getBooleanValue() ?? false; },
         "maintenance_policy": n => { cluster_read.maintenancePolicy = n.getObjectValue<Maintenance_policy>(createMaintenance_policyFromDiscriminatorValue); },
+        "max_pods_per_node": n => { cluster_read.maxPodsPerNode = n.getNumberValue() ?? 110; },
         "name": n => { cluster_read.name = n.getStringValue(); },
         "nfs_csi_plugin": n => { cluster_read.nfsCsiPlugin = n.getObjectValue<Nfs_csi_plugin>(createNfs_csi_pluginFromDiscriminatorValue); },
         "node_pools": n => { cluster_read.nodePools = n.getCollectionOfObjectValues<Kubernetes_node_pool>(createKubernetes_node_poolFromDiscriminatorValue); },
@@ -40965,20 +40957,6 @@ export function deserializeIntoDeletion_job(deletion_job: Partial<Deletion_job> 
 }
 /**
  * The deserialization information for the current model
- * @param Destination The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoDestination(destination: Partial<Destination> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "config": n => { destination.config = n.getObjectValue<Opensearch_config>(createOpensearch_configFromDiscriminatorValue); },
-        "id": n => { destination.id = n.getStringValue(); },
-        "name": n => { destination.name = n.getStringValue(); },
-        "type": n => { destination.type = n.getEnumValue<Destination_type>(Destination_typeObject); },
-    }
-}
-/**
- * The deserialization information for the current model
  * @param Destination_omit_credentials The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -41477,6 +41455,18 @@ export function deserializeIntoDroplet_next_backup_window(droplet_next_backup_wi
     return {
         "end": n => { droplet_next_backup_window.end = n.getDateValue(); },
         "start": n => { droplet_next_backup_window.start = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Droplet_pending_reclaim The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoDroplet_pending_reclaim(droplet_pending_reclaim: Partial<Droplet_pending_reclaim> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "droplet_id": n => { droplet_pending_reclaim.dropletId = n.getNumberValue(); },
+        "estimated_reclaim_at": n => { droplet_pending_reclaim.estimatedReclaimAt = n.getDateValue(); },
     }
 }
 /**
@@ -43563,6 +43553,7 @@ export function deserializeIntoKubernetes_node_pool(kubernetes_node_pool: Partia
         "name": n => { kubernetes_node_pool.name = n.getStringValue(); },
         "nodes": n => { kubernetes_node_pool.nodes = n.getCollectionOfObjectValues<Node>(createNodeFromDiscriminatorValue); },
         "size": n => { kubernetes_node_pool.size = n.getStringValue(); },
+        "spot_reclaimed_at": n => { kubernetes_node_pool.spotReclaimedAt = n.getDateValue(); },
         "tags": n => { kubernetes_node_pool.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "taints": n => { kubernetes_node_pool.taints = n.getCollectionOfObjectValues<Kubernetes_node_pool_taint>(createKubernetes_node_pool_taintFromDiscriminatorValue); },
     }
@@ -43606,6 +43597,7 @@ export function deserializeIntoKubernetes_node_pool_update(kubernetes_node_pool_
         "min_nodes": n => { kubernetes_node_pool_update.minNodes = n.getNumberValue(); },
         "name": n => { kubernetes_node_pool_update.name = n.getStringValue(); },
         "nodes": n => { kubernetes_node_pool_update.nodes = n.getCollectionOfObjectValues<Node>(createNodeFromDiscriminatorValue); },
+        "spot_reclaimed_at": n => { kubernetes_node_pool_update.spotReclaimedAt = n.getDateValue(); },
         "tags": n => { kubernetes_node_pool_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "taints": n => { kubernetes_node_pool_update.taints = n.getCollectionOfObjectValues<Kubernetes_node_pool_taint>(createKubernetes_node_pool_taintFromDiscriminatorValue); },
     }
@@ -45491,6 +45483,7 @@ export function deserializeIntoMicrovm_source_registry_credential(microvm_source
 // @ts-ignore
 export function deserializeIntoMicrovm_update(microvm_update: Partial<Microvm_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "auto_pause": n => { microvm_update.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "name": n => { microvm_update.name = n.getStringValue(); },
         "tags": n => { microvm_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
@@ -46267,35 +46260,6 @@ export function deserializeIntoOpensearch_advanced_config(opensearch_advanced_co
         "thread_pool_search_throttled_size": n => { opensearch_advanced_config.threadPoolSearchThrottledSize = n.getNumberValue(); },
         "thread_pool_write_queue_size": n => { opensearch_advanced_config.threadPoolWriteQueueSize = n.getNumberValue(); },
         "thread_pool_write_size": n => { opensearch_advanced_config.threadPoolWriteSize = n.getNumberValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Opensearch_config The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoOpensearch_config(opensearch_config: Partial<Opensearch_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "cluster_name": n => { opensearch_config.clusterName = n.getStringValue(); },
-        "cluster_uuid": n => { opensearch_config.clusterUuid = n.getStringValue(); },
-        "credentials": n => { opensearch_config.credentials = n.getObjectValue<Opensearch_config_credentials>(createOpensearch_config_credentialsFromDiscriminatorValue); },
-        "endpoint": n => { opensearch_config.endpoint = n.getStringValue(); },
-        "id": n => { opensearch_config.id = n.getStringValue(); },
-        "index_name": n => { opensearch_config.indexName = n.getStringValue(); },
-        "retention_days": n => { opensearch_config.retentionDays = n.getNumberValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Opensearch_config_credentials The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoOpensearch_config_credentials(opensearch_config_credentials: Partial<Opensearch_config_credentials> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "password": n => { opensearch_config_credentials.password = n.getStringValue(); },
-        "username": n => { opensearch_config_credentials.username = n.getStringValue(); },
     }
 }
 /**
@@ -48247,6 +48211,7 @@ export function deserializeIntoRule_verdict(rule_verdict: Partial<Rule_verdict> 
 export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
+        "ingress_ports": n => { sandbox.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
         "size_slug": n => { sandbox.sizeSlug = n.getStringValue(); },
@@ -49448,7 +49413,8 @@ export function deserializeIntoSink_resource(sink_resource: Partial<Sink_resourc
 // @ts-ignore
 export function deserializeIntoSinks_response(sinks_response: Partial<Sinks_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "destination": n => { sinks_response.destination = n.getObjectValue<Destination>(createDestinationFromDiscriminatorValue); },
+        "destination": n => { sinks_response.destination = n.getObjectValue<Destination_omit_credentials>(createDestination_omit_credentialsFromDiscriminatorValue); },
+        "id": n => { sinks_response.id = n.getStringValue(); },
         "resources": n => { sinks_response.resources = n.getCollectionOfObjectValues<Sink_resource>(createSink_resourceFromDiscriminatorValue); },
     }
 }
@@ -52442,24 +52408,6 @@ export function deserializeIntoWrite_exec_stdin_response(write_exec_stdin_respon
         "offset": n => { write_exec_stdin_response.offset = n.getNumberValue(); },
     }
 }
-export interface Destination extends AdditionalDataHolder, Parsable {
-    /**
-     * The config property
-     */
-    config?: Opensearch_config | null;
-    /**
-     * A unique identifier for a destination.
-     */
-    id?: string | null;
-    /**
-     * destination name
-     */
-    name?: string | null;
-    /**
-     * The destination type. `opensearch_dbaas` for a DigitalOcean managed OpenSearchcluster or `opensearch_ext` for an externally managed one.
-     */
-    type?: Destination_type | null;
-}
 export interface Destination_omit_credentials extends AdditionalDataHolder, Parsable {
     /**
      * OpenSearch destination configuration with `credentials` omitted.
@@ -52494,7 +52442,6 @@ export interface Destination_request extends AdditionalDataHolder, Parsable {
     type?: Destination_request_type | null;
 }
 export type Destination_request_type = (typeof Destination_request_typeObject)[keyof typeof Destination_request_typeObject];
-export type Destination_type = (typeof Destination_typeObject)[keyof typeof Destination_typeObject];
 /**
  * An object containing the IDs of resources to be destroyed along with their associated with a Kubernetes cluster.
  */
@@ -52982,6 +52929,16 @@ export interface Droplet_next_backup_window extends AdditionalDataHolder, Parsab
      * A time value given in ISO8601 combined date and time format specifying the start of the Droplet's backup window.
      */
     start?: Date | null;
+}
+export interface Droplet_pending_reclaim extends AdditionalDataHolder, Parsable {
+    /**
+     * The unique identifier of the spot Droplet that is pending reclaim.
+     */
+    dropletId?: number | null;
+    /**
+     * A time value given in ISO8601 combined date and time format that represents the estimated time when the Droplet will be reclaimed. It may be reclaimed later than estimated.
+     */
+    estimatedReclaimAt?: Date | null;
 }
 export interface Droplet_single_create extends Droplet_create, Parsable {
     /**
@@ -55653,6 +55610,10 @@ export interface Kubernetes_node_pool extends AdditionalDataHolder, Parsable {
      */
     size?: string | null;
     /**
+     * A time value given in ISO8601 combined date and time format that indicates the earliest time the spot node pool may be reclaimed. The pool is guaranteed not to be reclaimed before this time; reclaim may occur at or after it. Included only when the node pool is being reclaimed.
+     */
+    spotReclaimedAt?: Date | null;
+    /**
      * An array containing the tags applied to the node pool. All node pools are automatically tagged `k8s`, `k8s-worker`, and `k8s:$K8S_CLUSTER_ID`. <br><br>Requires `tag:read` scope.
      */
     tags?: string[] | null;
@@ -55715,6 +55676,10 @@ export interface Kubernetes_node_pool_update extends AdditionalDataHolder, Parsa
      * An object specifying the details of a specific worker node in a node pool.
      */
     nodes?: Node[] | null;
+    /**
+     * A time value given in ISO8601 combined date and time format that indicates the earliest time the spot node pool may be reclaimed. The pool is guaranteed not to be reclaimed before this time; reclaim may occur at or after it. Included only when the node pool is being reclaimed.
+     */
+    spotReclaimedAt?: Date | null;
     /**
      * An array containing the tags applied to the node pool. All node pools are automatically tagged `k8s`, `k8s-worker`, and `k8s:$K8S_CLUSTER_ID`. <br><br>Requires `tag:read` scope.
      */
@@ -57660,7 +57625,7 @@ export interface Microvm_auto_pause extends AdditionalDataHolder, Parsable {
      */
     enabled?: boolean | null;
     /**
-     * How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The maximum is `4h`. Responses show the duration in the form `5m0s`.
+     * How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The minimum is `1s`; shorter durations, including zero and negative ones, are rejected. The maximum depends on your account and is between `1h` and `4h`; see `account_limits.max_idle_timeout_seconds` in `GET /v2/microvms/options`. Fractional seconds are rounded down, so `1500ms` is stored as `1s`. Responses show the duration in the form `5m0s`.
      */
     idleTimeout?: string | null;
 }
@@ -58040,9 +58005,13 @@ export interface Microvm_source_registry_credential extends AdditionalDataHolder
     username?: string | null;
 }
 /**
- * The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.
+ * The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.
  */
 export interface Microvm_update extends AdditionalDataHolder, Parsable {
+    /**
+     * Automatic pause settings. A MicroVM always pauses after it is idle for `idle_timeout`. Sending `enabled` set to `false` is rejected.
+     */
+    autoPause?: Microvm_auto_pause | null;
     /**
      * The new name. Must be unique in the region and contain 1 to 63 lowercase letters, digits, and hyphens.
      */
@@ -59147,49 +59116,6 @@ export interface Opensearch_advanced_config extends AdditionalDataHolder, Parsab
      * Number of workers in the write operation thread pool.  Do note this may have maximum value depending on CPU count - value is automatically lowered if set to higher than maximum value.
      */
     threadPoolWriteSize?: number | null;
-}
-export interface Opensearch_config extends AdditionalDataHolder, Parsable {
-    /**
-     * Name of a managed OpenSearch cluster.
-     */
-    clusterName?: string | null;
-    /**
-     * A unique identifier for a managed OpenSearch cluster.
-     */
-    clusterUuid?: string | null;
-    /**
-     * Credentials for an OpenSearch cluster user. Optional if `cluster_uuid` is passed.
-     */
-    credentials?: Opensearch_config_credentials | null;
-    /**
-     * host of the OpenSearch cluster
-     */
-    endpoint?: string | null;
-    /**
-     * A unique identifier for a configuration.
-     */
-    id?: string | null;
-    /**
-     * OpenSearch index to send logs to.
-     */
-    indexName?: string | null;
-    /**
-     * Number of days to retain logs in OpenSearch (default: 14)
-     */
-    retentionDays?: number | null;
-}
-/**
- * Credentials for an OpenSearch cluster user. Optional if `cluster_uuid` is passed.
- */
-export interface Opensearch_config_credentials extends AdditionalDataHolder, Parsable {
-    /**
-     * The password property
-     */
-    password?: string | null;
-    /**
-     * The username property
-     */
-    username?: string | null;
 }
 /**
  * OpenSearch destination configuration with `credentials` omitted.
@@ -61765,6 +61691,10 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
+     * Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the sandbox publishes none (for example `openhands`) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.
+     */
+    ingressPorts?: number[] | null;
+    /**
      * The snapshot the sandbox was started from, if any.
      */
     restoredFromSnapshotId?: string | null;
@@ -61930,7 +61860,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     ingressPorts?: number[] | null;
     /**
-     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Your team must be enrolled for S3 mounts. Cannot be combined with `restore_from_snapshot_id`. When network or deny-all egress is set, mount endpoint hosts are unioned into the allowlist. Credentials are used only for the mount and are never echoed on get.
+     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.
      */
     mounts?: Sandbox_mount[] | null;
     /**
@@ -61938,7 +61868,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     network?: Sandbox_network | null;
     /**
-     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment. Cannot be combined with `workspace_id` or `mounts`.
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
      */
     restoreFromSnapshotId?: string | null;
     /**
@@ -61950,7 +61880,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     template?: string | null;
     /**
-     * Attach a persistent workspace to the sandbox. The workspace must belong to your team and be available, and a workspace attaches to one sandbox at a time. Create one with `POST /v2/sandboxes/workspaces`. Cannot be combined with `restore_from_snapshot_id`.
+     * The ID of a persistent workspace to attach to the sandbox. The workspace must be `WORKSPACE_STATE_AVAILABLE`. Create one with `POST /v2/sandboxes/workspaces`.
      */
     workspaceId?: string | null;
 }
@@ -62112,7 +62042,7 @@ export interface Sandbox_fork extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_fork_error extends AdditionalDataHolder, Parsable {
     /**
-     * A short, stable ID for the error, for example `too_many_requests`.
+     * A short, stable ID for the error: `too_many_requests`, `not_found`, `conflict`, `timeout` or `internal`.
      */
     id?: string | null;
     /**
@@ -62163,7 +62093,7 @@ export interface Sandbox_ingress_url extends AdditionalDataHolder, Parsable {
     url?: string | null;
 }
 /**
- * One Spaces/S3 FUSE mount attached during create. Credentials are used only for the mount and are never written into the guest environment or returned on get. Paths must be plain absolute paths below `/workspace`.
+ * One Spaces/S3 FUSE mount attached during create. The key pair is stored outside the sandbox and used to sign the mount's requests; it never enters the sandbox. Deleting the sandbox removes the stored pair. Bucket names with a dot are not supported, and mounts of the same bucket must use the same key pair. Paths must be plain absolute paths below `/workspace`. Cannot be combined with `restore_from_snapshot_id`.
  */
 export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
     /**
@@ -62179,11 +62109,11 @@ export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
      */
     endpoint?: string | null;
     /**
-     * Absolute guest path the mount appears at, for example `/workspace/data`. Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+     * Absolute guest path the mount appears at (for example `/workspace/data`). Must be a plain path below `/workspace`; cannot be `/workspace` itself.
      */
     path?: string | null;
     /**
-     * Optional folder inside the bucket, for example `data/2026`.
+     * Optional folder inside the bucket (for example `data/2026`).
      */
     prefix?: string | null;
     /**
@@ -72186,6 +72116,7 @@ export function serializeCluster(writer: SerializationWriter, cluster: Partial<C
     writer.writeObjectValue<Insights_opt_in2>("insights", cluster.insights, serializeInsights_opt_in2);
     writer.writeBooleanValue("isolated_workers", cluster.isolatedWorkers ?? false);
     writer.writeObjectValue<Maintenance_policy>("maintenance_policy", cluster.maintenancePolicy, serializeMaintenance_policy);
+    writer.writeNumberValue("max_pods_per_node", cluster.maxPodsPerNode ?? 110);
     writer.writeStringValue("name", cluster.name);
     writer.writeObjectValue<Nfs_csi_plugin>("nfs_csi_plugin", cluster.nfsCsiPlugin, serializeNfs_csi_plugin);
     writer.writeCollectionOfObjectValues<Kubernetes_node_pool>("node_pools", cluster.nodePools, serializeKubernetes_node_pool);
@@ -72240,6 +72171,7 @@ export function serializeCluster_read(writer: SerializationWriter, cluster_read:
     writer.writeBooleanValue("ha", cluster_read.ha ?? false);
     writer.writeBooleanValue("isolated_workers", cluster_read.isolatedWorkers ?? false);
     writer.writeObjectValue<Maintenance_policy>("maintenance_policy", cluster_read.maintenancePolicy, serializeMaintenance_policy);
+    writer.writeNumberValue("max_pods_per_node", cluster_read.maxPodsPerNode ?? 110);
     writer.writeStringValue("name", cluster_read.name);
     writer.writeObjectValue<Nfs_csi_plugin>("nfs_csi_plugin", cluster_read.nfsCsiPlugin, serializeNfs_csi_plugin);
     writer.writeCollectionOfObjectValues<Kubernetes_node_pool>("node_pools", cluster_read.nodePools, serializeKubernetes_node_pool);
@@ -74195,21 +74127,6 @@ export function serializeDeletion_job(writer: SerializationWriter, deletion_job:
 }
 /**
  * Serializes information the current object
- * @param Destination The instance to serialize from.
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeDestination(writer: SerializationWriter, destination: Partial<Destination> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!destination || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Opensearch_config>("config", destination.config, serializeOpensearch_config);
-    writer.writeStringValue("id", destination.id);
-    writer.writeStringValue("name", destination.name);
-    writer.writeEnumValue<Destination_type>("type", destination.type);
-    writer.writeAdditionalData(destination.additionalData);
-}
-/**
- * Serializes information the current object
  * @param Destination_omit_credentials The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -74790,6 +74707,19 @@ export function serializeDroplet_next_backup_window(writer: SerializationWriter,
     writer.writeDateValue("end", droplet_next_backup_window.end);
     writer.writeDateValue("start", droplet_next_backup_window.start);
     writer.writeAdditionalData(droplet_next_backup_window.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Droplet_pending_reclaim The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeDroplet_pending_reclaim(writer: SerializationWriter, droplet_pending_reclaim: Partial<Droplet_pending_reclaim> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!droplet_pending_reclaim || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("droplet_id", droplet_pending_reclaim.dropletId);
+    writer.writeDateValue("estimated_reclaim_at", droplet_pending_reclaim.estimatedReclaimAt);
+    writer.writeAdditionalData(droplet_pending_reclaim.additionalData);
 }
 /**
  * Serializes information the current object
@@ -79047,6 +78977,7 @@ export function serializeMicrovm_source_registry_credential(writer: Serializatio
 // @ts-ignore
 export function serializeMicrovm_update(writer: SerializationWriter, microvm_update: Partial<Microvm_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!microvm_update || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_auto_pause>("auto_pause", microvm_update.autoPause, serializeMicrovm_auto_pause);
     writer.writeStringValue("name", microvm_update.name);
     writer.writeCollectionOfPrimitiveValues<string>("tags", microvm_update.tags);
     writer.writeAdditionalData(microvm_update.additionalData);
@@ -79863,37 +79794,6 @@ export function serializeOpensearch_advanced_config(writer: SerializationWriter,
     writer.writeNumberValue("thread_pool_write_queue_size", opensearch_advanced_config.threadPoolWriteQueueSize);
     writer.writeNumberValue("thread_pool_write_size", opensearch_advanced_config.threadPoolWriteSize);
     writer.writeAdditionalData(opensearch_advanced_config.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Opensearch_config The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeOpensearch_config(writer: SerializationWriter, opensearch_config: Partial<Opensearch_config> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!opensearch_config || isSerializingDerivedType) { return; }
-    writer.writeStringValue("cluster_name", opensearch_config.clusterName);
-    writer.writeStringValue("cluster_uuid", opensearch_config.clusterUuid);
-    writer.writeObjectValue<Opensearch_config_credentials>("credentials", opensearch_config.credentials, serializeOpensearch_config_credentials);
-    writer.writeStringValue("endpoint", opensearch_config.endpoint);
-    writer.writeStringValue("id", opensearch_config.id);
-    writer.writeStringValue("index_name", opensearch_config.indexName);
-    writer.writeNumberValue("retention_days", opensearch_config.retentionDays);
-    writer.writeAdditionalData(opensearch_config.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Opensearch_config_credentials The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeOpensearch_config_credentials(writer: SerializationWriter, opensearch_config_credentials: Partial<Opensearch_config_credentials> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!opensearch_config_credentials || isSerializingDerivedType) { return; }
-    writer.writeStringValue("password", opensearch_config_credentials.password);
-    writer.writeStringValue("username", opensearch_config_credentials.username);
-    writer.writeAdditionalData(opensearch_config_credentials.additionalData);
 }
 /**
  * Serializes information the current object
@@ -83206,7 +83106,8 @@ export function serializeSink_resource(writer: SerializationWriter, sink_resourc
 // @ts-ignore
 export function serializeSinks_response(writer: SerializationWriter, sinks_response: Partial<Sinks_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sinks_response || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Destination>("destination", sinks_response.destination, serializeDestination);
+    writer.writeObjectValue<Destination_omit_credentials>("destination", sinks_response.destination, serializeDestination_omit_credentials);
+    writer.writeStringValue("id", sinks_response.id);
     writer.writeCollectionOfObjectValues<Sink_resource>("resources", sinks_response.resources, serializeSink_resource);
     writer.writeAdditionalData(sinks_response.additionalData);
 }
@@ -86973,7 +86874,11 @@ export interface Sinks_response extends AdditionalDataHolder, Parsable {
     /**
      * The destination property
      */
-    destination?: Destination | null;
+    destination?: Destination_omit_credentials | null;
+    /**
+     * A unique identifier for a sink.
+     */
+    id?: string | null;
     /**
      * List of resources identified by their URNs.
      */
@@ -92522,13 +92427,6 @@ export const Destination_omit_credentials_typeObject = {
  * The destination type. `opensearch_dbaas` for a DigitalOcean managed OpenSearchcluster or `opensearch_ext` for an externally managed one.
  */
 export const Destination_request_typeObject = {
-    Opensearch_dbaas: "opensearch_dbaas",
-    Opensearch_ext: "opensearch_ext",
-} as const;
-/**
- * The destination type. `opensearch_dbaas` for a DigitalOcean managed OpenSearchcluster or `opensearch_ext` for an externally managed one.
- */
-export const Destination_typeObject = {
     Opensearch_dbaas: "opensearch_dbaas",
     Opensearch_ext: "opensearch_ext",
 } as const;

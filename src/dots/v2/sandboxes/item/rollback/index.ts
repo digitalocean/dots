@@ -37,7 +37,7 @@ export interface RollbackPostResponse extends AdditionalDataHolder, Parsable {
  */
 export interface RollbackRequestBuilder extends BaseRequestBuilder<RollbackRequestBuilder> {
     /**
-     * Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox'scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.
+     * Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox'scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the rolled-back sandbox instead ofrolling it back again.
      * @param body The body of a rollback request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<RollbackPostResponse>}
@@ -46,6 +46,7 @@ export interface RollbackRequestBuilder extends BaseRequestBuilder<RollbackReque
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
      * @throws {Error2} error when the service returns a 409 status code
+     * @throws {Error2} error when the service returns a 422 status code
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {Error2} error when the service returns a 503 status code
@@ -53,7 +54,7 @@ export interface RollbackRequestBuilder extends BaseRequestBuilder<RollbackReque
      */
      post(body: Sandbox_rollback, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<RollbackPostResponse | undefined>;
     /**
-     * Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox'scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.
+     * Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox'scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the rolled-back sandbox instead ofrolling it back again.
      * @param body The body of a rollback request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
@@ -89,6 +90,7 @@ export const RollbackRequestBuilderRequestsMetadata: RequestsMetadata = {
             403: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             404: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             409: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
+            422: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
             429: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             503: createError2FromDiscriminatorValue as ParsableFactory<Parsable>,
