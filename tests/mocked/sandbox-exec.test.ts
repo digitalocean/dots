@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import nock from "nock";
-import { CommandError, InvalidRequestError, Sandbox, SandboxError, SandboxTimeoutError, ServiceError } from "../../src/dots/sandbox/index.js";
+import { CommandError, InvalidRequestError, NotFoundError, Sandbox, SandboxError, SandboxTimeoutError, ServiceError } from "../../src/dots/sandbox/index.js";
 import { EXEC_TIMEOUT_GRACE } from "../../src/dots/sandbox/exec.js";
 
 const API = "https://api.digitalocean.com";
@@ -67,6 +67,9 @@ describe("Sandbox exec", () => {
         expect(result).toMatchObject({ exitCode: 0, ok: true, stdout: "hi\n" });
         expect(typeof sb.exec.run).toBe("function");
         expect(typeof sb.exec.start).toBe("function");
+        expect(typeof sb.exec.list).toBe("function");
+        expect(typeof sb.exec.attach).toBe("function");
+        expect(typeof sb.exec.kill).toBe("function");
     });
 
     it("exec() takes env and a duration timeout, as the docs show", async () => {
@@ -299,6 +302,102 @@ describe("Sandbox exec", () => {
         execReply(line({ started: { exec_id: "ex-4" } }) + line({ exit: {} }), seen);
         await sb.exec.start("bash", { pty: true, keepStdinOpen: false });
         expect(seen.body).toEqual({ argv: ["bash", "-lc", "bash"], pty: {} });
+    });
+
+    it("keepAlive with a PTY sends keep_alive on start", async () => {
+        const sb = await sandbox();
+        const seen: { body?: unknown } = {};
+        execReply(line({ started: { exec_id: "ex-ka" } }) + line({ exit: {} }), seen);
+        const session = await sb.exec.start(undefined, { pty: true, keepAlive: true });
+        expect(seen.body).toEqual({ keep_stdin_open: true, pty: {}, keep_alive: true });
+        expect(session.execId).toBe("ex-ka");
+        expect(typeof sb.exec.list).toBe("function");
+        expect(typeof sb.exec.attach).toBe("function");
+        expect(typeof sb.exec.kill).toBe("function");
+        await session.wait();
+    });
+
+    it("keepAlive without pty is refused before sending", async () => {
+        const sb = await sandbox();
+        await expect(sb.exec.start(["bash"], { keepAlive: true })).rejects.toThrow(/keepAlive.*pty/);
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("list returns keep_alive PTYs by execId", async () => {
+        const sb = await sandbox();
+        api()
+            .get(EXEC)
+            .reply(200, {
+                execs: [
+                    {
+                        exec_id: "ex-1",
+                        started_at: "2026-03-04T05:06:07.000Z",
+                        argv: ["bash"],
+                        workdir: "/w",
+                    },
+                ],
+            });
+        const list = await sb.exec.list();
+        expect(list).toEqual([
+            {
+                execId: "ex-1",
+                startedAt: new Date("2026-03-04T05:06:07.000Z"),
+                argv: ["bash"],
+                workdir: "/w",
+            },
+        ]);
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("attach streams from a keep_alive exec and sets execId", async () => {
+        const sb = await sandbox();
+        api()
+            .get(`${EXEC}/ex-1/stream`)
+            .reply(
+                200,
+                line({ started: { exec_id: "ex-1" } }) + line({ stdout: b64("reattach\n") }) + line({ exit: { exit_code: 0, duration_ms: "2" } }),
+                JSON_TYPE,
+            );
+        const session = await sb.exec.attach("ex-1");
+        expect(session.execId).toBe("ex-1");
+        const result = await session.wait();
+        expect(result).toMatchObject({ exitCode: 0, stdout: "reattach\n", durationMs: 2 });
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("attach tolerates a stream that ends without exit (a newer attach took over)", async () => {
+        const sb = await sandbox();
+        api()
+            .get(`${EXEC}/ex-1/stream`)
+            .reply(200, line({ stdout: b64("partial\n") }), JSON_TYPE);
+        const session = await sb.exec.attach("ex-1");
+        const types: string[] = [];
+        let stdout = "";
+        for await (const e of session) {
+            types.push(e.type);
+            if (e.type === "stdout") stdout += e.text;
+        }
+        expect(types).toEqual(["stdout"]);
+        expect(stdout).toBe("partial\n");
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("attach and kill validate execId, and attach maps 404", async () => {
+        const sb = await sandbox();
+        await expect(sb.exec.attach("")).rejects.toThrow(/execId/);
+        await expect(sb.exec.kill("")).rejects.toThrow(/execId/);
+        api().get(`${EXEC}/missing/stream`).reply(404, { message: "not found", id: "not_found" });
+        const err = await sb.exec.attach("missing").catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(NotFoundError);
+        expect((err as Error).message).toMatch(/keep_alive PTY/);
+        expect(nock.isDone()).toBe(true);
+    });
+
+    it("kill POSTs to the exec kill route", async () => {
+        const sb = await sandbox();
+        api().post(`${EXEC}/ex-1/kill`).reply(200, {});
+        await sb.exec.kill("ex-1");
+        expect(nock.isDone()).toBe(true);
     });
 
     it("a plain start has no exec id, so stdin and resize are refused", async () => {
