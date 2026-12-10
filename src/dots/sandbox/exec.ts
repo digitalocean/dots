@@ -413,6 +413,9 @@ export class Exec {
                 watchdog?.stop();
             },
             watchdog,
+            // keepAlive: the server may end the stream without an exit when the
+            // client detaches or a newer attach takes over; the PTY keeps running.
+            { tolerateStreamEnd: opts.keepAlive === true },
         );
         if (interactive) await session.readUntilStarted();
         return session;
