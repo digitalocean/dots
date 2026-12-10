@@ -5,8 +5,8 @@
 
 import type { TriggerHandle } from "../harnessRuntime/triggers.js";
 import type { AgentSandbox } from "./agentSandbox.js";
-import type { ClientOptions } from "./config.js";
-import { SandboxError, UnsupportedError } from "./errors.js";
+import { connect, type ClientOptions } from "./config.js";
+import { SandboxError, UnsupportedError, viaHarness } from "./errors.js";
 import { Sandbox, type Agent, type AgentOptions } from "./sandbox.js";
 import type { CronSchedule, TriggerBase, WebhookSchedule, WebhookTriggerResult } from "./triggers.js";
 import type { Manifest } from "../harnessRuntime/session.js";
@@ -22,11 +22,31 @@ export type TriggerCreateOptions = TriggerBase & ClientOptions & TriggerRuns;
 export class Trigger {
     /**
      * Runs an agent on a schedule (`cron`, with an optional `timezone`) or when a webhook is called (`webhook`:
-     * `"github"`, `"gitlab"` or `"custom"`). A webhook returns `{ trigger, setup }`; the secret in `setup` is shown once.
+     * `"github"`, `"gitlab"` or `"custom"`). Returns the trigger: a webhook trigger has its `url` and its `secret`,
+     * which the API shows only once, plus `setup` with the steps. Manage it with `pause()`, `resume()`,
+     * `rotateSecret()`, `update()`, `delete()` and `executions`.
      */
-    static async create(opts: TriggerCreateOptions & CronSchedule): Promise<TriggerHandle>;
-    static async create(opts: TriggerCreateOptions & WebhookSchedule): Promise<WebhookTriggerResult>;
-    static async create(opts: TriggerCreateOptions & (CronSchedule | WebhookSchedule)): Promise<TriggerHandle | WebhookTriggerResult> {
+    static async create(opts: TriggerCreateOptions & (CronSchedule | WebhookSchedule)): Promise<TriggerHandle> {
+        const made = await Trigger.make(opts);
+        if (!("trigger" in made)) return made;
+        made.trigger.secret = made.setup.secret;
+        return made.trigger;
+    }
+
+    /** The trigger with this id. */
+    static async get(id: string, opts: ClientOptions = {}): Promise<TriggerHandle> {
+        return viaHarness(() => connect(opts).harness().triggers.get(id));
+    }
+
+    /** The trigger that binds `sandbox` (or started it), or `undefined` when it has none. */
+    static async forSandbox(sandbox: AgentSandbox): Promise<TriggerHandle | undefined> {
+        if ((sandbox as { kind?: string }).kind !== "session") {
+            throw new UnsupportedError("Trigger.forSandbox: a trigger can only bind an agent session. Create the sandbox with `agent`");
+        }
+        return sandbox.getTrigger();
+    }
+
+    private static async make(opts: TriggerCreateOptions & (CronSchedule | WebhookSchedule)): Promise<TriggerHandle | WebhookTriggerResult> {
         const { sandbox, pause, ...rest } = opts as TriggerCreateOptions & { profile?: unknown; follow_latest?: unknown };
         const unsupported = ["profile", "followLatest"].find((k) => (rest as Record<string, unknown>)[k] !== undefined);
         if (unsupported) throw new UnsupportedError(`Trigger.create: \`${unsupported}\` is not supported yet: profiles are not built`);

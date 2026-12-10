@@ -318,6 +318,11 @@ export class AgentSandbox {
         return createTrigger(this.conn, { session: this.sessionId }, request);
     }
 
+    /** The trigger bound to this session, or `undefined` when it has none. Same as `Trigger.forSandbox(box)`. */
+    async getTrigger(): Promise<TriggerHandle | undefined> {
+        return viaHarness(() => this.conn.harness().triggers.forSession(this.sessionId));
+    }
+
     /** Pauses the session: `box.agent.pause()`. */
     async pause(): Promise<void> {
         await viaHarness(() => this.harnessSession.pause());

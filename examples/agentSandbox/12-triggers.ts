@@ -9,13 +9,13 @@
  * Nothing runs until a trigger fires; the cron here is hourly.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
-import { Agent, Sandbox } from "../../src/dots/sandbox/index.js";
+import { Agent, Sandbox, Trigger } from "../../src/dots/sandbox/index.js";
 
 const key = process.env.OPENAI_API_KEY;
 if (!key) throw new Error("Set OPENAI_API_KEY: a trigger's sessions get no managed inference key, so the agent brings its own.");
 
 // A fresh session per run. The agent comes from `agent` (or a full `manifest`).
-const hourly = await Sandbox.trigger({
+const hourly = await Trigger.create({
     name: `dots-hourly-${Date.now()}`,
     prompt: "Summarise what changed in /workspace since the last run.",
     cron: "0 * * * *",
@@ -24,22 +24,27 @@ const hourly = await Sandbox.trigger({
 });
 console.log(`cron trigger ${hourly.id}, next run ${hourly.nextRunAt?.toISOString()}`);
 
-// A webhook returns the handle and the setup steps. The secret is shown only once, so store it now.
-const { trigger: hook, setup } = await Sandbox.trigger({
+// A webhook trigger has its `url`, and its `secret`, which is shown only once, so store it now.
+const hook = await Trigger.create({
     name: `dots-hook-${Date.now()}`,
     prompt: "Review this event and say what to do: {{payload}}",
     webhook: "custom", // or "github", "gitlab"
     agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }),
 });
-console.log(`webhook ${setup.url}, secret ${setup.secret}`);
-console.log(setup.text);
+console.log(`webhook ${hook.url}, secret ${hook.secret}`);
+console.log(hook.setup?.text);
 
 // Bound to an existing session: each run resumes it, so the agent keeps its files and history.
 // `pause: true` pauses the session first, because a bound session must be paused when a run fires.
 await using box = await Sandbox.create({ agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }), manageModelAccessKey: false });
-const bound = await box.trigger({ name: `dots-bound-${Date.now()}`, prompt: "Continue the notes in /workspace/notes.md", cron: "0 9 * * 1-5", pause: true });
+const bound = await Trigger.create({ sandbox: box, name: `dots-bound-${Date.now()}`, prompt: "Continue the notes in /workspace/notes.md", cron: "0 9 * * 1-5", pause: true });
 console.log(`bound trigger ${bound.id} on session ${box.sessionId}`);
 
-// The handles are the harness TriggerHandle: executions(), pause(), resume(), rotateSecret(), delete().
+// Manage a trigger from its handle: pause(), resume(), update(), rotateSecret(), executions and delete().
+await hourly.pause();
+await hourly.resume();
+await hook.rotateSecret(); // hook.secret now holds the new secret
+for await (const run of hourly.executions.list()) console.log(`run ${run.id}: ${run.status}`);
+console.log(`the trigger on this session: ${(await Trigger.forSandbox(box))?.id}`);
 for (const t of [hourly, hook, bound]) await t.delete();
 console.log("deleted");

@@ -320,6 +320,71 @@ describe("Agent Sandbox spec surface", () => {
             expect(body).toMatchObject({ session_mode: "reuse", bound_session_id: "s1" });
         });
 
+        it("Trigger.create with a webhook returns the handle with its url and one-time secret", async () => {
+            api()
+                .post("/v2/harness-runtime/triggers")
+                .reply(201, {
+                    trigger: { trigger_id: "t2", name: "pr", kind: "webhook", webhook: { provider: "custom", webhook_url: "https://hook" } },
+                    webhook_secret: "s3cret",
+                })
+                .get("/v2/harness-runtime/webhook-providers")
+                .reply(200, { providers: [] });
+            const t = await Trigger.create({ ...OPTS, name: "pr", prompt: "Review {{payload}}", webhook: "custom", agent: { harness: "opencode" } });
+            expect([t.id, t.name, t.kind, t.url, t.secret]).toEqual(["t2", "pr", "webhook", "https://hook", "s3cret"]);
+            expect(t.setup?.text).toMatch(/s3cret/);
+        });
+
+        it("a trigger pauses, resumes, rotates its secret, updates, lists runs and deletes", async () => {
+            api()
+                .post("/v2/harness-runtime/triggers")
+                .reply(201, { trigger: { trigger_id: "t2", name: "pr", kind: "webhook", webhook: { provider: "custom", webhook_url: "https://hook" } }, webhook_secret: "one" })
+                .get("/v2/harness-runtime/webhook-providers")
+                .reply(200, { providers: [] });
+            const t = await Trigger.create({ ...OPTS, name: "pr", prompt: "p", webhook: "custom", agent: { harness: "opencode" } });
+            const bodies: Record<string, unknown>[] = [];
+            api()
+                .patch("/v2/harness-runtime/triggers/t2", (b) => (bodies.push(b), true))
+                .times(3)
+                .reply(200, { trigger: { trigger_id: "t2", name: "pr", kind: "webhook", status: "paused" } })
+                .post("/v2/harness-runtime/triggers/t2/rotate-secret")
+                .reply(200, { webhook_secret: "two" })
+                .get("/v2/harness-runtime/triggers/t2/executions")
+                .reply(200, { executions: [{ execution_id: "e1", status: "succeeded" }] })
+                .get("/v2/harness-runtime/triggers/t2/executions/e1")
+                .reply(200, { execution: { execution_id: "e1", status: "succeeded", output_text: "done" } })
+                .post("/v2/harness-runtime/triggers/t2/executions/e1/cancel")
+                .reply(200, {})
+                .delete("/v2/harness-runtime/triggers/t2")
+                .reply(204);
+            await t.pause();
+            await t.resume();
+            await t.update({ prompt: "new prompt" });
+            expect(bodies).toEqual([{ status: "paused" }, { status: "active" }, { prompt_template: "new prompt" }]);
+            expect(await t.rotateSecret()).toBe("two");
+            expect(t.secret).toBe("two");
+            const ids: string[] = [];
+            for await (const e of t.executions.list()) ids.push(e.id);
+            expect(ids).toEqual(["e1"]);
+            expect((await t.executions.get("e1")).output).toBe("done");
+            await t.executions.cancel("e1");
+            await t.delete();
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("Trigger.get and Trigger.forSandbox read a trigger; forSandbox is undefined for a session with none", async () => {
+            api().get("/v2/harness-runtime/triggers/t1").reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } });
+            expect((await Trigger.get("t1", OPTS)).id).toBe("t1");
+            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            const box = await Sandbox.getSession("s1", OPTS);
+            api()
+                .get("/v2/harness-runtime/triggers/by-session/s1")
+                .reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } })
+                .get("/v2/harness-runtime/triggers/by-session/s1")
+                .reply(404, { id: "not_found", message: "no trigger" });
+            expect((await Trigger.forSandbox(box))?.id).toBe("t1");
+            expect(await Trigger.forSandbox(box)).toBeUndefined();
+        });
+
         it("refuses a profile and a bare sandbox, without a request", async () => {
             await expect(Trigger.create({ ...OPTS, name: "n", prompt: "p", cron: "* * * * *", agent: { harness: "opencode" }, profile: "p" } as never)).rejects.toThrow(/profiles are not built/);
             api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });

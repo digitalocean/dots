@@ -352,7 +352,7 @@ These come from the API as it is today. The SDK does not work around them.
   session's key.
 - A trigger cannot be fired on demand. A cron trigger runs on its schedule; a
   webhook trigger runs when the external system sends a signed delivery.
-- Trigger runs are read by polling `executions()`. To have each result pushed,
+- Trigger runs are read by polling `executions.list()` (or `executions()`). To have each result pushed,
   set `output` to Slack or email.
 - A cron tick is skipped, without a record, while the trigger's previous run is
   still active. A run can start up to about a minute after its scheduled time.
