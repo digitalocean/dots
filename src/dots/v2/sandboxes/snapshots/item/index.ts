@@ -9,30 +9,11 @@ import { type AdditionalDataHolder, type BaseRequestBuilder, type Parsable, type
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {WithSnapshot_DeleteResponse}
- */
-// @ts-ignore
-export function createWithSnapshot_DeleteResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoWithSnapshot_DeleteResponse;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {WithSnapshot_GetResponse}
  */
 // @ts-ignore
 export function createWithSnapshot_GetResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWithSnapshot_GetResponse;
-}
-/**
- * The deserialization information for the current model
- * @param WithSnapshot_DeleteResponse The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoWithSnapshot_DeleteResponse(withSnapshot_DeleteResponse: Partial<WithSnapshot_DeleteResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-    }
 }
 /**
  * The deserialization information for the current model
@@ -48,17 +29,6 @@ export function deserializeIntoWithSnapshot_GetResponse(withSnapshot_GetResponse
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param WithSnapshot_DeleteResponse The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeWithSnapshot_DeleteResponse(writer: SerializationWriter, withSnapshot_DeleteResponse: Partial<WithSnapshot_DeleteResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!withSnapshot_DeleteResponse || isSerializingDerivedType) { return; }
-    writer.writeAdditionalData(withSnapshot_DeleteResponse.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param WithSnapshot_GetResponse The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -67,8 +37,6 @@ export function serializeWithSnapshot_GetResponse(writer: SerializationWriter, w
     if (!withSnapshot_GetResponse || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Snapshot>("snapshot", withSnapshot_GetResponse.snapshot, serializeSnapshot);
     writer.writeAdditionalData(withSnapshot_GetResponse.additionalData);
-}
-export interface WithSnapshot_DeleteResponse extends AdditionalDataHolder, Parsable {
 }
 export interface WithSnapshot_GetResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -83,7 +51,6 @@ export interface WithSnapshot_ItemRequestBuilder extends BaseRequestBuilder<With
     /**
      * Delete a snapshot. Sandboxes already started from it are not affected.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @returns {Promise<WithSnapshot_DeleteResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
@@ -91,7 +58,7 @@ export interface WithSnapshot_ItemRequestBuilder extends BaseRequestBuilder<With
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithSnapshot_DeleteResponse | undefined>;
+     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<void>;
     /**
      * Retrieve a snapshot by its ID. Use it to poll a snapshot until it is`COMPLETE`. The snapshot must belong to your team.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -136,8 +103,7 @@ export const WithSnapshot_ItemRequestBuilderRequestsMetadata: RequestsMetadata =
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
         },
-        adapterMethodName: "send",
-        responseBodyFactory:  createWithSnapshot_DeleteResponseFromDiscriminatorValue,
+        adapterMethodName: "sendNoResponseContent",
     },
     get: {
         uriTemplate: WithSnapshot_ItemRequestBuilderUriTemplate,
