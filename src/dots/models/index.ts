@@ -22135,6 +22135,15 @@ export function createExport_optionsFromDiscriminatorValue(parseNode: ParseNode 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_change_event}
+ */
+// @ts-ignore
+export function createFile_change_eventFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_change_event;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {File_download}
  */
 // @ts-ignore
@@ -22230,6 +22239,33 @@ export function createFile_upload_part_urlsFromDiscriminatorValue(parseNode: Par
 // @ts-ignore
 export function createFile_uploadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoFile_upload;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_event}
+ */
+// @ts-ignore
+export function createFile_watch_eventFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_event;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_keepalive}
+ */
+// @ts-ignore
+export function createFile_watch_keepaliveFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_keepalive;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_started}
+ */
+// @ts-ignore
+export function createFile_watch_startedFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_started;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -26161,6 +26197,132 @@ export function createRule_verdictFromDiscriminatorValue(parseNode: ParseNode | 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_framework}
+ */
+// @ts-ignore
+export function createSandbox_agent_frameworkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_framework;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs_defaults}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputs_defaultsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs_defaults;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs_schema}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputs_schemaFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs_schema;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permission_rule_match}
+ */
+// @ts-ignore
+export function createSandbox_agent_permission_rule_matchFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permission_rule_match;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permission_rule}
+ */
+// @ts-ignore
+export function createSandbox_agent_permission_ruleFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permission_rule;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permissions}
+ */
+// @ts-ignore
+export function createSandbox_agent_permissionsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permissions;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_runtime_config}
+ */
+// @ts-ignore
+export function createSandbox_agent_runtime_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_runtime_config;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_secrets}
+ */
+// @ts-ignore
+export function createSandbox_agent_secretsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_secrets;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_skill_metadata}
+ */
+// @ts-ignore
+export function createSandbox_agent_skill_metadataFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_skill_metadata;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_skill}
+ */
+// @ts-ignore
+export function createSandbox_agent_skillFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_skill;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_tool_auth}
+ */
+// @ts-ignore
+export function createSandbox_agent_tool_authFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_tool_auth;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_tool}
+ */
+// @ts-ignore
+export function createSandbox_agent_toolFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_tool;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent}
+ */
+// @ts-ignore
+export function createSandbox_agentFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_command_event}
  */
 // @ts-ignore
@@ -26301,6 +26463,15 @@ export function createSandbox_exec_ptyFromDiscriminatorValue(parseNode: ParseNod
 // @ts-ignore
 export function createSandbox_exec_resizeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSandbox_exec_resize;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_exec_session}
+ */
+// @ts-ignore
+export function createSandbox_exec_sessionFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_exec_session;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -42154,6 +42325,18 @@ export function deserializeIntoExport_options_filters(export_options_filters: Pa
 }
 /**
  * The deserialization information for the current model
+ * @param File_change_event The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_change_event(file_change_event: Partial<File_change_event> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { file_change_event.name = n.getStringValue(); },
+        "type": n => { file_change_event.type = n.getEnumValue<File_event_type>(File_event_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param File_download The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -42291,6 +42474,39 @@ export function deserializeIntoFile_upload_commit(file_upload_commit: Partial<Fi
 export function deserializeIntoFile_upload_part_urls(file_upload_part_urls: Partial<File_upload_part_urls> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "part_numbers": n => { file_upload_part_urls.partNumbers = n.getCollectionOfPrimitiveValues<number>("number"); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_event The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_event(file_watch_event: Partial<File_watch_event> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "change": n => { file_watch_event.change = n.getObjectValue<File_change_event>(createFile_change_eventFromDiscriminatorValue); },
+        "keepalive": n => { file_watch_event.keepalive = n.getObjectValue<File_watch_keepalive>(createFile_watch_keepaliveFromDiscriminatorValue); },
+        "started": n => { file_watch_event.started = n.getObjectValue<File_watch_started>(createFile_watch_startedFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_keepalive The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_keepalive(file_watch_keepalive: Partial<File_watch_keepalive> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_started The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_started(file_watch_started: Partial<File_watch_started> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
     }
 }
 /**
@@ -48222,6 +48438,183 @@ export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {
 }
 /**
  * The deserialization information for the current model
+ * @param Sandbox_agent The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent(sandbox_agent: Partial<Sandbox_agent> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "framework": n => { sandbox_agent.framework = n.getObjectValue<Sandbox_agent_framework>(createSandbox_agent_frameworkFromDiscriminatorValue); },
+        "harness": n => { sandbox_agent.harness = n.getStringValue(); },
+        "inputs": n => { sandbox_agent.inputs = n.getObjectValue<Sandbox_agent_inputs>(createSandbox_agent_inputsFromDiscriminatorValue); },
+        "model": n => { sandbox_agent.model = n.getStringValue(); },
+        "openai_session_id": n => { sandbox_agent.openaiSessionId = n.getStringValue(); },
+        "permissions": n => { sandbox_agent.permissions = n.getObjectValue<Sandbox_agent_permissions>(createSandbox_agent_permissionsFromDiscriminatorValue); },
+        "runtime_config": n => { sandbox_agent.runtimeConfig = n.getObjectValue<Sandbox_agent_runtime_config>(createSandbox_agent_runtime_configFromDiscriminatorValue); },
+        "secrets": n => { sandbox_agent.secrets = n.getObjectValue<Sandbox_agent_secrets>(createSandbox_agent_secretsFromDiscriminatorValue); },
+        "skills": n => { sandbox_agent.skills = n.getCollectionOfObjectValues<Sandbox_agent_skill>(createSandbox_agent_skillFromDiscriminatorValue); },
+        "system_prompt": n => { sandbox_agent.systemPrompt = n.getStringValue(); },
+        "tools": n => { sandbox_agent.tools = n.getCollectionOfObjectValues<Sandbox_agent_tool>(createSandbox_agent_toolFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_framework The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_framework(sandbox_agent_framework: Partial<Sandbox_agent_framework> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "object": n => { sandbox_agent_framework.object = n.getStringValue(); },
+        "repo": n => { sandbox_agent_framework.repo = n.getStringValue(); },
+        "repo_sha": n => { sandbox_agent_framework.repoSha = n.getStringValue(); },
+        "subdir": n => { sandbox_agent_framework.subdir = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs(sandbox_agent_inputs: Partial<Sandbox_agent_inputs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "defaults": n => { sandbox_agent_inputs.defaults = n.getObjectValue<Sandbox_agent_inputs_defaults>(createSandbox_agent_inputs_defaultsFromDiscriminatorValue); },
+        "prompt_key": n => { sandbox_agent_inputs.promptKey = n.getStringValue(); },
+        "schema": n => { sandbox_agent_inputs.schema = n.getObjectValue<Sandbox_agent_inputs_schema>(createSandbox_agent_inputs_schemaFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs_defaults The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs_defaults(sandbox_agent_inputs_defaults: Partial<Sandbox_agent_inputs_defaults> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs_schema The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs_schema(sandbox_agent_inputs_schema: Partial<Sandbox_agent_inputs_schema> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permission_rule The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permission_rule(sandbox_agent_permission_rule: Partial<Sandbox_agent_permission_rule> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "action": n => { sandbox_agent_permission_rule.action = n.getStringValue(); },
+        "enforcement": n => { sandbox_agent_permission_rule.enforcement = n.getStringValue(); },
+        "match": n => { sandbox_agent_permission_rule.match = n.getObjectValue<Sandbox_agent_permission_rule_match>(createSandbox_agent_permission_rule_matchFromDiscriminatorValue); },
+        "tool": n => { sandbox_agent_permission_rule.tool = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permission_rule_match The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permission_rule_match(sandbox_agent_permission_rule_match: Partial<Sandbox_agent_permission_rule_match> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permissions The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permissions(sandbox_agent_permissions: Partial<Sandbox_agent_permissions> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "default": n => { sandbox_agent_permissions.defaultEscaped = n.getStringValue(); },
+        "rules": n => { sandbox_agent_permissions.rules = n.getCollectionOfObjectValues<Sandbox_agent_permission_rule>(createSandbox_agent_permission_ruleFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_runtime_config The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_runtime_config(sandbox_agent_runtime_config: Partial<Sandbox_agent_runtime_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_secrets The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_secrets(sandbox_agent_secrets: Partial<Sandbox_agent_secrets> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_skill The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_skill(sandbox_agent_skill: Partial<Sandbox_agent_skill> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allowed_tools": n => { sandbox_agent_skill.allowedTools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "description": n => { sandbox_agent_skill.description = n.getStringValue(); },
+        "instructions": n => { sandbox_agent_skill.instructions = n.getStringValue(); },
+        "license": n => { sandbox_agent_skill.license = n.getStringValue(); },
+        "metadata": n => { sandbox_agent_skill.metadata = n.getObjectValue<Sandbox_agent_skill_metadata>(createSandbox_agent_skill_metadataFromDiscriminatorValue); },
+        "name": n => { sandbox_agent_skill.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_skill_metadata The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_skill_metadata(sandbox_agent_skill_metadata: Partial<Sandbox_agent_skill_metadata> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_tool The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_tool(sandbox_agent_tool: Partial<Sandbox_agent_tool> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "auth": n => { sandbox_agent_tool.auth = n.getObjectValue<Sandbox_agent_tool_auth>(createSandbox_agent_tool_authFromDiscriminatorValue); },
+        "name": n => { sandbox_agent_tool.name = n.getStringValue(); },
+        "preload_tools": n => { sandbox_agent_tool.preloadTools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tools": n => { sandbox_agent_tool.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "url": n => { sandbox_agent_tool.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_tool_auth The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_tool_auth(sandbox_agent_tool_auth: Partial<Sandbox_agent_tool_auth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "header": n => { sandbox_agent_tool_auth.header = n.getStringValue(); },
+        "secret": n => { sandbox_agent_tool_auth.secret = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sandbox_command The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48339,6 +48732,7 @@ export function deserializeIntoSandbox_command_stdin(sandbox_command_stdin: Part
 // @ts-ignore
 export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "agent": n => { sandbox_create.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
         "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
@@ -48426,6 +48820,20 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 }
 /**
  * The deserialization information for the current model
+ * @param Sandbox_exec_session The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partial<Sandbox_exec_session> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "exec_id": n => { sandbox_exec_session.execId = n.getStringValue(); },
+        "started_at": n => { sandbox_exec_session.startedAt = n.getDateValue(); },
+        "workdir": n => { sandbox_exec_session.workdir = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sandbox_exec_start The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48434,6 +48842,7 @@ export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sa
     return {
         "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
+        "keep_alive": n => { sandbox_exec_start.keepAlive = n.getBooleanValue(); },
         "keep_stdin_open": n => { sandbox_exec_start.keepStdinOpen = n.getBooleanValue(); },
         "pty": n => { sandbox_exec_start.pty = n.getObjectValue<Sandbox_exec_pty>(createSandbox_exec_ptyFromDiscriminatorValue); },
         "stdin": n => { sandbox_exec_start.stdin = n.getByteArrayValue(); },
@@ -53758,6 +54167,19 @@ export interface Export_options_filters extends AdditionalDataHolder, Parsable {
     signalType?: string[] | null;
 }
 /**
+ * A change under a watched directory.
+ */
+export interface File_change_event extends AdditionalDataHolder, Parsable {
+    /**
+     * Path of the changed entry, relative to the watched directory.
+     */
+    name?: string | null;
+    /**
+     * What happened to a path under a watched directory.
+     */
+    type?: File_event_type | null;
+}
+/**
  * The body of a start-file-download request.
  */
 export interface File_download extends AdditionalDataHolder, Parsable {
@@ -53816,6 +54238,7 @@ export interface File_entry extends AdditionalDataHolder, Parsable {
     type?: File_entry_type | null;
 }
 export type File_entry_type = (typeof File_entry_typeObject)[keyof typeof File_entry_typeObject];
+export type File_event_type = (typeof File_event_typeObject)[keyof typeof File_event_typeObject];
 /**
  * Metadata of a file written into a MicroVM.
  */
@@ -53936,6 +54359,33 @@ export interface File_upload_part_urls extends AdditionalDataHolder, Parsable {
      * The parts to mint URLs for. Part numbers start at 1 and go up to 10000; request at most 1000 at a time.
      */
     partNumbers?: number[] | null;
+}
+/**
+ * One message of a directory watch. Exactly one field is set.
+ */
+export interface File_watch_event extends AdditionalDataHolder, Parsable {
+    /**
+     * A change under a watched directory.
+     */
+    change?: File_change_event | null;
+    /**
+     * Sent while the directory is idle so the stream stays open.
+     */
+    keepalive?: File_watch_keepalive | null;
+    /**
+     * The watcher is armed; changes made after this event are reported.
+     */
+    started?: File_watch_started | null;
+}
+/**
+ * Sent while the directory is idle so the stream stays open.
+ */
+export interface File_watch_keepalive extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The watcher is armed; changes made after this event are reported.
+ */
+export interface File_watch_started extends AdditionalDataHolder, Parsable {
 }
 export interface Firewall extends Firewall_rules, Parsable {
     /**
@@ -61720,6 +62170,224 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
     workspaceId?: string | null;
 }
 /**
+ * The managed coding agent of a sandbox.
+ */
+export interface Sandbox_agent extends AdditionalDataHolder, Parsable {
+    /**
+     * Required for harness `crewai` and `langgraph`, refused for any other: the repository holding the agent's code, cloned into the sandbox at boot.
+     */
+    framework?: Sandbox_agent_framework | null;
+    /**
+     * The agent to run: `claude-code`, `opencode`, `codex`, `cursor`, `hermes`, `openhands`, `crewai`, `langgraph` or `codex-agentapi`. `hermes` and `openhands` do not pause when idle: pause or delete the sandbox when it is not in use. `openhands` and `crewai` are available to enrolled teams only. `crewai` and `langgraph` run the code that `framework` names. `codex-agentapi` runs its agent loop at OpenAI, so its sandbox cannot be snapshotted, forked or rolled back (`FAILED_PRECONDITION`).
+     */
+    harness?: string | null;
+    /**
+     * For harness `crewai` only. How a turn maps onto the Crew's kickoff inputs.
+     */
+    inputs?: Sandbox_agent_inputs | null;
+    /**
+     * The model the agent uses, as a model id from the inference catalog (for example `anthropic-claude-sonnet-4`). Empty uses the agent's default.
+     */
+    model?: string | null;
+    /**
+     * For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI Agents API session you created for this sandbox.
+     */
+    openaiSessionId?: string | null;
+    /**
+     * Which tools the agent may use without asking. Empty keeps the agent's default policy.
+     */
+    permissions?: Sandbox_agent_permissions | null;
+    /**
+     * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+     */
+    runtimeConfig?: Sandbox_agent_runtime_config | null;
+    /**
+     * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+     */
+    secrets?: Sandbox_agent_secrets | null;
+    /**
+     * Inline skills installed into the agent's workspace at boot.
+     */
+    skills?: Sandbox_agent_skill[] | null;
+    /**
+     * Standing instructions given to the agent at session start.
+     */
+    systemPrompt?: string | null;
+    /**
+     * MCP servers and DigitalOcean tool catalogs available to the agent.
+     */
+    tools?: Sandbox_agent_tool[] | null;
+}
+/**
+ * The repository a `crewai` or `langgraph` agent runs.
+ */
+export interface Sandbox_agent_framework extends AdditionalDataHolder, Parsable {
+    /**
+     * For harness `crewai` only. The `module:attr` naming the Crew, when the checkout has no `crewai.json`.
+     */
+    object?: string | null;
+    /**
+     * The full `https://github.com/` clone URL.
+     */
+    repo?: string | null;
+    /**
+     * The exact 40-character commit to check out. Branch and tag names are refused.
+     */
+    repoSha?: string | null;
+    /**
+     * Optional. The repository directory that holds the agent.
+     */
+    subdir?: string | null;
+}
+/**
+ * The kickoff inputs of a `crewai` agent.
+ */
+export interface Sandbox_agent_inputs extends AdditionalDataHolder, Parsable {
+    /**
+     * Inputs merged under every turn.
+     */
+    defaults?: Sandbox_agent_inputs_defaults | null;
+    /**
+     * The input a turn's text fills. Required with `schema`.
+     */
+    promptKey?: string | null;
+    /**
+     * The inputs the Crew reads, by name. When set, a turn may carry only these.
+     */
+    schema?: Sandbox_agent_inputs_schema | null;
+}
+/**
+ * Inputs merged under every turn.
+ */
+export interface Sandbox_agent_inputs_defaults extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The inputs the Crew reads, by name. When set, a turn may carry only these.
+ */
+export interface Sandbox_agent_inputs_schema extends AdditionalDataHolder, Parsable {
+}
+/**
+ * One rule of the agent's tool-permission policy.
+ */
+export interface Sandbox_agent_permission_rule extends AdditionalDataHolder, Parsable {
+    /**
+     * What to do for a matching tool call: `allow`, `ask` or `deny`.
+     */
+    action?: string | null;
+    /**
+     * How strictly the agent enforces the rule: `strict` or `best-effort`. Empty means `strict`.
+     */
+    enforcement?: string | null;
+    /**
+     * Optional argument matchers: argument name to a glob of its value.
+     */
+    match?: Sandbox_agent_permission_rule_match | null;
+    /**
+     * The tool, for example `bash` or `file.read`.
+     */
+    tool?: string | null;
+}
+/**
+ * Optional argument matchers: argument name to a glob of its value.
+ */
+export interface Sandbox_agent_permission_rule_match extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The agent's tool-permission policy.
+ */
+export interface Sandbox_agent_permissions extends AdditionalDataHolder, Parsable {
+    /**
+     * What the agent does for a tool no rule matches: `allow`, `ask` or `deny`.
+     */
+    defaultEscaped?: string | null;
+    /**
+     * Rules for specific tools. The first rule that matches a tool call applies.
+     */
+    rules?: Sandbox_agent_permission_rule[] | null;
+}
+/**
+ * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+ */
+export interface Sandbox_agent_runtime_config extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+ */
+export interface Sandbox_agent_secrets extends AdditionalDataHolder, Parsable {
+}
+/**
+ * An inline skill installed for the agent.
+ */
+export interface Sandbox_agent_skill extends AdditionalDataHolder, Parsable {
+    /**
+     * Optional list of tool names this skill is allowed to invoke.
+     */
+    allowedTools?: string[] | null;
+    /**
+     * Short description of when the agent should use the skill.
+     */
+    description?: string | null;
+    /**
+     * Full markdown instructions for the skill.
+     */
+    instructions?: string | null;
+    /**
+     * Optional SPDX license identifier.
+     */
+    license?: string | null;
+    /**
+     * Optional key-value metadata for the skill.
+     */
+    metadata?: Sandbox_agent_skill_metadata | null;
+    /**
+     * Skill name (lowercase letters, digits and hyphens).
+     */
+    name?: string | null;
+}
+/**
+ * Optional key-value metadata for the skill.
+ */
+export interface Sandbox_agent_skill_metadata extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Either a DigitalOcean catalog ref (when `url` is empty, for example `name=do.actions`) or an inline MCP server (when `url` is set).
+ */
+export interface Sandbox_agent_tool extends AdditionalDataHolder, Parsable {
+    /**
+     * Inline MCP servers only. Authentication header sent to `url`.
+     */
+    auth?: Sandbox_agent_tool_auth | null;
+    /**
+     * Name of an inline MCP server, or a DigitalOcean catalog ref (for example `do.actions`).
+     */
+    name?: string | null;
+    /**
+     * Catalog refs only. Tool names to preload into the agent's context.
+     */
+    preloadTools?: string[] | null;
+    /**
+     * Tool names or toolbelt refs to expose from this server. Empty exposes every tool the server offers.
+     */
+    tools?: string[] | null;
+    /**
+     * HTTPS URL of an inline MCP server. Omit for a catalog ref.
+     */
+    url?: string | null;
+}
+/**
+ * The authentication header for an inline MCP server.
+ */
+export interface Sandbox_agent_tool_auth extends AdditionalDataHolder, Parsable {
+    /**
+     * HTTP header name (for example `Authorization`).
+     */
+    header?: string | null;
+    /**
+     * Name of a secret declared in `agent.secrets` or `env_vars`.
+     */
+    secret?: string | null;
+}
+/**
  * A command running in a sandbox.
  */
 export interface Sandbox_command extends AdditionalDataHolder, Parsable {
@@ -61848,6 +62516,10 @@ export interface Sandbox_command_stdin extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_create extends AdditionalDataHolder, Parsable {
     /**
+     * Create the sandbox with a managed coding agent already running in it. The template must be one that carries the agent (for example `coding-claude-code` for harness `claude-code`). `env_vars` are given to the agent as secrets. May be combined with `workspace_id`. Cannot be combined with `restore_from_snapshot_id` or `mounts`. Omit it for a sandbox without an agent.
+     */
+    agent?: Sandbox_agent | null;
+    /**
      * Let the sandbox reach the internet. When unset or true and `network` is omitted, egress is unrestricted. When false and `network` is omitted, the sandbox can reach only the platform file-transfer host. It cannot be false when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is set.
      */
     allowInternetAccess?: boolean | null;
@@ -61860,7 +62532,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     ingressPorts?: number[] | null;
     /**
-     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.
+     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id` or `agent`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.
      */
     mounts?: Sandbox_mount[] | null;
     /**
@@ -61868,7 +62540,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     network?: Sandbox_network | null;
     /**
-     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment. Cannot be combined with `agent`, `workspace_id`, or `mounts`. A snapshot of a sandbox created with an agent cannot be restored (`FAILED_PRECONDITION`); those snapshots are for rollback only.
      */
     restoreFromSnapshotId?: string | null;
     /**
@@ -61968,6 +62640,27 @@ export interface Sandbox_exec_resize extends AdditionalDataHolder, Parsable {
     rows?: number | null;
 }
 /**
+ * A running PTY exec started with `keep_alive`.
+ */
+export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
+    /**
+     * The argv the exec was started with.
+     */
+    argv?: string[] | null;
+    /**
+     * The ID of the keep-alive exec.
+     */
+    execId?: string | null;
+    /**
+     * When the exec started.
+     */
+    startedAt?: Date | null;
+    /**
+     * Working directory of the exec.
+     */
+    workdir?: string | null;
+}
+/**
  * The body of a start-sandbox-exec request.
  */
 export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
@@ -61979,6 +62672,10 @@ export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
      * Environment variables for the exec.
      */
     envVars?: Sandbox_exec_start_env_vars | null;
+    /**
+     * When true (requires `pty`), closing the stream detaches instead of ending the PTY. Reattach with `GET .../exec/{exec_id}/stream`; end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the PTY's lifetime (at most 4 hours); zero means 4 hours. The PTY keeps its slot against the per-sandbox PTY limit until it ends.
+     */
+    keepAlive?: boolean | null;
     /**
      * When true, stdin stays open for later stdin writes after the start stream half-closes.
      */
@@ -75466,6 +76163,19 @@ export function serializeExport_options_filters(writer: SerializationWriter, exp
 }
 /**
  * Serializes information the current object
+ * @param File_change_event The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_change_event(writer: SerializationWriter, file_change_event: Partial<File_change_event> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_change_event || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", file_change_event.name);
+    writer.writeEnumValue<File_event_type>("type", file_change_event.type);
+    writer.writeAdditionalData(file_change_event.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param File_download The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -75606,6 +76316,42 @@ export function serializeFile_upload_part_urls(writer: SerializationWriter, file
     if (!file_upload_part_urls || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<number>("part_numbers", file_upload_part_urls.partNumbers);
     writer.writeAdditionalData(file_upload_part_urls.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_event The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_event(writer: SerializationWriter, file_watch_event: Partial<File_watch_event> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_event || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<File_change_event>("change", file_watch_event.change, serializeFile_change_event);
+    writer.writeObjectValue<File_watch_keepalive>("keepalive", file_watch_event.keepalive, serializeFile_watch_keepalive);
+    writer.writeObjectValue<File_watch_started>("started", file_watch_event.started, serializeFile_watch_started);
+    writer.writeAdditionalData(file_watch_event.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_keepalive The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_keepalive(writer: SerializationWriter, file_watch_keepalive: Partial<File_watch_keepalive> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_keepalive || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(file_watch_keepalive.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_started The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_started(writer: SerializationWriter, file_watch_started: Partial<File_watch_started> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_started || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(file_watch_started.additionalData);
 }
 /**
  * Serializes information the current object
@@ -81842,6 +82588,197 @@ export function serializeSandbox(writer: SerializationWriter, sandbox: Partial<S
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent(writer: SerializationWriter, sandbox_agent: Partial<Sandbox_agent> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_framework>("framework", sandbox_agent.framework, serializeSandbox_agent_framework);
+    writer.writeStringValue("harness", sandbox_agent.harness);
+    writer.writeObjectValue<Sandbox_agent_inputs>("inputs", sandbox_agent.inputs, serializeSandbox_agent_inputs);
+    writer.writeStringValue("model", sandbox_agent.model);
+    writer.writeStringValue("openai_session_id", sandbox_agent.openaiSessionId);
+    writer.writeObjectValue<Sandbox_agent_permissions>("permissions", sandbox_agent.permissions, serializeSandbox_agent_permissions);
+    writer.writeObjectValue<Sandbox_agent_runtime_config>("runtime_config", sandbox_agent.runtimeConfig, serializeSandbox_agent_runtime_config);
+    writer.writeObjectValue<Sandbox_agent_secrets>("secrets", sandbox_agent.secrets, serializeSandbox_agent_secrets);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_skill>("skills", sandbox_agent.skills, serializeSandbox_agent_skill);
+    writer.writeStringValue("system_prompt", sandbox_agent.systemPrompt);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_tool>("tools", sandbox_agent.tools, serializeSandbox_agent_tool);
+    writer.writeAdditionalData(sandbox_agent.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_framework The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_framework(writer: SerializationWriter, sandbox_agent_framework: Partial<Sandbox_agent_framework> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_framework || isSerializingDerivedType) { return; }
+    writer.writeStringValue("object", sandbox_agent_framework.object);
+    writer.writeStringValue("repo", sandbox_agent_framework.repo);
+    writer.writeStringValue("repo_sha", sandbox_agent_framework.repoSha);
+    writer.writeStringValue("subdir", sandbox_agent_framework.subdir);
+    writer.writeAdditionalData(sandbox_agent_framework.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs(writer: SerializationWriter, sandbox_agent_inputs: Partial<Sandbox_agent_inputs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_inputs_defaults>("defaults", sandbox_agent_inputs.defaults, serializeSandbox_agent_inputs_defaults);
+    writer.writeStringValue("prompt_key", sandbox_agent_inputs.promptKey);
+    writer.writeObjectValue<Sandbox_agent_inputs_schema>("schema", sandbox_agent_inputs.schema, serializeSandbox_agent_inputs_schema);
+    writer.writeAdditionalData(sandbox_agent_inputs.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs_defaults The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs_defaults(writer: SerializationWriter, sandbox_agent_inputs_defaults: Partial<Sandbox_agent_inputs_defaults> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs_defaults || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_inputs_defaults.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs_schema The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs_schema(writer: SerializationWriter, sandbox_agent_inputs_schema: Partial<Sandbox_agent_inputs_schema> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs_schema || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_inputs_schema.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permission_rule The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permission_rule(writer: SerializationWriter, sandbox_agent_permission_rule: Partial<Sandbox_agent_permission_rule> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permission_rule || isSerializingDerivedType) { return; }
+    writer.writeStringValue("action", sandbox_agent_permission_rule.action);
+    writer.writeStringValue("enforcement", sandbox_agent_permission_rule.enforcement);
+    writer.writeObjectValue<Sandbox_agent_permission_rule_match>("match", sandbox_agent_permission_rule.match, serializeSandbox_agent_permission_rule_match);
+    writer.writeStringValue("tool", sandbox_agent_permission_rule.tool);
+    writer.writeAdditionalData(sandbox_agent_permission_rule.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permission_rule_match The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permission_rule_match(writer: SerializationWriter, sandbox_agent_permission_rule_match: Partial<Sandbox_agent_permission_rule_match> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permission_rule_match || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_permission_rule_match.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permissions The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permissions(writer: SerializationWriter, sandbox_agent_permissions: Partial<Sandbox_agent_permissions> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permissions || isSerializingDerivedType) { return; }
+    writer.writeStringValue("default", sandbox_agent_permissions.defaultEscaped);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_permission_rule>("rules", sandbox_agent_permissions.rules, serializeSandbox_agent_permission_rule);
+    writer.writeAdditionalData(sandbox_agent_permissions.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_runtime_config The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_runtime_config(writer: SerializationWriter, sandbox_agent_runtime_config: Partial<Sandbox_agent_runtime_config> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_runtime_config || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_runtime_config.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_secrets The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_secrets(writer: SerializationWriter, sandbox_agent_secrets: Partial<Sandbox_agent_secrets> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_secrets || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_secrets.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_skill The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_skill(writer: SerializationWriter, sandbox_agent_skill: Partial<Sandbox_agent_skill> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_skill || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("allowed_tools", sandbox_agent_skill.allowedTools);
+    writer.writeStringValue("description", sandbox_agent_skill.description);
+    writer.writeStringValue("instructions", sandbox_agent_skill.instructions);
+    writer.writeStringValue("license", sandbox_agent_skill.license);
+    writer.writeObjectValue<Sandbox_agent_skill_metadata>("metadata", sandbox_agent_skill.metadata, serializeSandbox_agent_skill_metadata);
+    writer.writeStringValue("name", sandbox_agent_skill.name);
+    writer.writeAdditionalData(sandbox_agent_skill.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_skill_metadata The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_skill_metadata(writer: SerializationWriter, sandbox_agent_skill_metadata: Partial<Sandbox_agent_skill_metadata> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_skill_metadata || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_skill_metadata.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_tool The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_tool(writer: SerializationWriter, sandbox_agent_tool: Partial<Sandbox_agent_tool> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_tool || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_tool_auth>("auth", sandbox_agent_tool.auth, serializeSandbox_agent_tool_auth);
+    writer.writeStringValue("name", sandbox_agent_tool.name);
+    writer.writeCollectionOfPrimitiveValues<string>("preload_tools", sandbox_agent_tool.preloadTools);
+    writer.writeCollectionOfPrimitiveValues<string>("tools", sandbox_agent_tool.tools);
+    writer.writeStringValue("url", sandbox_agent_tool.url);
+    writer.writeAdditionalData(sandbox_agent_tool.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_tool_auth The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_tool_auth(writer: SerializationWriter, sandbox_agent_tool_auth: Partial<Sandbox_agent_tool_auth> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_tool_auth || isSerializingDerivedType) { return; }
+    writer.writeStringValue("header", sandbox_agent_tool_auth.header);
+    writer.writeStringValue("secret", sandbox_agent_tool_auth.secret);
+    writer.writeAdditionalData(sandbox_agent_tool_auth.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_command The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -81965,6 +82902,7 @@ export function serializeSandbox_command_stdin(writer: SerializationWriter, sand
 // @ts-ignore
 export function serializeSandbox_create(writer: SerializationWriter, sandbox_create: Partial<Sandbox_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sandbox_create || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent>("agent", sandbox_create.agent, serializeSandbox_agent);
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
     writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
@@ -82059,6 +82997,17 @@ export function serializeSandbox_exec_resize(writer: SerializationWriter, sandbo
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_exec_session The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_exec_session(writer: SerializationWriter, sandbox_exec_session: Partial<Sandbox_exec_session> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_exec_session || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_exec_session.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_exec_start The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -82067,6 +83016,7 @@ export function serializeSandbox_exec_start(writer: SerializationWriter, sandbox
     if (!sandbox_exec_start || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<string>("argv", sandbox_exec_start.argv);
     writer.writeObjectValue<Sandbox_exec_start_env_vars>("env_vars", sandbox_exec_start.envVars, serializeSandbox_exec_start_env_vars);
+    writer.writeBooleanValue("keep_alive", sandbox_exec_start.keepAlive);
     writer.writeBooleanValue("keep_stdin_open", sandbox_exec_start.keepStdinOpen);
     writer.writeObjectValue<Sandbox_exec_pty>("pty", sandbox_exec_start.pty, serializeSandbox_exec_pty);
     writer.writeByteArrayValue("stdin", sandbox_exec_start.stdin);
@@ -92638,6 +93588,17 @@ export const File_entry_typeObject = {
     FILE_ENTRY_TYPE_FILE: "FILE_ENTRY_TYPE_FILE",
     FILE_ENTRY_TYPE_DIRECTORY: "FILE_ENTRY_TYPE_DIRECTORY",
     FILE_ENTRY_TYPE_SYMLINK: "FILE_ENTRY_TYPE_SYMLINK",
+} as const;
+/**
+ * What happened to a path under a watched directory.
+ */
+export const File_event_typeObject = {
+    FILE_EVENT_TYPE_UNSPECIFIED: "FILE_EVENT_TYPE_UNSPECIFIED",
+    FILE_EVENT_TYPE_CREATE: "FILE_EVENT_TYPE_CREATE",
+    FILE_EVENT_TYPE_WRITE: "FILE_EVENT_TYPE_WRITE",
+    FILE_EVENT_TYPE_REMOVE: "FILE_EVENT_TYPE_REMOVE",
+    FILE_EVENT_TYPE_RENAME: "FILE_EVENT_TYPE_RENAME",
+    FILE_EVENT_TYPE_CHMOD: "FILE_EVENT_TYPE_CHMOD",
 } as const;
 /**
  * The action to be taken when traffic matches the rule. This may be one of `allow` or `deny`. For backward compatibility, this field is optional. When not set, it defaults to `allow`.

@@ -17,6 +17,7 @@ import {
 } from "./harnessStream.js";
 import { readSseFrames } from "./sseFrames.js";
 import { EventsRequestBuilderUriTemplate } from "../v2/harnessRuntime/sessions/item/events/index.js";
+import { EventsRequestBuilderUriTemplate as SandboxAgentEventsUriTemplate } from "../v2/sandboxes/item/agent/events/index.js";
 
 /** One event off the stream. */
 export interface SessionEvent {
@@ -36,8 +37,13 @@ export interface SessionEvent {
 
 /** Options for {@link streamSessionEvents}. */
 export interface SessionEventStreamOptions extends HarnessStreamOptions {
-    /** The session to attach to. */
+    /** The session to attach to. With {@link sandboxAgent} it is the sandbox id, which is also the session id. */
     sessionId: string;
+    /**
+     * Read the sandbox's agent route (`GET /v2/sandboxes/{id}/agent/events`) instead of the harness session route.
+     * Both carry the same event envelope and take the same query.
+     */
+    sandboxAgent?: boolean;
     /**
      * Live attach: the last event this caller has handled. The stream resumes
      * strictly after it. The replay lane reads `replayFrom` instead.
@@ -115,8 +121,8 @@ export async function* streamSessionEvents(
         try {
             const request = await prepareRequest(
                 HttpMethod.GET,
-                EventsRequestBuilderUriTemplate,
-                { session_id: options.sessionId },
+                options.sandboxAgent ? SandboxAgentEventsUriTemplate : EventsRequestBuilderUriTemplate,
+                options.sandboxAgent ? { sandbox_id: options.sessionId } : { session_id: options.sessionId },
                 live
                     ? { cursor, device_id: options.deviceId }
                     : {

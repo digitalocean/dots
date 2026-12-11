@@ -63,8 +63,7 @@
     "ts-node": "^10.9.2",
     "typedoc": "^0.28.7",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.37.0",
-    "yaml": "^2.8.0"
+    "typescript-eslint": "^8.37.0"
   },
   "dependencies": {
     "@azure/core-http": "^3.0.5",
@@ -72,6 +71,7 @@
     "@microsoft/kiota-bundle": "^1.0.0-preview.114",
     "@microsoft/kiota-http-fetchlibrary": "^1.0.0-preview.114",
     "dotenv": "^17.2.0",
-    "uuid": "^11.1.0"
+    "uuid": "^11.1.0",
+    "yaml": "^2.8.0"
   }
 }

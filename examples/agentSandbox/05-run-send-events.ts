@@ -1,5 +1,5 @@
 /**
- * box.run, box.send and box.events: talk to the agent in the session.
+ * box.agent.run, send and events: talk to the agent (`/v2/sandboxes/{id}/agent/runs` and `.../events`).
  *
  *   npx tsx examples/agentSandbox/05-run-send-events.ts
  *
@@ -25,8 +25,9 @@ const result = await box.agent.run("List the files in /workspace and say which t
 console.log(`\n${result.status}: ${result.usage?.tokensIn ?? 0} tokens in, ${result.usage?.tokensOut ?? 0} out`);
 if (result.error) console.log(`error ${result.error.code}: ${result.error.message}`);
 
-// send returns the run id without waiting. events() is the live stream: it reconnects on its own, and
-// leaving the loop disconnects. Attach first, then send, so no event is missed.
+// send returns the run id without waiting. events() is the live stream (an SSE stream): it reconnects on its
+// own, drops events it has already delivered (delivery is at-least-once, de-duplicated by event id), and ignores
+// keepalives. Leaving the loop disconnects. Attach first, then send, so no event is missed.
 const stop = new AbortController();
 const events = box.agent.events({ signal: stop.signal });
 const first = events.next(); // opens the stream
@@ -42,4 +43,5 @@ while (!event.done) {
 }
 stop.abort();
 
-// Approvals, checkpoints, forks and cancel are on box.agent (see examples/harness-runtime).
+// history() is a finished replay (`replay_only`), cancel() stops a run, and approve/reject/defer answer approval
+// requests: see 10-approvals.ts and 11-agent-option.ts.

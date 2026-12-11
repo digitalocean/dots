@@ -10,6 +10,7 @@
 import { HarnessStreamError, HttpMethod, openStream, prepareRequest, } from "./harnessStream.js";
 import { readSseFrames } from "./sseFrames.js";
 import { EventsRequestBuilderUriTemplate } from "../v2/harnessRuntime/sessions/item/events/index.js";
+import { EventsRequestBuilderUriTemplate as SandboxAgentEventsUriTemplate } from "../v2/sandboxes/item/agent/events/index.js";
 /** How many event ids to remember when discarding duplicates. */
 const SEEN_EVENT_LIMIT = 4096;
 const MAX_RETRY_DELAY_MS = 15000;
@@ -51,7 +52,7 @@ export async function* streamSessionEvents(options) {
         let retryAfterMs;
         let rolledBack = false;
         try {
-            const request = await prepareRequest(HttpMethod.GET, EventsRequestBuilderUriTemplate, { session_id: options.sessionId }, live
+            const request = await prepareRequest(HttpMethod.GET, options.sandboxAgent ? SandboxAgentEventsUriTemplate : EventsRequestBuilderUriTemplate, options.sandboxAgent ? { sandbox_id: options.sessionId } : { session_id: options.sessionId }, live
                 ? { cursor, device_id: options.deviceId }
                 : {
                     replay_from: options.replayFrom ?? cursor,

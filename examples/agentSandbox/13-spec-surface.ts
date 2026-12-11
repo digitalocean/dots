@@ -1,5 +1,5 @@
 /**
- * The Agent Sandbox spec's shape: Agent, Permissions, Bash, Secret-free egress, `box.agent.run`, `box.exec`.
+ * The Agent Sandbox spec's shape: Agent, Permissions, Bash, egress, `box.agent.run`, `box.exec`.
  *
  *   OPENAI_API_KEY=... npx tsx examples/agentSandbox/13-spec-surface.ts
  *
@@ -15,7 +15,7 @@ if (!key) throw new Error("Set OPENAI_API_KEY");
 
 await using sbx = await Sandbox.create({
     image: Image.coding(),
-    egress: ["github.com", "api.openai.com"], // once set, every other host is blocked
+    egress: ["github.com", "api.openai.com"], // sent as network.allow_hosts: every other host is blocked
     agent: new Agent("opencode", {
         secrets: { OPENAI_API_KEY: key },
         // allow, ask, then deny: a deny always wins
@@ -24,14 +24,14 @@ await using sbx = await Sandbox.create({
 });
 
 // The agent is a property: sbx.agent.run, sbx.agent.events, sbx.agent.approve(id). Calling sbx.agent() gives the same handle.
-// exec runs as the agent user, so the agent can write what the clone creates.
-await sbx.exec("git clone https://github.com/digitalocean/dots /workspace/app", { check: true });
+// exec runs as root: run it as the agent user so the agent can write what the clone creates.
+await sbx.exec(["runuser", "-u", "agent", "--", "git", "clone", "https://github.com/digitalocean/dots", "/workspace/app"], { check: true });
 await sbx.agent.run("Create a file hello.txt in /workspace/app with one line of text, then run git status.", {
     onText: (t) => process.stdout.write(t),
     onApproval: (req) => (req.tool === "bash" ? req.approve() : req.reject("not allowed")), // `tool` is the tool the agent wants
 });
 
-// exec is buffered on an agent sandbox: execStream is refused (see 03-exec.ts).
-const build = await sbx.exec("git status && git log --oneline | head -5", { cwd: "/workspace/app" });
-process.stdout.write(build.stdout);
-console.log("exit", build.exitCode, "ok", build.ok);
+// execStream streams the output of a command as it arrives (see 03-exec.ts).
+const build = sbx.execStream("git status && git log --oneline | head -5", { cwd: "/workspace/app" });
+for await (const chunk of build) process.stdout.write(chunk.text);
+console.log("exit", build.result?.exitCode, "ok", build.result?.ok);

@@ -72,7 +72,16 @@ describe("Idempotency-Key", () => {
         expect(keys[1]).toBe("w");
     });
 
-    it("an agent create refuses an idempotency key", async () => {
-        await expect(Sandbox.create({ ...OPTS, agent: { harness: "opencode" }, idempotencyKey: "k" } as never)).rejects.toThrow();
+    it("an agent create sends the key like any create", async () => {
+        const keys: (string | undefined)[] = [];
+        nock(API)
+            .post("/v2/sandboxes")
+            .reply(function () {
+                keys.push(this.req.headers["idempotency-key"] as string | undefined);
+                return [201, { sandbox: { ...sandboxInfo, template: "coding-claude-code" } }];
+            });
+        nock(API).get("/v2/sandboxes/sb-1").reply(200, { sandbox: { ...sandboxInfo, template: "coding-claude-code" } });
+        await Sandbox.create({ ...OPTS, agent: { harness: "claude-code" }, idempotencyKey: "k" } as never);
+        expect(keys).toEqual(["k"]);
     });
 });

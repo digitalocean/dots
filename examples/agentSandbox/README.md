@@ -1,15 +1,25 @@
 # Agent sandbox examples
 
-`Sandbox.create({ agent })` (or `Sandbox.create({ manifest })`) in `@digitalocean/dots/sandbox` creates an agent session through the
-**harness API** and returns an `AgentSandbox` (`kind: "session"`, with `sessionId` and `sandboxId`).
-`Sandbox.create()` with no manifest is a bare sandbox on the sandbox API, covered in the
+`Sandbox.create({ agent })` (or `Sandbox.create({ manifest })`) in `@digitalocean/dots/sandbox` creates a sandbox with an
+agent (`POST /v2/sandboxes` with an `agent` object) and returns an `AgentSandbox` (`kind: "session"`). The sandbox id is
+also the agent session id (`sessionId`). `Sandbox.create()` with no agent is a bare sandbox, covered in the
 [sandbox examples](../sandbox/README.md).
 
-On an `AgentSandbox`, `box.exec`, `pause`, `resume` and `kill` are mapped to the **harness API**, and `box.agent.<call>`
-(`run`, `send`, `events`, `checkpoint`, `fork`, `destroy`) is the harness API itself. The sandbox API is never called.
-`box.exec` runs as the `agent` user by default (the user the agent runs as), so files it creates, such as a `git clone`,
-are writable by the agent; `user: "root"` runs it as root.
+An `AgentSandbox` is a bare sandbox plus an agent. Every sandbox call (`exec`, `execStream`, `files`, `commands`,
+`processes`, `spawn`, `pause`, `resume`, `createSnapshot`, `rollback`, `fork`, `getInfo`, `isRunning`, `expose`, `kill`) is the
+bare sandbox call, with env, stdin and streaming. `box.agent.<call>` (`run`, `send`, `events`, `history`, `cancel`,
+`approve`, `reject`, `defer`) uses `/v2/sandboxes/{id}/agent/...`. Triggers, saved agent configs and
+`Sandbox.list({ kind: "session" })` stay on the Harness API.
+`box.exec` runs as root, like a bare sandbox; wrap the command in `runuser -u agent --` for files the agent must write.
 A bare `Sandbox` has no agent: calls on its `agent` reject with `UnsupportedError`.
+
+The `agent` object takes `harness`, `model`, `permissions`, `secrets`, `system_prompt`, `skills` and `tools` (a
+`manifest` can set all of them). The template must carry the agent, so it defaults to `coding-<harness>`
+(for example `coding-claude-code`). `agent` combines with `workspaceId`, but not with `restoreFromSnapshotId` or `mounts`.
+A snapshot of an agent sandbox cannot be restored into a new sandbox, only used for `rollback`.
+A `manifest` is split into the `agent` object and the create fields (`template`, `size_slug`, `env` as `env_vars`, `egress` or
+`network`, `workspace_id`, `ingress_ports`). A manifest key with no home in the create body throws `UnsupportedError`
+naming the key. `name` and `manageModelAccessKey` are not supported (the sandbox API has neither).
 
 Set up the same way as the [sandbox examples](../sandbox/README.md#set-up): Node.js 20.10 or later,
 `npm install`, and
@@ -27,19 +37,19 @@ on a DigitalOcean model.
 
 | Script | Calls shown |
 | --- | --- |
-| [`01-create.ts`](01-create.ts) | `Sandbox.create({ manifest })`: YAML or object, `name`, `wait`, `timeoutMs`, `manageModelAccessKey`, and what it refuses |
+| [`01-create.ts`](01-create.ts) | `Sandbox.create({ manifest })`: YAML or object, `wait`, `timeoutMs`, and what it refuses |
 | [`02-get-session.ts`](02-get-session.ts) | `Sandbox.getSession(id)`, and how it differs from `get` and `connect` |
-| [`03-exec.ts`](03-exec.ts) | `box.exec` (mapped to the harness exec): string vs argv, `cwd`, `timeout`, `check`, `user`, the refused options, and `box.agent.exec` with `env` and `stdin` |
-| [`04-files.ts`](04-files.ts) | `box.files` is refused; `box.agent.files` (harness API): `copyFromLocal`, `copyToLocal` |
+| [`03-exec.ts`](03-exec.ts) | `box.exec`: string vs argv, `cwd`, `timeout`, `check`, `env`, `stdin`, streamed output with `onStdout` and `execStream` |
+| [`04-files.ts`](04-files.ts) | `box.files`: `makeDir`, `upload`, `list`, `download`, `remove` |
 | [`05-run-send-events.ts`](05-run-send-events.ts) | `box.agent.run`, `box.agent.send`, `box.agent.events` (starts the agent, which uses inference) |
-| [`06-spawn.ts`](06-spawn.ts) | `box.agent.spawn` (harness API): a background server and live stdin; `box.spawn` and `box.processes` are refused |
-| [`07-lifecycle.ts`](07-lifecycle.ts) | `pause` and `resume` (the harness session's), `box.agent.refresh`; `kill` (true, then false), which destroys the session; `await using` |
-| [`08-errors.ts`](08-errors.ts) | the sandbox error classes for harness failures, `UnsupportedError`, refused options and refused members |
+| [`06-spawn.ts`](06-spawn.ts) | `box.spawn` and `box.processes`: a background server and live stdin |
+| [`07-lifecycle.ts`](07-lifecycle.ts) | `pause`, `resume`, `getInfo`, `createSnapshot` and `rollback`; `kill` (true, then false); `await using` |
+| [`08-errors.ts`](08-errors.ts) | the sandbox error classes, `UnsupportedError`, refused options and manifest keys, and agent calls on a box with no agent |
 | [`09-client.ts`](09-client.ts) | `SandboxClient`: bind the token once |
-| [`10-approvals.ts`](10-approvals.ts) | human in the loop: `onApproval` on `run` (you answer on the terminal), and `events` with `box.agent.approve` (a policy answers from code) |
+| [`10-approvals.ts`](10-approvals.ts) | human in the loop: `onApproval` on `run` (you answer on the terminal), and `events` with `box.agent.resolveApproval` (a policy answers from code) |
 | [`11-agent-option.ts`](11-agent-option.ts) | `Sandbox.create({ agent: new Agent(harness, { model, env, secrets, permissions }) })` instead of a manifest (or the plain object), and `box.agent`: `run`, `send`, `history`, `cancel` |
-| [`12-triggers.ts`](12-triggers.ts) | `Sandbox.trigger({ agent \| manifest, cron \| webhook })` for a fresh session per run, and `box.trigger({ ..., pause })` bound to a session |
-| [`13-spec-surface.ts`](13-spec-surface.ts) | the spec's shape: `Image`, `egress`, `Permissions` + `Bash`, `box.agent.run` as a property with `onApproval`, and `box.exec` |
+| [`12-triggers.ts`](12-triggers.ts) | `Sandbox.trigger({ agent \| manifest, cron \| webhook })` for a fresh session per run, and `box.trigger({ ..., pause })` bound to an agent sandbox (Harness API) |
+| [`13-spec-surface.ts`](13-spec-surface.ts) | the spec's shape: `Image`, `egress`, `Permissions` + `Bash`, `box.agent.run` as a property with `onApproval`, and `box.execStream` |
 
 ```shell
 npx tsx examples/agentSandbox/01-create.ts
@@ -57,10 +67,10 @@ npx tsx examples/agentSandbox/01-create.ts
 
 [`08-errors.ts`](08-errors.ts) shows the `UnsupportedError`.
 
-## What is on `box.agent` only
+## What is on `box.agent`
 
-- `box.agent.spawn(cmd, { stdin: true })` for live stdin (enabled team by team). `box.spawn` and `box.exec.start` are refused.
-- `box.agent.files` (`upload`, `download`, `copyFromLocal`, `copyToLocal`) is the harness files API. `box.files` is refused.
-- `box.agent.exec` takes `env` and `stdin`, which `box.exec` refuses, and returns the harness result.
-- Approvals, checkpoints, forks, cancel and port forwarding are on `box.agent`
-  (see [examples/harness-runtime](../harness-runtime/README.md)).
+`run`, `send`, `events`, `history`, `cancel`, `approve`, `reject`, `defer`, `onApproval` and `resolveApproval`. Events are
+at-least-once: the SDK drops an event id it has seen and ignores `: keepalive` lines. Checkpoints, in-place config updates and
+port forwarding of the old harness session API are not on `box.agent`: use `createSnapshot`/`rollback`/`fork`, a new sandbox,
+and `box.expose(port)` (see [examples/sandbox](../sandbox/README.md)). The harness examples in
+[examples/harness-runtime](../harness-runtime/README.md) still use the Harness API directly.

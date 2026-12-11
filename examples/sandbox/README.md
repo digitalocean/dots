@@ -77,7 +77,7 @@ npx tsx check.ts && rm check.ts
 | [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
 | [`25-preview-url.ts`](25-preview-url.ts) | `ingressPorts` and `sandbox.expose(port)`: open a web server in the sandbox through its HTTPS preview URL |
 | [`27-idempotency.ts`](27-idempotency.ts) | `idempotencyKey`: a retried create or fork returns the first result; a different body with the same key fails with 422 |
-| [`26-agent-session.ts`](26-agent-session.ts) | `Sandbox.create({ manifest })`: an agent session (harness API) next to a bare sandbox (sandbox API), and the calls each blocks |
+| [`26-agent-session.ts`](26-agent-session.ts) | `Sandbox.create({ manifest })`: an agent sandbox next to a bare sandbox, the same sandbox calls on both, and `box.agent` |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts

@@ -31,16 +31,15 @@ const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const sandboxInfo = (id = "sb-1") => ({ sandbox_id: id, template: "coding-base", state: "SANDBOX_STATE_RUNNING", size_slug: "mars-2vcpu-4gb" });
-const sessionInfo = (id = "s1") => ({ session_id: id, sandbox_id: "sb-9", status: "SESSION_STATUS_READY", config_id: "6f1f0d3e-0000-4000-8000-000000000009" });
 const CRON = { trigger: { trigger_id: "t1", kind: "cron", name: "n", cron: { cron_expr: "0 9 * * 1-5", timezone: "UTC" } } };
 
-async function createdManifest(opts: Record<string, unknown>): Promise<Record<string, unknown>> {
+/** The body of the `POST /v2/sandboxes` that `Sandbox.create` sends. */
+async function createdBody(opts: Record<string, unknown>): Promise<Record<string, unknown>> {
     let body: Record<string, unknown> = {};
     api()
-        .post("/v2/harness-runtime/sessions", (b) => ((body = b), true))
-        .query(true)
-        .reply(201, { session: sessionInfo() });
-    await Sandbox.create({ ...OPTS, ...opts } as never);
+        .post("/v2/sandboxes", (b) => ((body = b), true))
+        .reply(201, { sandbox: sandboxInfo() });
+    await Sandbox.create({ ...OPTS, wait: false, ...opts } as never);
     return body;
 }
 
@@ -73,11 +72,11 @@ describe("Agent Sandbox spec surface", () => {
     });
 
     describe("Sandbox.create({ agent, image, egress, secrets })", () => {
-        it("puts the sandbox layer and a Permissions object on the manifest", async () => {
-            const body = await createdManifest({
+        it("puts the sandbox layer and a Permissions object in the create body", async () => {
+            const body = await createdBody({
                 image: "acme/tools",
                 egress: ["github.com", "api.anthropic.com"],
-                secrets: { GITHUB_TOKEN: "ghp", SPARE: new Secret("v") },
+                secrets: { GITHUB_TOKEN: "ghp", SPARE: new Secret("v", { url: "https://api.example.com/" }) },
                 agent: new Agent("opencode", {
                     model: "m",
                     secrets: { OPENAI_API_KEY: "k" },
@@ -85,30 +84,37 @@ describe("Agent Sandbox spec surface", () => {
                 }),
             });
             expect(body).toEqual({
-                harness: "opencode",
-                env: { HARNESS_INFERENCE_MODEL: "m" },
-                secrets: { OPENAI_API_KEY: "k", GITHUB_TOKEN: "ghp", SPARE: "v" },
-                permissions: { default: "ask", rules: [{ tool: "bash", match: { command: "git *" }, action: "allow" }] },
                 template: "acme/tools",
-                egress: ["github.com", "api.anthropic.com"],
+                size_slug: "mars-2vcpu-4gb",
+                network: { allow_hosts: ["github.com", "api.anthropic.com"] },
+                agent: {
+                    harness: "opencode",
+                    model: "m",
+                    secrets: { OPENAI_API_KEY: { value: "k" }, GITHUB_TOKEN: { value: "ghp" }, SPARE: { value: "v", url: "https://api.example.com/" } },
+                    permissions: { default: "ask", rules: [{ tool: "bash", match: { command: "git *" }, action: "allow" }] },
+                },
             });
         });
 
-        it("takes Image.coding() as the default template, and the egress object forms", async () => {
-            const body = await createdManifest({ image: Image.coding(), egress: { allow: ["a.com"], allowIps: ["1.2.3.4"] }, agent: { harness: "opencode" } });
-            expect(body).toEqual({ harness: "opencode", egress: { allow_hosts: ["a.com"], allow_ips: ["1.2.3.4"] } });
-            expect(await createdManifest({ egress: "none", agent: { harness: "opencode" } })).toEqual({ harness: "opencode", egress: "none" });
-            expect(await createdManifest({ egress: [], agent: { harness: "opencode" } })).toEqual({ harness: "opencode", egress: [] });
+        it("takes Image.coding() as the default template, and the egress forms", async () => {
+            const body = await createdBody({ image: Image.coding(), egress: { allow: ["a.com"], allowIps: ["1.2.3.4"] }, agent: { harness: "opencode" } });
+            expect(body).toMatchObject({ template: "coding-opencode", network: { allow_hosts: ["a.com"], allow_ips: ["1.2.3.4"] } });
+            expect(await createdBody({ egress: "none", agent: { harness: "opencode" } })).toMatchObject({ allow_internet_access: false });
+            expect(await createdBody({ egress: [], agent: { harness: "opencode" } })).toMatchObject({ allow_internet_access: false });
         });
 
         it.each([
             ["a manifest with image", { manifest: { harness: "opencode" }, image: "x" }, SandboxError, /holds the whole spec/],
             ["a secret in both places", { agent: { harness: "opencode", secrets: { A: "1" } }, secrets: { A: "2" } }, SandboxError, /A is in both/],
             ["egress with both allow and allowHosts", { agent: { harness: "opencode" }, egress: { allow: [], allowHosts: [] } }, SandboxError, /not both/],
-            ["a host-bound secret", { agent: { harness: "opencode" }, secrets: { K: new Secret("v", { hosts: ["a.com"] }) } }, UnsupportedError, /bound to hosts/],
+            ["a host-bound secret", { agent: { harness: "opencode" }, secrets: { K: new Secret("v", { hosts: ["a.com"] }) } }, UnsupportedError, /bound to `hosts`/],
             ["an image with builder steps", { agent: { harness: "opencode" }, image: Image.coding().aptInstall("ffmpeg") }, UnsupportedError, /image builder/],
             ["a registry image that was not built", { agent: { harness: "opencode" }, image: Image.fromRegistry("r.io/a@sha256:1") }, UnsupportedError, /built first/],
             ["an environment that does not exist", { agent: { harness: "opencode" }, environment: "browser" }, UnsupportedError, /does not exist yet/],
+            ["a name", { agent: { harness: "opencode" }, name: "n" }, UnsupportedError, /no name field/],
+            ["manageModelAccessKey", { agent: { harness: "opencode" }, manageModelAccessKey: false }, UnsupportedError, /no managed inference key/],
+            ["a snapshot", { agent: { harness: "opencode" }, restoreFromSnapshotId: "s" }, SandboxError, /cannot be combined with `restoreFromSnapshotId`/],
+            ["a manifest key with no home", { manifest: { harness: "opencode", resources: { cpu: 2 } } }, UnsupportedError, /manifest key `resources`/],
             ["managed", { agent: { harness: "opencode" }, managed: true }, UnsupportedError, /no managed flag/],
             ["a profile", { agent: { harness: "opencode" }, profile: "p" }, UnsupportedError, /profiles are not built/],
             ["cpu", { agent: { harness: "opencode" }, cpu: 4 }, UnsupportedError, /custom sizes/],
@@ -156,7 +162,7 @@ describe("Agent Sandbox spec surface", () => {
 
     describe("box.agent", () => {
         async function box() {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             return Sandbox.getSession("s1", OPTS);
         }
 
@@ -179,9 +185,9 @@ describe("Agent Sandbox spec surface", () => {
             const b = await box();
             const seen: unknown[] = [];
             api()
-                .post("/v2/harness-runtime/sessions/s1/hitl/h1", (x) => (seen.push(x), true))
+                .post("/v2/sandboxes/s1/agent/approvals/h1", (x) => (seen.push(x), true))
                 .reply(204)
-                .post("/v2/harness-runtime/sessions/s1/hitl/h2", (x) => (seen.push(x), true))
+                .post("/v2/sandboxes/s1/agent/approvals/h2", (x) => (seen.push(x), true))
                 .reply(204);
             await b.agent.approve("h1");
             await b.agent.reject("h2", "no");
@@ -189,12 +195,11 @@ describe("Agent Sandbox spec surface", () => {
             expect(nock.isDone()).toBe(true);
         });
 
-        it("the sandbox calls: delete, pauseReason, a refused processes", async () => {
+        it("the sandbox calls: delete refuses purgeHistory, processes is the command list, delete is a sandbox delete", async () => {
             const b = await box();
             await expect(b.delete({ purgeHistory: true })).rejects.toBeInstanceOf(UnsupportedError);
-            expect(() => b.processes).toThrow(UnsupportedError); // refused: no request
-            expect(b.pauseReason).toBeUndefined();
-            api().delete("/v2/harness-runtime/sessions/s1").reply(204); // delete destroys the session
+            expect(b.processes).toBe(b.commands);
+            api().delete("/v2/sandboxes/s1").reply(204);
             expect(await b.delete()).toBe(true);
         });
     });
@@ -310,7 +315,7 @@ describe("Agent Sandbox spec surface", () => {
         });
 
         it("Trigger.create with a sandbox binds that session", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             let body: Record<string, unknown> = {};
             api()
@@ -374,7 +379,7 @@ describe("Agent Sandbox spec surface", () => {
         it("Trigger.get and Trigger.forSandbox read a trigger; forSandbox is undefined for a session with none", async () => {
             api().get("/v2/harness-runtime/triggers/t1").reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } });
             expect((await Trigger.get("t1", OPTS)).id).toBe("t1");
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             api()
                 .get("/v2/harness-runtime/triggers/by-session/s1")

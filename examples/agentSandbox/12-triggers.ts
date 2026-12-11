@@ -35,8 +35,9 @@ console.log(`webhook ${hook.url}, secret ${hook.secret}`);
 console.log(hook.setup?.text);
 
 // Bound to an existing session: each run resumes it, so the agent keeps its files and history.
-// `pause: true` pauses the session first, because a bound session must be paused when a run fires.
-await using box = await Sandbox.create({ agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }), manageModelAccessKey: false });
+// `pause: true` pauses the sandbox first, because a bound session must be paused when a run fires.
+// (Triggers stay on the Harness API: the session id is the sandbox id.)
+await using box = await Sandbox.create({ agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }) });
 const bound = await Trigger.create({ sandbox: box, name: `dots-bound-${Date.now()}`, prompt: "Continue the notes in /workspace/notes.md", cron: "0 9 * * 1-5", pause: true });
 console.log(`bound trigger ${bound.id} on session ${box.sessionId}`);
 

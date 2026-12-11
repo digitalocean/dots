@@ -23,7 +23,6 @@ import { Commands, type Command, type CommandStartOptions } from "./commands.js"
 import { createExec, type ExecCallable, type ExecCallOptions, type ExecCommand, type ExecResult } from "./exec.js";
 import {
     egressToInternetAccess,
-    egressToManifest,
     ExecStream,
     permissionsToManifest,
     refuseNotBuilt,
@@ -34,9 +33,10 @@ import {
     type Permissions,
     type Secret,
 } from "./spec.js";
+import { agentToModel, egressToCreate, manifestObject, secretsToAgent, splitManifest } from "./agentManifest.js";
 import { Files } from "./files.js";
 import { connect, idempotencyHeaders, rejectUnknownOptions, type ClientOptions, type Connection, type IdempotentCallOptions } from "./config.js";
-import { call, fromHarnessError, SandboxError, SandboxTimeoutError, UnsupportedError, viaHarness } from "./errors.js";
+import { call, fromHarnessError, SandboxError, SandboxTimeoutError, UnsupportedError } from "./errors.js";
 import {
     checkTriggerRequest,
     createTrigger,
@@ -149,7 +149,7 @@ export interface SandboxNetwork {
     subnetUuid?: string;
 }
 
-/** Which API a `get` or `list` call uses. `"sandbox"` (the default) is the sandbox API and `"session"` the harness API. */
+/** What a `get` or `list` call returns. `"sandbox"` (the default) is a bare `Sandbox`, `"session"` an {@link AgentSandbox}. */
 export type SandboxKind = "sandbox" | "session";
 
 /** `Sandbox.get(id)`: a bare sandbox, through the sandbox API. */
@@ -157,12 +157,12 @@ export interface SandboxGetOptions extends ClientOptions {
     kind?: "sandbox";
 }
 
-/** `Sandbox.get(id, { kind: "session" })`: an agent session, through the harness API only. */
+/** `Sandbox.get(id, { kind: "session" })`: the sandbox as an {@link AgentSandbox}, through the sandbox API. */
 export interface SessionGetOptions extends ClientOptions {
     kind: "session";
 }
 
-/** `Sandbox.list({ kind: "session" })`: the team's agent sessions, through the harness API only. */
+/** `Sandbox.list({ kind: "session" })`: the team's agent sessions, through the Harness API (the only list of agent sandboxes). */
 export interface SessionListOptions extends ClientOptions {
     kind: "session";
     /** Return only sessions in this status, such as `SESSION_STATUS_READY`. */
@@ -193,11 +193,11 @@ export interface WaitOptions {
 export interface AgentOptions {
     /** The agent: `opencode`, `claude-code`, `codex`, and so on. `sandbox` and `none` run no agent and are refused. */
     harness: string;
-    /** The model, set as `HARNESS_INFERENCE_MODEL` in the agent's environment. */
+    /** The model: a model id from the inference catalog. Empty uses the agent's default. */
     model?: string;
-    /** Environment variables for the agent and its sandbox. */
+    /** Environment variables for the agent and its sandbox (`env_vars` of the create body). */
     env?: Record<string, string>;
-    /** Secrets for the agent, such as a model key. Not logged and not in the saved config. */
+    /** Secrets for the agent, such as a model key. Stored by the platform and never returned. */
     secrets?: Record<string, string>;
     /** Tool rules: a {@link Permissions}, or a manifest block such as `{ default: "allow", rules: [{ tool: "bash", action: "ask" }] }`. */
     permissions?: Permissions | Record<string, unknown>;
@@ -228,47 +228,33 @@ export type SandboxTriggerOptions = TriggerBase &
     ClientOptions &
     ({ agent: Agent | AgentOptions; manifest?: never } | { manifest: Manifest; agent?: never });
 
-interface AgentCreateBase extends ClientOptions {
-    /** Session name, unique among the team's live sessions. */
-    name?: string;
-    /** `false` returns as soon as the session is allocated, without waiting for it to be ready. */
+interface AgentCreateBase extends Omit<SandboxCreateOptions, "restoreFromSnapshotId" | "mounts"> {
+    /** `false` returns as soon as the sandbox is created, without waiting for it to be running. */
     wait?: boolean;
-    /** How long to wait for the session to be ready. Defaults to 10 minutes. */
+    /** How long to wait for the sandbox to be running. Defaults to 10 minutes. */
     timeoutMs?: number;
-    /** Defaults to true: mint the agent's DigitalOcean inference key. `false` brings your own. */
-    manageModelAccessKey?: boolean;
-    /** What the agent's sandbox boots from. Only `"coding"` or a saved template name work. */
-    image?: string | Image;
-    /** A ready-made environment by name. Only `"coding"` exists. */
-    environment?: string;
-    /** Where the sandbox may connect: a host list, `"none"`, `"unrestricted"` or `{ allowHosts, allowIps }`. */
-    egress?: Egress;
-    /** Credentials for the sandbox and agent, added to `agent.secrets`. A {@link Secret} bound to hosts is refused. */
-    secrets?: Record<string, string | Secret>;
-    /** The options of a bare sandbox cannot be combined with an agent. */
-    template?: never;
-    size?: never;
-    allowInternetAccess?: never;
-    envVars?: never;
+    /** An agent sandbox cannot start from a snapshot (a snapshot of one is for rollback only) or have mounts. */
     restoreFromSnapshotId?: never;
-    network?: never;
     mounts?: never;
-    workspaceId?: never;
-    ingressPorts?: never;
-    idempotencyKey?: never;
 }
 
 /**
- * `Sandbox.create({ agent })` or `Sandbox.create({ manifest })`: creates a Harness Runtime session and returns an
- * {@link AgentSandbox}. Pass the agent as `agent` options, or as a full `manifest` (YAML text or an object), not
- * both. Either way it must name an agent (`harness: opencode`, and so on).
+ * `Sandbox.create({ agent })` or `Sandbox.create({ manifest })`: creates a sandbox with an agent
+ * (`POST /v2/sandboxes` with `agent`) and returns an {@link AgentSandbox}. Pass the agent as `agent` options, or as
+ * a full `manifest` (YAML text or an object), not both. Either way it must name an agent (`harness: claude-code`,
+ * and so on). The template must carry the agent: it defaults to `coding-<harness>`.
+ *
+ * With `agent` the sandbox options (`size`, `template`, `envVars`, `network`, `workspaceId`, `ingressPorts`, `egress`,
+ * `secrets`, `image`) work as on a bare sandbox. A `manifest` holds the whole spec: its keys are split into the
+ * `agent` object and the create fields, and a key with no home in the create body throws {@link UnsupportedError}.
  */
-export type AgentSandboxCreateOptions = AgentCreateBase &
-    ({ agent: Agent | AgentOptions; manifest?: never } | { manifest: Manifest; agent?: never });
+export type AgentSandboxCreateOptions =
+    | (AgentCreateBase & { agent: Agent | AgentOptions; manifest?: never })
+    | ({ [K in keyof AgentCreateBase]?: K extends "wait" | "timeoutMs" | keyof ClientOptions ? AgentCreateBase[K] : never } & { manifest: Manifest; agent?: never });
 
-const BARE_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts", "idempotencyKey"];
-const CREATE_KEYS = [...BARE_ONLY_KEYS, "image", "environment", "egress", "secrets"];
-const AGENT_CREATE_KEYS = ["agent", "manifest", "name", "wait", "timeoutMs", "manageModelAccessKey", "image", "environment", "egress", "secrets"];
+const SANDBOX_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "network", "workspaceId", "ingressPorts", "idempotencyKey", "image", "environment", "egress", "secrets"];
+const CREATE_KEYS = [...SANDBOX_ONLY_KEYS, "restoreFromSnapshotId", "mounts"];
+const AGENT_CREATE_KEYS = ["agent", "manifest", "wait", "timeoutMs", ...CREATE_KEYS];
 const LIST_KEYS = ["kind", "state", "limit", "nextToken"];
 const SESSION_LIST_KEYS = ["kind", "status", "search"];
 const KINDS = new Set<string>(["sandbox", "session"]);
@@ -329,9 +315,8 @@ export class Sandbox {
     }
 
     /**
-     * Creates a sandbox and resolves once it is running. Without `agent` or `manifest` it calls the sandbox API
-     * (`POST /v2/sandboxes`) and returns a bare `Sandbox`. With one it calls the harness API
-     * (`POST /v2/harness-runtime/sessions`) and returns an {@link AgentSandbox}.
+     * Creates a sandbox (`POST /v2/sandboxes`). Without `agent` or `manifest` it returns a bare `Sandbox`. With one
+     * the body carries the `agent` object and it returns an {@link AgentSandbox}, once the sandbox is running.
      */
     static async create(opts?: SandboxCreateOptions): Promise<Sandbox>;
     static async create(opts: AgentSandboxCreateOptions): Promise<AgentSandbox>;
@@ -341,8 +326,9 @@ export class Sandbox {
         return Sandbox.createBare(opts as SandboxCreateOptions);
     }
 
-    private static async createBare(opts: SandboxCreateOptions): Promise<Sandbox> {
-        refuseNotBuilt(opts, "Sandbox.create", ["mounts"]);
+    /** @internal Creates the sandbox. With `agent` (the create body's agent, snake_case) it sets that and checks the agent rules. */
+    static async createBare(opts: SandboxCreateOptions, agent?: Record<string, unknown>): Promise<Sandbox> {
+        refuseNotBuilt(opts, "Sandbox.create", agent ? [] : ["mounts"]);
         if ((opts as { name?: unknown }).name !== undefined) {
             throw new UnsupportedError("Sandbox.create: `name` is not supported on a bare sandbox yet: the sandbox API has no name field");
         }
@@ -351,7 +337,10 @@ export class Sandbox {
         if (image !== undefined && opts.template !== undefined) {
             throw new SandboxError("Sandbox.create: pass `image` or `template`, not both");
         }
-        const template = image ?? opts.template ?? DEFAULT_TEMPLATE;
+        if (agent && (opts.restoreFromSnapshotId !== undefined || opts.mounts?.length)) {
+            throw new SandboxError("Sandbox.create: an agent cannot be combined with `restoreFromSnapshotId` or `mounts`");
+        }
+        const template = image ?? opts.template ?? (agent ? `coding-${String(agent.harness)}` : DEFAULT_TEMPLATE);
         if (!template.trim()) {
             throw new SandboxError("Sandbox.create: `template` must not be empty");
         }
@@ -359,6 +348,7 @@ export class Sandbox {
             throw new SandboxError("Sandbox.create: pass `egress` or `allowInternetAccess`, not both");
         }
         const allowInternetAccess = opts.egress !== undefined ? egressToInternetAccess(opts.egress, "Sandbox.create") : opts.allowInternetAccess;
+        const agentModel = agent ? agentToModel(agent) : undefined;
         let envVars = opts.envVars;
         if (opts.secrets !== undefined) {
             const fromSecrets = secretsToEnv(opts.secrets, "Sandbox.create");
@@ -407,6 +397,7 @@ export class Sandbox {
                 network: net ? { ...net } : undefined,
                 workspaceId,
                 ingressPorts: ingressPorts?.length ? [...ingressPorts] : undefined,
+                agent: agentModel as never,
             }, { headers }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));
@@ -414,8 +405,8 @@ export class Sandbox {
 
     /**
      * Fetches a sandbox by id through the sandbox API and returns a bare `Sandbox`. With `{ kind: "session" }` it
-     * fetches an agent session through the harness API only and returns an {@link AgentSandbox}. The kind picks
-     * the API: nothing tries the other one or falls back to it.
+     * returns the same sandbox as an {@link AgentSandbox}, whose `agent` calls work when it was created with an agent
+     * (the sandbox id is the session id). Without one, `box.agent` calls fail with a 404 `session not found`.
      */
     static async get(sandboxId: string, opts?: SandboxGetOptions): Promise<Sandbox>;
     static async get(sessionId: string, opts: SessionGetOptions): Promise<AgentSandbox>;
@@ -426,11 +417,11 @@ export class Sandbox {
         return new Sandbox(conn, await fetchInfo(conn.client, id));
     }
 
-    /** Fetches an agent session by session id, through the harness API. Returns an {@link AgentSandbox}. */
+    /** Fetches the sandbox of an agent session by id (the session id is the sandbox id). Returns an {@link AgentSandbox}. */
     static async getSession(sessionId: string, opts: ClientOptions & { kind?: "session" } = {}): Promise<AgentSandbox> {
         if (!sessionId?.trim()) throw new SandboxError("`sessionId` is required");
         const conn = connect(opts);
-        return new AgentSandbox(await viaHarness(() => conn.harness().sessions.get(sessionId)), conn);
+        return new AgentSandbox(new (Sandbox as unknown as SandboxConstructor)(conn, await fetchInfo(conn.client, sessionId)), conn);
     }
 
     /**
@@ -477,7 +468,7 @@ export class Sandbox {
      * `nextItems()` for one page at a time.
      */
     static list(opts?: SandboxListOptions): SandboxPaginator;
-    /** With `{ kind: "session" }`, lists agent sessions through the harness API only. Iterate it with `for await`. */
+    /** With `{ kind: "session" }`, lists agent sessions through the Harness API (the only list of agent sandboxes). Iterate it with `for await`. */
     static list(opts: SessionListOptions): AsyncGenerator<AgentSandbox>;
     static list(opts: SandboxListOptions | SessionListOptions = {}): SandboxPaginator | AsyncGenerator<AgentSandbox> {
         checkKind(opts.kind, "Sandbox.list");
@@ -670,7 +661,9 @@ export class Sandbox {
 async function* listSessions(conn: Connection, opts: SessionListOptions): AsyncGenerator<AgentSandbox> {
     try {
         for await (const s of conn.harness().sessions.list({ status: opts.status, search: opts.search })) {
-            yield new AgentSandbox(s, conn);
+            // The session id is the sandbox id: the record the sandbox API would return, built from the session.
+            const info: SandboxInfo = { sandboxId: s.id, template: "", state: "SANDBOX_STATE_UNSPECIFIED" };
+            yield new AgentSandbox(new (Sandbox as unknown as SandboxConstructor)(conn, info), conn);
         }
     } catch (err) {
         throw fromHarnessError(err);
@@ -695,7 +688,7 @@ function assertAgentManifest(manifest: Manifest): void {
 
 const AGENT_KEYS = ["harness", "model", "env", "secrets", "permissions"];
 
-/** Builds the manifest for `Sandbox.create({ agent })`. Nothing is sent for a bad `agent`. */
+/** Builds the manifest for `Sandbox.create({ agent })` and `Sandbox.trigger`. Nothing is sent for a bad `agent`. */
 function manifestFromAgent(input: Agent | AgentOptions): Record<string, unknown> {
     const agent: AgentOptions = input instanceof Agent ? { ...input.options, harness: input.harness } : input;
     if (agent === null || typeof agent !== "object") throw new SandboxError("Sandbox.create: `agent` must be an object");
@@ -719,51 +712,69 @@ function manifestFromAgent(input: Agent | AgentOptions): Record<string, unknown>
     return manifest;
 }
 
-/**
- * Puts the sandbox-layer options (`image`, `egress`, `secrets`) on an agent's manifest. A name goes in as
- * `template` and a host list as `egress`, the flat manifest keys; secrets join the agent's own.
- */
-function applySandboxLayer(manifest: Record<string, unknown>, opts: AgentSandboxCreateOptions): void {
-    const image = resolveImage(opts.image, opts.environment, "Sandbox.create");
-    if (image !== undefined) manifest.template = image;
-    if (opts.egress !== undefined) manifest.egress = egressToManifest(opts.egress, "Sandbox.create");
-    if (opts.secrets !== undefined) {
-        const plain = secretsToEnv(opts.secrets, "Sandbox.create");
-        const existing = (manifest.secrets ?? {}) as Record<string, string>;
-        const dup = Object.keys(plain).filter((k) => k in existing);
-        if (dup.length) throw new SandboxError(`Sandbox.create: ${dup.join(", ")} is in both \`secrets\` and \`agent.secrets\``);
-        manifest.secrets = { ...existing, ...plain };
-    }
-}
-
+/** Splits `Sandbox.create({ agent | manifest })` into the create options and the create body's `agent`, then creates the sandbox. */
 async function createAgent(opts: AgentSandboxCreateOptions): Promise<AgentSandbox> {
-    refuseNotBuilt(opts, "Sandbox.create");
-    const conflicting = BARE_ONLY_KEYS.filter((k) => (opts as unknown as Record<string, unknown>)[k] !== undefined);
-    if (conflicting.length) {
-        throw new SandboxError(`Sandbox.create: \`manifest\` and \`agent\` cannot be combined with ${conflicting.join(", ")}`);
+    const o = opts as AgentCreateBase & { agent?: Agent | AgentOptions; manifest?: Manifest; name?: unknown; manageModelAccessKey?: unknown };
+    if (o.name !== undefined) throw new UnsupportedError("Sandbox.create: `name` is not supported: the sandbox API has no name field");
+    if (o.manageModelAccessKey !== undefined) {
+        throw new UnsupportedError("Sandbox.create: `manageModelAccessKey` is not supported: the sandbox API has no managed inference key option");
     }
+    refuseNotBuilt(opts, "Sandbox.create");
     rejectUnknownOptions(opts, AGENT_CREATE_KEYS, "Sandbox.create");
-    if (opts.manifest !== undefined && opts.agent !== undefined) {
+    if (o.manifest !== undefined && o.agent !== undefined) {
         throw new SandboxError("Sandbox.create: pass `agent` or `manifest`, not both");
     }
-    const layered = ["image", "environment", "egress", "secrets"].filter((k) => (opts as unknown as Record<string, unknown>)[k] !== undefined);
-    if (opts.manifest !== undefined && layered.length) {
-        throw new SandboxError(`Sandbox.create: a \`manifest\` holds the whole spec, so put ${layered.join(", ")} in it, or use \`agent\``);
+    if (o.restoreFromSnapshotId !== undefined || o.mounts !== undefined) {
+        throw new SandboxError("Sandbox.create: an agent cannot be combined with `restoreFromSnapshotId` or `mounts`");
     }
-    const manifest = opts.agent !== undefined ? manifestFromAgent(opts.agent) : (opts.manifest as Manifest);
-    if (opts.agent !== undefined) applySandboxLayer(manifest as Record<string, unknown>, opts);
+    const sandboxOnly = SANDBOX_ONLY_KEYS.filter((k) => (o as Record<string, unknown>)[k] !== undefined);
+    if (o.manifest !== undefined && sandboxOnly.length) {
+        throw new SandboxError(`Sandbox.create: a \`manifest\` holds the whole spec, so put ${sandboxOnly.join(", ")} in it, or use \`agent\``);
+    }
+    const manifest = o.agent !== undefined ? manifestFromAgent(o.agent) : manifestObject(o.manifest as Manifest);
     assertAgentManifest(manifest);
-    const conn = connect(opts);
-    const session = await viaHarness(() =>
-        conn.harness().sessions.create({
-            manifest,
-            name: opts.name,
-            wait: opts.wait,
-            timeoutMs: opts.timeoutMs,
-            manageModelAccessKey: opts.manageModelAccessKey,
-        }),
-    );
-    return new AgentSandbox(session, conn);
+    const { agent, create } = splitManifest(manifest);
+    const { token, apiUrl, wait, timeoutMs, secrets, agent: _agent, manifest: _manifest, ...rest } = o as Record<string, unknown> & { secrets?: Record<string, string | Secret> };
+    const createOpts: SandboxCreateOptions = { ...rest, ...create } as SandboxCreateOptions;
+    if (o.agent !== undefined) {
+        if (create.envVars && o.envVars) {
+            const dup = Object.keys(create.envVars).filter((k) => k in o.envVars!);
+            if (dup.length) throw new SandboxError(`Sandbox.create: ${dup.join(", ")} is in both \`envVars\` and \`agent.env\``);
+        }
+        createOpts.envVars = { ...create.envVars, ...o.envVars };
+        if (!Object.keys(createOpts.envVars).length) delete createOpts.envVars;
+    }
+    if (o.egress !== undefined) {
+        if (o.network !== undefined || o.allowInternetAccess !== undefined) {
+            throw new SandboxError("Sandbox.create: pass `egress`, or `network` and `allowInternetAccess`, not both");
+        }
+        delete createOpts.egress;
+        Object.assign(createOpts, egressToCreate(o.egress, "Sandbox.create"));
+    }
+    if (secrets !== undefined) {
+        const extra = secretsToAgent(secrets, "Sandbox.create");
+        const existing = (agent.secrets ?? {}) as Record<string, unknown>;
+        const dup = Object.keys(extra).filter((k) => k in existing);
+        if (dup.length) throw new SandboxError(`Sandbox.create: ${dup.join(", ")} is in both \`secrets\` and \`agent.secrets\``);
+        agent.secrets = { ...existing, ...extra };
+    }
+    if (agent.secrets) {
+        // A secret given as text in the manifest is `{ value }` in the create body.
+        agent.secrets = Object.fromEntries(Object.entries(agent.secrets as Record<string, unknown>).map(([k, v]) => [k, typeof v === "string" ? { value: v } : v]));
+    }
+    Object.assign(createOpts, { token, apiUrl });
+    const conn = connect(o);
+    const sandbox = await Sandbox.createBare(createOpts, agent);
+    const box = new AgentSandbox(sandbox, conn);
+    if (wait !== false) {
+        try {
+            await box.waitUntilRunning({ timeoutMs: (timeoutMs as number | undefined) ?? 10 * 60_000 });
+        } catch (err) {
+            await box.kill().catch(() => undefined); // the caller never gets the sandbox
+            throw err;
+        }
+    }
+    return box;
 }
 
 /** One page at a time via `nextItems()`, or every sandbox via `for await`. */

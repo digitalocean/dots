@@ -10,13 +10,15 @@
  */
 import { Agent, Sandbox } from "../../src/dots/sandbox/index.js";
 
-// `agent` replaces a manifest file: the SDK builds the manifest from the Agent and creates the session
-// through the harness API. It must name an agent. Pass `agent` or `manifest`, not both (see 01-create.ts).
+// `agent` replaces a manifest file: the SDK builds the create body's `agent` object from the Agent. It must name
+// an agent. Pass `agent` or `manifest`, not both (see 01-create.ts). The sandbox options (size, envVars, network,
+// workspaceId, ingressPorts, egress, image) go next to it, as on a bare sandbox. The template defaults to
+// coding-<harness>.
 await using box = await Sandbox.create({
     agent: new Agent("opencode", {
-        model: "anthropic-claude-5.5-haiku", // sent as HARNESS_INFERENCE_MODEL
-        env: { LOG_LEVEL: "info" }, // for the agent and its sandbox
-        // secrets: { GITHUB_TOKEN: process.env.GITHUB_TOKEN! }, // not logged, not in the saved config
+        model: "anthropic-claude-5.5-haiku", // the agent's model
+        env: { LOG_LEVEL: "info" }, // env_vars of the sandbox
+        // secrets: { GITHUB_TOKEN: process.env.GITHUB_TOKEN! }, // stored by the platform, never returned
         permissions: { default: "allow", rules: [{ tool: "bash", action: "ask" }] }, // shell commands need approval
     }),
 });
@@ -24,7 +26,7 @@ await using box = await Sandbox.create({
 console.log(`${box.kind} ${box.sessionId} on sandbox ${box.sandboxId}`);
 
 // box.agent is the agent and nothing else. The sandbox calls stay on box and do not wait for a run:
-// box.exec, box.pause and box.resume map to the harness. box.kill destroys the session.
+// box.exec, box.files, box.pause and box.resume are the bare sandbox calls. box.kill deletes the sandbox.
 const agent = box.agent;
 
 // run sends a prompt and resolves when the turn ends. onApproval answers the shell-command requests the
@@ -50,4 +52,3 @@ console.log("cancel:", await agent.cancel(runId));
 
 // events() is the live stream, and resolveApproval(id, outcome) answers a request from any process.
 // Both are shown in 05-run-send-events.ts and 10-approvals.ts.
-// box.run, box.send and box.events do the same as agent.run, agent.send and agent.events.

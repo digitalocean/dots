@@ -1,10 +1,10 @@
 /**
- * Sandbox.getSession(id): fetch an existing agent session through the harness API.
+ * Sandbox.getSession(id): fetch an existing agent sandbox by id (the sandbox id is the agent session id).
  *
  *   npx tsx examples/agentSandbox/02-get-session.ts
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
- * You should see the session fetched by id, then a NotFoundError for an id that does not exist.
+ * You should see the sandbox fetched by id, then a NotFoundError for an id that does not exist.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
 import { readFileSync } from "node:fs";
@@ -14,27 +14,28 @@ const manifest = readFileSync(new URL("../harness-runtime/agent.yaml", import.me
 
 await using created = await Sandbox.create({ manifest });
 
-// Sandbox.getSession(id) is GET /v2/harness-runtime/sessions/{id}. It returns an AgentSandbox, the same
-// kind of object create({ manifest }) returns, so you can reconnect to a session from another process.
+// Sandbox.getSession(id) is GET /v2/sandboxes/{id}. It returns an AgentSandbox, the same kind of object
+// create({ manifest }) returns, so you can reconnect to an agent sandbox from another process.
 const box = await Sandbox.getSession(created.sessionId);
 console.log(`${box.kind} ${box.sessionId} on sandbox ${box.sandboxId}, ${box.status}`);
 console.log(`instanceof AgentSandbox: ${box instanceof AgentSandbox}`);
 
-// The same call, spelled with `kind`: get(id, { kind: "session" }) is the harness API only.
+// The same call, spelled with `kind`.
 const same = await Sandbox.get(created.sessionId, { kind: "session" });
 console.log(`get kind session: ${same.kind} ${same.sessionId}`);
 
-// list({ kind: "session" }) walks the team's sessions through the harness API. status and search filter it.
+// Sandbox.get(id) without kind returns the same sandbox as a bare Sandbox, with no agent calls.
+// If the sandbox was created without an agent, box.agent.run and box.agent.events fail with a 404 `session not found`.
+
+// list({ kind: "session" }) walks the team's agent sessions through the Harness API, the only way to list just
+// the agent sandboxes. status and search filter it. Sandbox.list() without kind lists every sandbox.
 let n = 0;
 for await (const s of Sandbox.list({ kind: "session", status: "SESSION_STATUS_READY" })) {
-    if (++n <= 3) console.log(`list      ${s.sessionId} ${s.status}`);
+    if (++n <= 3) console.log(`list      ${s.sessionId}`);
 }
 console.log(`${n} ready sessions`);
 
-// Sandbox.get(id), Sandbox.connect(id) and Sandbox.list() without kind are the sandbox API: they fetch bare
-// sandboxes. Pick the kind that matches how the sandbox was created. Nothing probes the other API or falls back.
-
-// A harness 404 arrives as the sandbox NotFoundError, so one catch covers both APIs.
+// A 404 arrives as the sandbox NotFoundError.
 try {
     await Sandbox.getSession("00000000-0000-0000-0000-000000000000");
 } catch (err) {

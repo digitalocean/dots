@@ -532,91 +532,16 @@ export class Session {
      * raises an error rather than guess how the run ended.
      */
     async run(text: string, options: RunOptions = {}): Promise<RunResult> {
-        // The event stream ends quietly when its signal aborts, so `stop` carries
-        // both the caller's signal and the timeout, and the catch says which fired.
-        const stop = new AbortController();
-        const onAbort = () => stop.abort(options.signal?.reason);
-        if (options.signal?.aborted) onAbort();
-        options.signal?.addEventListener("abort", onAbort, { once: true });
-        const timeoutMs = options.timeoutMs ?? RUN_TIMEOUT_MS;
-        let timedOut = false;
-        const timer =
-            timeoutMs > 0 && Number.isFinite(timeoutMs)
-                ? setTimeout(() => {
-                      timedOut = true;
-                      stop.abort();
-                  }, timeoutMs)
-                : undefined;
-        const events = this.events({ signal: stop.signal });
-        let runId: string | undefined;
-        try {
-            // Attach first. The stream opens with a stream.state frame; once it has
-            // arrived (or a short wait passes) the prompt goes out.
-            const first = events.next();
-            await settledOrTimeout(first, ATTACH_WAIT_MS);
-            if (stop.signal.aborted) throw stop.signal.reason;
-            runId = await this.send(text);
-
-            let pending: Promise<IteratorResult<SessionEvent>> | undefined = first;
-            let joined = "";
-            for (;;) {
-                const step: IteratorResult<SessionEvent> = await (pending ?? events.next());
-                pending = undefined;
-                if (step.done) {
-                    if (stop.signal.aborted) throw stop.signal.reason;
-                    throw new HarnessRuntimeError(`the event stream ended before run ${runId} finished`, 0);
-                }
-                const event = step.value;
-                if (event.runId !== runId) continue;
-                options.onEvent?.(event);
-                const payload = (event.payload ?? {}) as Record<string, unknown>;
-
-                switch (event.type) {
-                    case "run.token_delta":
-                        if (typeof payload.text === "string") {
-                            joined += payload.text;
-                            options.onText?.(payload.text);
-                        }
-                        break;
-                    case "run.human_input_requested":
-                        if (options.onApproval) await options.onApproval(this.approvalRequest(event, payload));
-                        break;
-                    case "run.completed":
-                        return {
-                            runId,
-                            status: "completed",
-                            text: joined,
-                            usage: {
-                                tokensIn: Number(payload.total_tokens_in ?? 0),
-                                tokensOut: Number(payload.total_tokens_out ?? 0),
-                                costMicros: Number(payload.run_cost_micros ?? 0),
-                            },
-                        };
-                    case "run.failed":
-                        return {
-                            runId,
-                            status: "failed",
-                            text: joined,
-                            error: { code: Number(payload.code ?? 0), message: String(payload.message ?? "") },
-                        };
-                }
-            }
-        } catch (err) {
-            if (timedOut) {
-                throw new TimeoutError(
-                    runId
-                        ? `run ${runId} on session ${this.id} did not end within ${timeoutMs} ms. It may still be ` +
-                              `running: stop it with session.cancel("${runId}") or destroy the session`
-                        : `session ${this.id} did not accept the prompt within ${timeoutMs} ms`,
-                );
-            }
-            if (options.signal?.aborted && err === options.signal.reason) throw err;
-            throw toHarnessError(err);
-        } finally {
-            clearTimeout(timer);
-            options.signal?.removeEventListener("abort", onAbort);
-            await events.return(undefined);
-        }
+        return followRun(
+            {
+                id: this.id,
+                events: (o) => this.events(o),
+                send: (t) => this.send(t),
+                resolveApproval: (id, outcome, reason) => this.resolveApproval(id, outcome, reason),
+            },
+            text,
+            options,
+        );
     }
 
     /**
@@ -809,21 +734,124 @@ export class Session {
             throw toHarnessError(err);
         }
     }
+}
 
-    private approvalRequest(event: SessionEvent, payload: Record<string, unknown>): ApprovalRequest {
-        const id = String(payload.hitl_id ?? "");
-        const details = (payload.payload ?? {}) as Record<string, unknown>;
-        return {
-            id,
-            runId: event.runId,
-            category: typeof details.category === "string" ? details.category : undefined,
-            toolName: typeof details.tool_name === "string" ? details.tool_name : undefined,
-            details,
-            approve: (reason) => this.resolveApproval(id, "approve", reason),
-            reject: (reason) => this.resolveApproval(id, "reject", reason),
-            defer: (reason) => this.resolveApproval(id, "defer", reason),
-        };
+/** What {@link followRun} needs from a session: the harness `Session`, or a sandbox's agent routes. */
+export interface RunDriver {
+    id: string;
+    events(options: { signal: AbortSignal }): AsyncGenerator<SessionEvent>;
+    send(text: string): Promise<string>;
+    resolveApproval(id: string, outcome: "approve" | "reject" | "defer", reason?: string): Promise<void>;
+}
+
+/**
+ * Sends a prompt and follows that run to its end.
+ *
+ * The API has no run-status endpoint, so the end of a run is known only from its `run.completed` or `run.failed`
+ * event. It attaches to the event stream before sending, so the run's events cannot be missed, and the stream
+ * reconnects on its own. If the stream cannot be recovered, it raises an error rather than guess how the run ended.
+ */
+export async function followRun(session: RunDriver, text: string, options: RunOptions = {}): Promise<RunResult> {
+    // The event stream ends quietly when its signal aborts, so `stop` carries
+    // both the caller's signal and the timeout, and the catch says which fired.
+    const stop = new AbortController();
+    const onAbort = () => stop.abort(options.signal?.reason);
+    if (options.signal?.aborted) onAbort();
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    const timeoutMs = options.timeoutMs ?? RUN_TIMEOUT_MS;
+    let timedOut = false;
+    const timer =
+        timeoutMs > 0 && Number.isFinite(timeoutMs)
+            ? setTimeout(() => {
+                  timedOut = true;
+                  stop.abort();
+              }, timeoutMs)
+            : undefined;
+    const events = session.events({ signal: stop.signal });
+    let runId: string | undefined;
+    try {
+        // Attach first. The stream opens with a stream.state frame; once it has
+        // arrived (or a short wait passes) the prompt goes out.
+        const first = events.next();
+        await settledOrTimeout(first, ATTACH_WAIT_MS);
+        if (stop.signal.aborted) throw stop.signal.reason;
+        runId = await session.send(text);
+
+        let pending: Promise<IteratorResult<SessionEvent>> | undefined = first;
+        let joined = "";
+        for (;;) {
+            const step: IteratorResult<SessionEvent> = await (pending ?? events.next());
+            pending = undefined;
+            if (step.done) {
+                if (stop.signal.aborted) throw stop.signal.reason;
+                throw new HarnessRuntimeError(`the event stream ended before run ${runId} finished`, 0);
+            }
+            const event = step.value;
+            if (event.runId !== runId) continue;
+            options.onEvent?.(event);
+            const payload = (event.payload ?? {}) as Record<string, unknown>;
+
+            switch (event.type) {
+                case "run.token_delta":
+                    if (typeof payload.text === "string") {
+                        joined += payload.text;
+                        options.onText?.(payload.text);
+                    }
+                    break;
+                case "run.human_input_requested":
+                    if (options.onApproval) await options.onApproval(approvalRequest(session, event, payload));
+                    break;
+                case "run.completed":
+                    return {
+                        runId,
+                        status: "completed",
+                        text: joined,
+                        usage: {
+                            tokensIn: Number(payload.total_tokens_in ?? 0),
+                            tokensOut: Number(payload.total_tokens_out ?? 0),
+                            costMicros: Number(payload.run_cost_micros ?? 0),
+                        },
+                    };
+                case "run.failed":
+                    return {
+                        runId,
+                        status: "failed",
+                        text: joined,
+                        error: { code: Number(payload.code ?? 0), message: String(payload.message ?? "") },
+                    };
+            }
+        }
+    } catch (err) {
+        if (timedOut) {
+            throw new TimeoutError(
+                runId
+                    ? `run ${runId} on session ${session.id} did not end within ${timeoutMs} ms. It may still be ` +
+                          `running: stop it with session.cancel("${runId}") or destroy the session`
+                    : `session ${session.id} did not accept the prompt within ${timeoutMs} ms`,
+            );
+        }
+        if (options.signal?.aborted && err === options.signal.reason) throw err;
+        throw toHarnessError(err);
+    } finally {
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onAbort);
+        await events.return(undefined);
     }
+}
+
+function approvalRequest(session: RunDriver, event: SessionEvent, payload: Record<string, unknown>): ApprovalRequest {
+    const id = String(payload.hitl_id ?? "");
+    const details = (payload.payload ?? {}) as Record<string, unknown>;
+    return {
+        id,
+        runId: event.runId,
+        category: typeof details.category === "string" ? details.category : undefined,
+        toolName: typeof details.tool_name === "string" ? details.tool_name : undefined,
+        details,
+        approve: (reason) => session.resolveApproval(id, "approve", reason),
+        reject: (reason) => session.resolveApproval(id, "reject", reason),
+        defer: (reason) => session.resolveApproval(id, "defer", reason),
+    };
 }
 
 function sleep(ms: number): Promise<void> {

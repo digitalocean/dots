@@ -4,6 +4,8 @@
 // @ts-ignore
 import { createError2FromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, createSandboxFromDiscriminatorValue, serializeSandbox, type Error2, type ErrorEscaped, type Sandbox } from '../../../models/index.js';
 // @ts-ignore
+import { AgentRequestBuilderNavigationMetadata, type AgentRequestBuilder } from './agent/index.js';
+// @ts-ignore
 import { CommandsRequestBuilderNavigationMetadata, CommandsRequestBuilderRequestsMetadata, type CommandsRequestBuilder } from './commands/index.js';
 // @ts-ignore
 import { ExecRequestBuilderNavigationMetadata, ExecRequestBuilderRequestsMetadata, type ExecRequestBuilder } from './exec/index.js';
@@ -66,6 +68,10 @@ export interface WithSandbox_GetResponse extends AdditionalDataHolder, Parsable 
  * Builds and executes requests for operations under /v2/sandboxes/{sandbox_id}
  */
 export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithSandbox_ItemRequestBuilder> {
+    /**
+     * The agent property
+     */
+    get agent(): AgentRequestBuilder;
     /**
      * The commands property
      */
@@ -146,6 +152,9 @@ export const WithSandbox_ItemRequestBuilderUriTemplate = "{+baseurl}/v2/sandboxe
  * Metadata for all the navigation properties in the request builder.
  */
 export const WithSandbox_ItemRequestBuilderNavigationMetadata: Record<Exclude<keyof WithSandbox_ItemRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
+    agent: {
+        navigationMetadata: AgentRequestBuilderNavigationMetadata,
+    },
     commands: {
         requestsMetadata: CommandsRequestBuilderRequestsMetadata,
         navigationMetadata: CommandsRequestBuilderNavigationMetadata,

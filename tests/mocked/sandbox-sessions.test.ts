@@ -1,13 +1,13 @@
 /**
- * The unified Sandbox: `create()` is a bare sandbox (sandbox API), `create({ manifest })` is an agent session
- * (harness API). Each kind uses its own API for every call and blocks what it cannot do.
+ * The unified Sandbox: `create()` is a bare sandbox, `create({ agent })` or `create({ manifest })` is an agent
+ * sandbox: the same `POST /v2/sandboxes` with an `agent` object, bare sandbox calls for the sandbox, and the
+ * `/agent/*` routes for the agent. The Harness API stays for triggers and the list of agent sessions.
  */
 import nock from "nock";
 import {
     Agent,
     AgentHandle,
     AgentSandbox,
-    CommandError,
     ConflictError,
     NotFoundError,
     Sandbox,
@@ -31,11 +31,16 @@ const sandboxInfo = (id = "sb-1") => ({
 });
 const sessionInfo = (id = "s1", extra: Record<string, unknown> = {}) => ({
     session_id: id,
-    sandbox_id: "sb-9",
+    sandbox_id: id,
     status: "SESSION_STATUS_READY",
     config_id: CFG,
     ...extra,
 });
+const sse = (...frames: string[]) => frames.join("");
+const frame = (id: string, type: string, data: unknown, runId = "") =>
+    `id: ${id}\nevent: ${type}\ndata: ${JSON.stringify({ event_id: id, run_id: runId, type, data })}\n\n`;
+const SSE = { "Content-Type": "text/event-stream" };
+const AGENT_ROUTE = "/v2/sandboxes/sb-1/agent";
 
 describe("unified Sandbox", () => {
     beforeEach(() => {
@@ -53,28 +58,46 @@ describe("unified Sandbox", () => {
             expect(nock.isDone()).toBe(true);
         });
 
-        it("with a manifest calls the harness API and returns an AgentSandbox with both ids", async () => {
+        it("with a manifest calls POST /v2/sandboxes with the agent and returns an AgentSandbox", async () => {
             let body: unknown;
             api()
-                .post("/v2/harness-runtime/sessions", (b) => ((body = b), true))
-                .query({ manage_model_access_key: "true" })
-                .reply(201, { session: sessionInfo() });
+                .post("/v2/sandboxes", (b) => ((body = b), true))
+                .reply(201, { sandbox: sandboxInfo() });
             const box = await Sandbox.create({ ...OPTS, manifest: AGENT });
             expect(box).toBeInstanceOf(AgentSandbox);
             expect(box.kind).toBe("session");
-            expect(box.sessionId).toBe("s1");
-            expect(box.sandboxId).toBe("sb-9");
-            expect(body).toEqual(AGENT);
+            expect(box.sessionId).toBe("sb-1");
+            expect(box.sandboxId).toBe("sb-1");
+            expect(body).toEqual({ template: "coding-opencode", size_slug: "mars-2vcpu-4gb", agent: { harness: "opencode" } });
         });
 
-        it("accepts a manifest written as YAML text", async () => {
+        it("accepts a manifest written as YAML text, and splits it into the agent and the create fields", async () => {
+            await expect(
+                Sandbox.create({ ...OPTS, manifest: "harness: claude-code\nmodel: m\nenv:\n  HARNESS_INFERENCE_MODEL: x\n" }),
+            ).rejects.toThrow(/pass one/); // refused before any request
             let body: unknown;
             api()
-                .post("/v2/harness-runtime/sessions", (b) => ((body = b), true))
-                .query(true)
-                .reply(201, { session: sessionInfo() });
-            await Sandbox.create({ ...OPTS, manifest: "harness: opencode\nmodel: x\n" });
-            expect(body).toBe("harness: opencode\nmodel: x\n");
+                .post("/v2/sandboxes", (b) => ((body = b), true))
+                .reply(201, { sandbox: sandboxInfo() });
+            await Sandbox.create({
+                ...OPTS,
+                manifest: "harness: claude-code\ntemplate: coding-claude-code\nsize_slug: mars-4vcpu-8gb\nenv:\n  A: '1'\n  HARNESS_INFERENCE_MODEL: m\negress: none\nworkspace_id: w1\ningress_ports: [8080]\nsecrets:\n  K: v\n",
+            });
+            expect(body).toEqual({
+                template: "coding-claude-code",
+                size_slug: "mars-4vcpu-8gb",
+                env_vars: { A: "1" },
+                allow_internet_access: false,
+                workspace_id: "w1",
+                ingress_ports: [8080],
+                agent: { harness: "claude-code", model: "m", secrets: { K: { value: "v" } } },
+            });
+        });
+
+        it("refuses a manifest key that has no home in the create body, naming it, before any request", async () => {
+            await expect(Sandbox.create({ ...OPTS, manifest: { harness: "opencode", resources: { cpu: 2 } } })).rejects.toThrow(/manifest key `resources`/);
+            await expect(Sandbox.create({ ...OPTS, manifest: "apiVersion: v1\nharness: opencode\n" })).rejects.toThrow(/manifest key `apiVersion`/);
+            expect(nock.pendingMocks()).toEqual([]);
         });
 
         it.each([
@@ -86,44 +109,72 @@ describe("unified Sandbox", () => {
             expect(nock.pendingMocks()).toEqual([]);
         });
 
-        it("with `agent` builds the manifest and calls the harness API", async () => {
+        it("with `agent` builds the agent object and the create fields, and waits until the sandbox runs", async () => {
             let body: unknown;
             api()
-                .post("/v2/harness-runtime/sessions", (b) => ((body = b), true))
-                .query({ manage_model_access_key: "true" })
-                .reply(201, { session: sessionInfo() });
+                .post("/v2/sandboxes", (b) => ((body = b), true))
+                .reply(201, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_CREATING" } })
+                .get("/v2/sandboxes/sb-1")
+                .reply(200, { sandbox: sandboxInfo() });
             const box = await Sandbox.create({
                 ...OPTS,
                 agent: {
-                    harness: "opencode",
+                    harness: "claude-code",
                     model: "anthropic-claude-5.5-haiku",
                     env: { LOG_LEVEL: "debug" },
                     secrets: { GITHUB_TOKEN: "t" },
-                    permissions: { default: "allow", rules: [{ tool: "bash", action: "ask" }] },
+                    permissions: { default: "allow", rules: [{ tool: "bash", match: { command: "git *" }, action: "ask", enforcement: "hard" }] },
                 },
+                size: "mars-4vcpu-8gb",
+                envVars: { EXTRA: "1" },
+                ingressPorts: [8080],
             });
             expect(box.kind).toBe("session");
+            expect(box.state).toBe("SANDBOX_STATE_RUNNING");
             expect(body).toEqual({
-                harness: "opencode",
-                env: { LOG_LEVEL: "debug", HARNESS_INFERENCE_MODEL: "anthropic-claude-5.5-haiku" },
-                secrets: { GITHUB_TOKEN: "t" },
-                permissions: { default: "allow", rules: [{ tool: "bash", action: "ask" }] },
+                template: "coding-claude-code",
+                size_slug: "mars-4vcpu-8gb",
+                env_vars: { LOG_LEVEL: "debug", EXTRA: "1" },
+                ingress_ports: [8080],
+                agent: {
+                    harness: "claude-code",
+                    model: "anthropic-claude-5.5-haiku",
+                    secrets: { GITHUB_TOKEN: { value: "t" } },
+                    permissions: { default: "allow", rules: [{ tool: "bash", match: { command: "git *" }, action: "ask", enforcement: "hard" }] },
+                },
             });
         });
 
-        it("with `new Agent(harness, options)` sends the same manifest as the object form", async () => {
+        it("wait: false returns at once, and an explicit template wins over the default", async () => {
+            let body: Record<string, unknown> = {};
+            api()
+                .post("/v2/sandboxes", (b) => ((body = b), true))
+                .reply(201, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_CREATING" } });
+            const box = await Sandbox.create({ ...OPTS, agent: { harness: "claude-code" }, template: "my-agent", wait: false });
+            expect(box.state).toBe("SANDBOX_STATE_CREATING");
+            expect(body.template).toBe("my-agent");
+        });
+
+        it("deletes the sandbox when it never becomes running", async () => {
+            api()
+                .post("/v2/sandboxes")
+                .reply(201, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_CREATING" } })
+                .get("/v2/sandboxes/sb-1")
+                .reply(200, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_FAILED" } })
+                .delete("/v2/sandboxes/sb-1")
+                .reply(204);
+            await expect(Sandbox.create({ ...OPTS, agent: AGENT } as never)).rejects.toThrow(/will not become running/);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("with `new Agent(harness, options)` sends the same body as the object form", async () => {
             const bodies: unknown[] = [];
-            for (let i = 0; i < 2; i++) {
-                api()
-                    .post("/v2/harness-runtime/sessions", (b) => (bodies.push(b), true))
-                    .query(true)
-                    .reply(201, { session: sessionInfo() });
-            }
+            for (let i = 0; i < 2; i++) api().post("/v2/sandboxes", (b) => (bodies.push(b), true)).reply(201, { sandbox: sandboxInfo() });
             const options = { model: "m1", env: { A: "1" }, permissions: { default: "allow" } };
             await Sandbox.create({ ...OPTS, agent: new Agent("opencode", options) });
             await Sandbox.create({ ...OPTS, agent: { harness: "opencode", ...options } });
             expect(bodies[0]).toEqual(bodies[1]);
-            expect(bodies[0]).toEqual({ harness: "opencode", env: { A: "1", HARNESS_INFERENCE_MODEL: "m1" }, permissions: { default: "allow" } });
+            expect(bodies[0]).toMatchObject({ env_vars: { A: "1" }, agent: { harness: "opencode", model: "m1", permissions: { default: "allow" } } });
         });
 
         it("refuses an Agent that names no agent, or has a bad option, before any request", async () => {
@@ -131,16 +182,6 @@ describe("unified Sandbox", () => {
             await expect(Sandbox.create({ ...OPTS, agent: new Agent("") })).rejects.toThrow(/`agent.harness` is required/);
             await expect(Sandbox.create({ ...OPTS, agent: new Agent("opencode", { temperature: 1 } as never) })).rejects.toThrow(/unsupported agent option temperature/);
             expect(nock.pendingMocks()).toEqual([]);
-        });
-
-        it("with a bare `agent` sends only the harness", async () => {
-            let body: unknown;
-            api()
-                .post("/v2/harness-runtime/sessions", (b) => ((body = b), true))
-                .query(true)
-                .reply(201, { session: sessionInfo() });
-            await Sandbox.create({ ...OPTS, agent: { harness: "claude-code" } });
-            expect(body).toEqual({ harness: "claude-code" });
         });
 
         it.each([
@@ -156,19 +197,20 @@ describe("unified Sandbox", () => {
 
         it("refuses `agent` together with `manifest`, or with bare-sandbox options", async () => {
             await expect(Sandbox.create({ ...OPTS, agent: { harness: "opencode" }, manifest: AGENT } as never)).rejects.toThrow(/`agent` or `manifest`, not both/);
-            await expect(Sandbox.create({ ...OPTS, agent: { harness: "opencode" }, size: "x" } as never)).rejects.toThrow(/cannot be combined with size/);
+            await expect(Sandbox.create({ ...OPTS, agent: { harness: "opencode" }, restoreFromSnapshotId: "s" } as never)).rejects.toThrow(/cannot be combined with `restoreFromSnapshotId`/);
+            await expect(Sandbox.create({ ...OPTS, agent: { harness: "opencode" }, mounts: [] } as never)).rejects.toThrow(/`mounts`/);
         });
 
-        it("refuses a manifest combined with bare-sandbox options", async () => {
-            await expect(Sandbox.create({ ...OPTS, manifest: AGENT, template: "x" } as never)).rejects.toThrow(/cannot be combined with template/);
+        it("refuses a manifest combined with sandbox options", async () => {
+            await expect(Sandbox.create({ ...OPTS, manifest: AGENT, template: "x" } as never)).rejects.toThrow(/holds the whole spec, so put template in it/);
         });
 
         it("refuses an option the manifest form does not take", async () => {
             await expect(Sandbox.create({ ...OPTS, manifest: AGENT, nope: 1 } as never)).rejects.toThrow(/unsupported option nope/);
         });
 
-        it("maps harness errors to the sandbox error classes", async () => {
-            api().post("/v2/harness-runtime/sessions").query(true).reply(409, { message: "name taken" });
+        it("maps API errors to the sandbox error classes", async () => {
+            api().post("/v2/sandboxes").reply(409, { message: "conflict" });
             const err = await Sandbox.create({ ...OPTS, manifest: AGENT }).catch((e) => e);
             expect(err).toBeInstanceOf(ConflictError);
             expect(err).toBeInstanceOf(SandboxError);
@@ -178,7 +220,7 @@ describe("unified Sandbox", () => {
             const client = new SandboxClient(OPTS);
             api().post("/v2/sandboxes").reply(200, { sandbox: sandboxInfo() });
             expect((await client.Sandbox.create()).kind).toBe("sandbox");
-            api().post("/v2/harness-runtime/sessions").query(true).reply(201, { session: sessionInfo() });
+            api().post("/v2/sandboxes").reply(201, { sandbox: sandboxInfo() });
             expect((await client.Sandbox.create({ manifest: AGENT })).kind).toBe("session");
         });
     });
@@ -189,15 +231,15 @@ describe("unified Sandbox", () => {
             expect((await Sandbox.get("sb-1", OPTS)).kind).toBe("sandbox");
         });
 
-        it("getSession uses the harness API and returns an AgentSandbox", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+        it("getSession reads the sandbox and returns an AgentSandbox", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             expect(box).toBeInstanceOf(AgentSandbox);
             expect(box.sessionId).toBe("s1");
         });
 
-        it('get with kind "session" uses the harness API only', async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+        it('get with kind "session" reads the sandbox and returns an AgentSandbox', async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.get("s1", { ...OPTS, kind: "session" });
             expect(box).toBeInstanceOf(AgentSandbox);
             expect(nock.isDone()).toBe(true);
@@ -214,7 +256,7 @@ describe("unified Sandbox", () => {
         });
 
         it("getSession raises the sandbox NotFoundError", async () => {
-            api().get("/v2/harness-runtime/sessions/nope").reply(404, { message: "no session" });
+            api().get("/v2/sandboxes/nope").reply(404, { message: "no sandbox" });
             await expect(Sandbox.getSession("nope", OPTS)).rejects.toBeInstanceOf(NotFoundError);
         });
     });
@@ -227,7 +269,7 @@ describe("unified Sandbox", () => {
             expect(ids).toEqual(["a", "b"]);
         });
 
-        it('with kind "session" uses the harness API only and yields AgentSandboxes', async () => {
+        it('with kind "session" lists the harness sessions and yields AgentSandboxes', async () => {
             api()
                 .get("/v2/harness-runtime/sessions")
                 .query(true)
@@ -361,7 +403,7 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger binds the trigger to the session (reuse mode)", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             const c = capture();
             api().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
@@ -376,13 +418,13 @@ describe("unified Sandbox", () => {
             expect(c.seen.body).not.toHaveProperty("session_template");
         });
 
-        it("box.trigger with pause: true pauses the session first", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+        it("box.trigger with pause: true pauses the sandbox first", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             const order: string[] = [];
             api()
-                .post("/v2/harness-runtime/sessions/s1/pause")
-                .reply(200, () => (order.push("pause"), {}))
+                .post("/v2/sandboxes/s1/pause")
+                .reply(200, () => (order.push("pause"), { sandbox: sandboxInfo("s1") }))
                 .post("/v2/harness-runtime/triggers")
                 .reply(201, () => (order.push("trigger"), CRON));
             await box.trigger({ name: "n", prompt: "p", cron: "* * * * *", pause: true });
@@ -390,7 +432,7 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger without pause does not pause", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             api().post("/v2/harness-runtime/triggers").reply(201, CRON);
             await box.trigger({ name: "n", prompt: "p", cron: "* * * * *" });
@@ -398,7 +440,7 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger refuses a bad request before pausing or sending anything", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             await expect(box.trigger({ name: "n", prompt: "p", pause: true } as never)).rejects.toThrow(/`cron` \(a schedule\) or `webhook`/);
             await expect(box.trigger({ name: "n", prompt: "p", cron: "* * * * *", manifest: AGENT } as never)).rejects.toThrow(/unsupported option manifest/);
@@ -412,132 +454,165 @@ describe("unified Sandbox", () => {
         });
     });
 
-    describe("an agent session", () => {
+    describe("an agent sandbox", () => {
         async function agent() {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo() });
-            return Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });
+            return Sandbox.getSession("sb-1", OPTS);
         }
+        const toBase64 = (t: string) => Buffer.from(t).toString("base64");
 
-        const EXEC = "/v2/harness-runtime/sessions/s1/sandbox/exec";
+        it("box.exec is the bare sandbox exec: env and stdin are allowed", async () => {
+            const box = await agent();
+            let body: Record<string, unknown> = {};
+            api()
+                .post("/v2/sandboxes/sb-1/exec", (b) => ((body = b), true))
+                .reply(200, JSON.stringify({ result: { stdout: toBase64("hi\n") } }) + "\n" + JSON.stringify({ result: { exit: { duration_ms: "1" } } }) + "\n", {
+                    "Content-Type": "application/json",
+                });
+            const r = await box.exec("echo hi", { env: { CI: "1" }, stdin: "in" });
+            expect(r.stdout).toBe("hi\n");
+            expect(JSON.stringify(body)).toContain("CI");
+            expect(nock.isDone()).toBe(true);
+        });
 
-        it("box.exec is the harness exec and returns the sandbox result", async () => {
+        it("the bare members are the sandbox's own, not refused", async () => {
+            const box = await agent();
+            expect(box.processes).toBe(box.commands);
+            expect(typeof box.files.upload).toBe("function");
+            expect(typeof box.spawn).toBe("function");
+            expect(typeof box.execStream).toBe("function");
+            api().get("/v2/sandboxes/sb-1").times(2).reply(200, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_PAUSED" } });
+            expect(await box.isRunning()).toBe(false);
+            expect((await box.getInfo()).state).toBe("SANDBOX_STATE_PAUSED");
+            expect(box.status).toBe("SANDBOX_STATE_PAUSED");
+        });
+
+        it("createSnapshot, rollback and files.list use the bare sandbox routes", async () => {
+            const box = await agent();
+            api()
+                .post("/v2/sandboxes/sb-1/snapshots")
+                .reply(202, { snapshot: { snapshot_id: "snap-1", sandbox_id: "sb-1", state: "SNAPSHOT_STATE_CREATING" } })
+                .post("/v2/sandboxes/sb-1/rollback", (b) => (b as { snapshot_id?: string }).snapshot_id === "snap-1")
+                .reply(200, { sandbox: sandboxInfo() })
+                .get("/v2/sandboxes/sb-1/files/list")
+                .query(true)
+                .reply(200, { entries: [] });
+            expect((await box.createSnapshot()).snapshotId).toBe("snap-1");
+            await box.rollback("snap-1");
+            expect(await box.files.list("/workspace")).toEqual([]);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("fork gives agent sandboxes", async () => {
+            const box = await agent();
+            api()
+                .post("/v2/sandboxes/sb-1/fork")
+                .reply(200, { forks: [{ sandbox: { sandbox_id: "sb-2", state: "SANDBOX_STATE_RUNNING", snapshot_id: "sn" } }] });
+            const [f] = await box.fork();
+            expect(f!.sandbox).toBeInstanceOf(AgentSandbox);
+            expect(f!.sandbox!.sessionId).toBe("sb-2");
+            expect(f!.snapshotId).toBe("sn");
+        });
+
+        it("agent.send posts the text to agent/runs and resolves the run id, with no idempotency key", async () => {
             const box = await agent();
             let body: unknown;
+            let key: unknown = "unset";
             api()
-                .post(EXEC, (b) => ((body = b), true))
-                .reply(200, { exit_code: 3, stdout: "out\n", stderr: "err\n", duration_ms: 12 });
-            const r = await box.exec("exit 3", { cwd: "/tmp", timeout: "30s" });
-            expect(body).toEqual({ argv: ["runuser", "-u", "agent", "--", "bash", "-lc", "exit 3"], workdir: "/tmp", timeout_seconds: 30 });
-            expect(r).toEqual({ exitCode: 3, ok: false, stdout: "out\n", stderr: "err\n", durationMs: 12 });
-            expect(nock.isDone()).toBe(true); // and no sandbox API request was made
+                .post(`${AGENT_ROUTE}/runs`, (b) => ((body = b), true))
+                .reply(function () {
+                    key = this.req.headers["idempotency-key"];
+                    return [200, { run_id: "r1" }];
+                });
+            expect(await box.agent.send("hi")).toBe("r1");
+            expect(body).toEqual({ text: "hi" });
+            expect(key).toBeUndefined();
         });
 
-        it("box.exec takes an argv as is, box.exec.run is the same call, and check throws CommandError", async () => {
+        it("agent.run attaches to agent/events, posts the prompt, and follows that run to its end", async () => {
             const box = await agent();
-            let body: unknown;
+            const seen: string[] = [];
             api()
-                .post(EXEC, (b) => ((body = b), true))
-                .reply(200, { exit_code: 0, stdout: "hi\n" });
-            const r = await box.exec.run(["echo", "hi"]);
-            expect(body).toEqual({ argv: ["runuser", "-u", "agent", "--", "echo", "hi"] });
-            expect(r).toMatchObject({ ok: true, stdout: "hi\n", stderr: "" });
-            expect(typeof r.durationMs).toBe("number");
-            api().post(EXEC).reply(200, { exit_code: 2, stdout: "" });
-            const err = await box.exec(["false"], { check: true }).catch((e) => e);
-            expect(err).toBeInstanceOf(CommandError);
-            expect(err.result).toMatchObject({ exitCode: 2, ok: false });
+                .get(`${AGENT_ROUTE}/events`)
+                .query(true)
+                .reply(
+                    200,
+                    sse(
+                        frame("", "stream.state", { state: "live" }).replace("id: \n", ""),
+                        ": keepalive\n\n",
+                        frame("01A", "run.token_delta", { text: "he" }, "other"),
+                        frame("01B", "run.token_delta", { text: "he" }, "r1"),
+                        frame("01B", "run.token_delta", { text: "he" }, "r1"), // an at-least-once repeat is dropped
+                        frame("01C", "run.token_delta", { text: "llo" }, "r1"),
+                        frame("01D", "run.completed", { total_tokens_in: 1, total_tokens_out: 2, run_cost_micros: 3 }, "r1"),
+                    ),
+                    SSE,
+                )
+                .post(`${AGENT_ROUTE}/runs`)
+                .reply(200, { run_id: "r1" });
+            const r = await box.agent.run("go", { onText: (t) => seen.push(t) });
+            expect(r).toMatchObject({ runId: "r1", status: "completed", text: "hello", usage: { tokensIn: 1, tokensOut: 2, costMicros: 3 } });
+            expect(seen).toEqual(["he", "llo"]);
         });
 
-        it("box.exec user: root adds no wrapper, another name is passed through", async () => {
+        it("agent.run answers an approval through agent/approvals", async () => {
             const box = await agent();
-            const bodies: unknown[] = [];
+            let approved: unknown;
             api()
-                .post(EXEC, (b) => (bodies.push(b), true))
-                .times(3)
-                .reply(200, { exit_code: 0, stdout: "" });
-            await box.exec("id", { user: "root" });
-            await box.exec(["id"], { user: "0" });
-            await box.exec("id", { user: "bob", cwd: "/srv" });
-            expect(bodies).toEqual([
-                { argv: ["bash", "-lc", "id"] },
-                { argv: ["id"] },
-                { argv: ["runuser", "-u", "bob", "--", "bash", "-lc", "id"], workdir: "/srv" },
-            ]);
+                .get(`${AGENT_ROUTE}/events`)
+                .query(true)
+                .reply(
+                    200,
+                    sse(
+                        frame("01A", "stream.state", { state: "live" }),
+                        frame("01B", "run.human_input_requested", { hitl_id: "h1", payload: { category: "permission", tool_name: "bash" } }, "r1"),
+                        frame("01C", "run.completed", {}, "r1"),
+                    ),
+                    SSE,
+                )
+                .post(`${AGENT_ROUTE}/runs`)
+                .reply(200, { run_id: "r1" })
+                .post(`${AGENT_ROUTE}/approvals/h1`, (b) => ((approved = b), true))
+                .reply(204);
+            let tool: string | undefined;
+            await box.agent.run("go", { onApproval: (req) => ((tool = req.tool), req.approve("ok")) });
+            expect(tool).toBe("bash");
+            expect(approved).toMatchObject({ outcome: "HITL_OUTCOME_APPROVE", reason: "ok", source: "RESOLUTION_SOURCE_OUT_OF_BAND" });
         });
 
-        it("box.exec refuses a bad user before any request", async () => {
+        it("agent.history reads agent/events with replay_only and the cursor, and drops the stream.state frame", async () => {
             const box = await agent();
-            for (const user of ["", "a b", " agent"]) {
-                await expect(box.exec("ls", { user })).rejects.toThrow(/`user` must be a non-empty name/);
-            }
-            expect(nock.pendingMocks()).toEqual([]);
-        });
-
-        it("box.exec refuses what the harness exec cannot honor, before any request", async () => {
-            const box = await agent();
-            for (const opts of [{ env: { A: "1" } }, { stdin: "x" }, { onStdout: () => {} }, { onStderr: () => {} }, { pty: {} }, { keepStdinOpen: true }]) {
-                await expect(box.exec("ls", opts as never)).rejects.toThrow(UnsupportedError);
-            }
-            await expect(box.exec("ls", { env: {} })).rejects.toThrow(/box\.agent\.exec/);
-            expect(() => box.exec.start()).toThrow(/box\.agent\.spawn/);
-            expect(nock.pendingMocks()).toEqual([]);
-        });
-
-        it("a harness failure from box.exec is a sandbox error", async () => {
-            const box = await agent();
-            api().post(EXEC).reply(404, { id: "not_found", message: "gone" });
-            await expect(box.exec("ls")).rejects.toBeInstanceOf(NotFoundError);
-        });
-
-        it("box.agent.exec still keeps the harness result", async () => {
-            const box = await agent();
-            let body: unknown;
+            let query: Record<string, unknown> = {};
             api()
-                .post(EXEC, (b) => ((body = b), true))
-                .reply(200, { exit_code: 3, stdout: "out\n", stderr: "err\n", duration_ms: 12 });
-            const r = await box.agent.exec("exit 3", { cwd: "/tmp", env: { CI: "1" }, timeoutMs: 30_000 });
-            expect(body).toEqual({ argv: ["sh", "-c", "exit 3"], workdir: "/tmp", env: { CI: "1" }, timeout_seconds: 30 });
-            expect(r).toMatchObject({ exitCode: 3, stdout: "out\n" });
+                .get(`${AGENT_ROUTE}/events`)
+                .query((q) => ((query = q), true))
+                .reply(200, sse(frame("", "stream.state", { state: "catching_up", truncated: true }), frame("01A", "run.log", {}, "r1")), SSE);
+            const h = await box.agent.history({ from: "01Z" });
+            expect(query).toMatchObject({ replay_only: "true", replay_from: "01Z" });
+            expect(h.truncated).toBe(true);
+            expect(h.events.map((e) => e.eventId)).toEqual(["01A"]);
         });
 
-        it("the sandbox API members are refused with a pointer to box.agent, and make no request", async () => {
+        it("agent.events maps a stream error to a sandbox error (404 on a box without an agent)", async () => {
             const box = await agent();
-            const b = box as unknown as Record<string, () => unknown>;
-            const use: Record<string, RegExp> = {
-                files: /has no box\.files: use box\.agent\.files$/,
-                spawn: /has no box\.spawn: use box\.agent\.spawn$/,
-                getInfo: /has no box\.getInfo: use box\.agent\.refresh\(\)$/,
-                isRunning: /has no box\.isRunning: use box\.agent\.refresh\(\) or box\.status$/,
-                commands: /has no box\.commands: it is not supported on an agent sandbox$/,
-                processes: /has no box\.processes: it is not supported on an agent sandbox$/,
-                execStream: /has no box\.execStream: it is not supported on an agent sandbox$/,
-                createSnapshot: /has no box\.createSnapshot: it is not supported on an agent sandbox$/,
-            };
-            for (const [name, re] of Object.entries(use)) {
-                const touch = () => (typeof Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), name)?.value === "function" ? b[name]!() : b[name]);
-                expect(touch).toThrow(UnsupportedError);
-                expect(touch).toThrow(re);
-                expect(touch).toThrow(/^an agent sandbox \(kind "session"\)/);
-            }
-            expect(nock.pendingMocks()).toEqual([]);
+            api().get(`${AGENT_ROUTE}/events`).query(true).reply(404, { id: "not_found", message: "session not found" });
+            const err = await box.agent.events().next().catch((e) => e);
+            expect(err).toBeInstanceOf(NotFoundError);
+            expect(err.message).toMatch(/session not found/);
         });
 
-        it("a session without a sandbox yet can still run the harness exec", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: { session_id: "s1", status: "SESSION_STATUS_PROVISIONING", config_id: CFG } });
-            const box = await Sandbox.getSession("s1", OPTS);
-            expect(() => box.sandboxId).toThrow(/waitUntilReady/);
-            api().post(EXEC).reply(200, { exit_code: 0, stdout: "" });
-            expect((await box.exec("true")).ok).toBe(true);
-        });
-
-        it("agent is the agent only: cancel goes to the session API and maps the outcome", async () => {
+        it("agent.cancel posts to agent/cancel and maps the outcome", async () => {
             const box = await agent();
             const handle = box.agent();
             expect(handle).toBeInstanceOf(AgentHandle);
-            api().post("/v2/harness-runtime/sessions/s1/cancel").reply(200, { outcome: "acked" });
-            expect(await box.agent.cancel()).toBe("acked");
-            api().post("/v2/harness-runtime/sessions/s1/cancel").reply(409, { message: "no active run" });
-            expect(await handle.cancel("r1")).toBe("no_turn");
+            let body: unknown;
+            api().post(`${AGENT_ROUTE}/cancel`, (b) => ((body = b), true)).reply(200, { outcome: "acked" });
+            expect(await box.agent.cancel("r1")).toBe("acked");
+            expect(body).toEqual({ run_id: "r1" });
+            api().post(`${AGENT_ROUTE}/cancel`).reply(200, { outcome: "no_turn" });
+            expect(await handle.cancel()).toBe("no_turn");
+            api().post(`${AGENT_ROUTE}/cancel`).reply(409, { message: "paused" });
+            expect(await handle.cancel()).toBe("no_turn");
         });
 
         it("agent has the agent calls and no sandbox calls, and the box has no run, send or events", async () => {
@@ -548,61 +623,41 @@ describe("unified Sandbox", () => {
             for (const name of ["run", "send", "events", "waitUntilReady"]) expect((box as unknown as Record<string, unknown>)[name]).toBeUndefined();
         });
 
-        it("box.pause and box.resume are the harness session pause and resume", async () => {
+        it("box.pause and box.resume are the sandbox routes", async () => {
             const box = await agent();
-            api().post("/v2/harness-runtime/sessions/s1/pause").reply(200, {}).post("/v2/harness-runtime/sessions/s1/resume").reply(200, {});
-            await box.pause();
-            await box.resume();
-            expect(nock.isDone()).toBe(true);
+            api()
+                .post("/v2/sandboxes/sb-1/pause")
+                .reply(200, { sandbox: { ...sandboxInfo(), state: "SANDBOX_STATE_PAUSED" } })
+                .post("/v2/sandboxes/sb-1/resume")
+                .reply(200, { sandbox: sandboxInfo() });
+            expect((await box.pause()).state).toBe("SANDBOX_STATE_PAUSED");
+            expect((await box.resume()).state).toBe("SANDBOX_STATE_RUNNING");
         });
 
-        it("box.agent.pause and resume are the harness API", async () => {
+        it("kill deletes the sandbox only, and is false when it is gone", async () => {
             const box = await agent();
-            api().post("/v2/harness-runtime/sessions/s1/pause").reply(200, {}).post("/v2/harness-runtime/sessions/s1/resume").reply(200, {});
-            await box.agent.pause();
-            await box.agent.resume();
-            expect(nock.isDone()).toBe(true);
-        });
-
-        it("kill destroys the session, and is false when it is gone", async () => {
-            const box = await agent();
-            api().delete("/v2/harness-runtime/sessions/s1").reply(204);
+            api().delete("/v2/sandboxes/sb-1").reply(204);
             expect(await box.kill()).toBe(true);
-            // The sandbox is not deleted on its own: the session owns it. This answer would fail the call.
-            api().persist().delete("/v2/sandboxes/sb-9").reply(500, { id: "server_error", message: "must not be called" });
-            api().delete("/v2/harness-runtime/sessions/s1").times(2).reply(404, { id: "not_found", message: "gone" });
+            api().delete("/v2/sandboxes/sb-1").reply(404, { id: "not_found", message: "gone" });
             expect(await box.kill()).toBe(false);
+            expect(nock.pendingMocks()).toEqual([]); // no harness session or config call is mocked, so none was made
         });
 
         it("delete is kill, and refuses purgeHistory before any request", async () => {
             const box = await agent();
             await expect(box.delete({ purgeHistory: true })).rejects.toBeInstanceOf(UnsupportedError);
-            api().delete("/v2/harness-runtime/sessions/s1").reply(204);
+            api().delete("/v2/sandboxes/sb-1").reply(204);
             expect(await box.delete()).toBe(true);
         });
 
-        it("box.agent.destroy is the harness API", async () => {
-            const box = await agent();
-            api().delete("/v2/harness-runtime/sessions/s1").reply(204);
-            await box.agent.destroy();
-            expect(nock.isDone()).toBe(true);
-        });
-
-        it("`await using` destroys the session at scope exit, and tolerates one that is already gone", async () => {
-            api().post("/v2/harness-runtime/sessions").query(true).reply(201, { session: sessionInfo() });
-            const scope = api().delete("/v2/harness-runtime/sessions/s1").reply(204).delete(`/v2/harness-runtime/configs/${CFG}`).reply(204);
+        it("`await using` deletes the sandbox at scope exit", async () => {
+            api().post("/v2/sandboxes").reply(201, { sandbox: sandboxInfo() });
+            const scope = api().delete("/v2/sandboxes/sb-1").reply(204);
             {
                 await using box = await Sandbox.create({ ...OPTS, manifest: AGENT });
-                expect(box.sessionId).toBe("s1");
+                expect(box.sessionId).toBe("sb-1");
             }
             expect(scope.isDone()).toBe(true);
-        });
-
-        it("box.agent.waitUntilReady is the harness API and gives up after its timeout", async () => {
-            api().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo("s1", { status: "SESSION_STATUS_PROVISIONING" }) });
-            const box = await Sandbox.getSession("s1", OPTS);
-            api().persist().get("/v2/harness-runtime/sessions/s1").reply(200, { session: sessionInfo("s1", { status: "SESSION_STATUS_PROVISIONING" }) });
-            await expect(box.agent.waitUntilReady({ timeoutMs: 50 })).rejects.toThrow();
         });
     });
 });

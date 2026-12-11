@@ -73,8 +73,9 @@ export function permissionsToManifest(p: Permissions | Record<string, unknown>):
 
 /**
  * A credential. A plain `Secret(value)` is the same as passing the string: it becomes an environment variable in
- * the sandbox. `hosts` or `url` would bind it to destinations so the agent never sees it, which this SDK cannot
- * send yet: those throw {@link UnsupportedError}.
+ * the sandbox. With `url`, on an agent sandbox, the agent gets a placeholder and the egress proxy sends the real
+ * value only on requests to that `https://` URL. On a bare sandbox, and with `hosts` anywhere, it throws
+ * {@link UnsupportedError}: the API has no home for it.
  */
 export class Secret {
     constructor(
@@ -113,22 +114,6 @@ export type Egress =
     | "unrestricted"
     | { allowHosts?: string[]; allowIps?: string[]; /** The same as `allowHosts`. */ allow?: string[] };
 
-/** @internal The manifest `egress` value. */
-export function egressToManifest(e: Egress, where: string): unknown {
-    if (Array.isArray(e)) return checkHosts(e, where);
-    if (e === "none" || e === "unrestricted") return e;
-    if (e && typeof e === "object") {
-        if (e.allow !== undefined && e.allowHosts !== undefined) throw new SandboxError(`${where}: egress takes \`allow\` or \`allowHosts\`, not both`);
-        const hosts = e.allowHosts ?? e.allow;
-        if (hosts === undefined && e.allowIps === undefined) throw new SandboxError(`${where}: egress needs \`allowHosts\` or \`allowIps\``);
-        return {
-            ...(hosts !== undefined ? { allow_hosts: checkHosts(hosts, where) } : {}),
-            ...(e.allowIps !== undefined ? { allow_ips: checkHosts(e.allowIps, where) } : {}),
-        };
-    }
-    throw new SandboxError(`${where}: egress must be a host list, "none", "unrestricted" or { allowHosts, allowIps }`);
-}
-
 /** @internal A bare sandbox only has all-or-nothing egress. Resolves `allowInternetAccess`. */
 export function egressToInternetAccess(e: Egress, where: string): boolean {
     if (e === "none" || (Array.isArray(e) && e.length === 0)) return false;
@@ -137,11 +122,6 @@ export function egressToInternetAccess(e: Egress, where: string): boolean {
         `${where}: a bare sandbox supports egress "none", "unrestricted" or an empty list only, because the sandbox API has no host allowlist. ` +
             "Create it with an agent for host allowlists.",
     );
-}
-
-function checkHosts(list: unknown[], where: string): string[] {
-    for (const h of list) if (typeof h !== "string" || !h.trim()) throw new SandboxError(`${where}: egress hosts must be non-empty strings`);
-    return list as string[];
 }
 
 // --- trigger outputs ---------------------------------------------------------------------------------------------

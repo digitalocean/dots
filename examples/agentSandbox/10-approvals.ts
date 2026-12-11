@@ -14,6 +14,7 @@ import { createInterface } from "node:readline/promises";
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
 // The agent from agent.yaml, plus a rule: the agent may do anything except run shell commands, which it must ask for.
+// (The `permissions` block goes into the create body's `agent.permissions`.)
 const manifest = `${readFileSync(new URL("../harness-runtime/agent.yaml", import.meta.url), "utf8")}
 permissions:
   default: allow
@@ -44,8 +45,8 @@ const first = await box.agent.run("Use the shell to print the kernel version and
 console.log(`\n${first.status}`);
 
 // Part 2: decide from code. send() returns the run id at once, and events() is the live stream. A request
-// arrives as a `run.human_input_requested` event, and box.agent.resolveApproval(id, outcome) answers it, from
-// this process or any other that can read the session. Here a policy answers: allow `uname`, refuse the rest.
+// arrives as a `run.human_input_requested` event, and box.agent.resolveApproval(id, outcome) answers it
+// (POST agent/approvals/{id}), from this process or any other that can read the sandbox. Here a policy answers: allow `uname`, refuse the rest.
 console.log("\n--- part 2: a policy decides ---");
 const stop = new AbortController();
 const events = box.agent.events({ signal: stop.signal });
@@ -73,7 +74,7 @@ for (let step = await pending; !step.done; step = await events.next()) {
 stop.abort();
 
 // Without onApproval, and with nobody resolving, a request stays pending and the run waits.
-// box.agent.cancel() stops a run that is stuck on one.
+// box.agent.cancel() (POST agent/cancel) stops a run that is stuck on one.
 
 /** Asks one question on the terminal. */
 async function ask(question: string): Promise<string> {

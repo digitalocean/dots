@@ -18,6 +18,8 @@ import { RemoveRequestBuilderRequestsMetadata, type RemoveRequestBuilder } from 
 // @ts-ignore
 import { type UploadRequestBuilder, UploadRequestBuilderNavigationMetadata, UploadRequestBuilderRequestsMetadata } from './upload/index.js';
 // @ts-ignore
+import { type WatchRequestBuilder, WatchRequestBuilderRequestsMetadata } from './watch/index.js';
+// @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata } from '@microsoft/kiota-abstractions';
 
 /**
@@ -56,6 +58,10 @@ export interface FilesRequestBuilder extends BaseRequestBuilder<FilesRequestBuil
      * The upload property
      */
     get upload(): UploadRequestBuilder;
+    /**
+     * The watch property
+     */
+    get watch(): WatchRequestBuilder;
 }
 /**
  * Uri template for the request builder.
@@ -90,6 +96,9 @@ export const FilesRequestBuilderNavigationMetadata: Record<Exclude<keyof FilesRe
     upload: {
         requestsMetadata: UploadRequestBuilderRequestsMetadata,
         navigationMetadata: UploadRequestBuilderNavigationMetadata,
+    },
+    watch: {
+        requestsMetadata: WatchRequestBuilderRequestsMetadata,
     },
 };
 /* tslint:enable */
