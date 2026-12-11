@@ -49,7 +49,7 @@ import { checkIngressPorts, expose, type ExposeOptions, type PreviewUrl } from "
 import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
-import { deleteSandbox, fetchInfo, pauseSandbox, requireId, resumeSandbox } from "./sandboxApi.js";
+import { deleteSandbox, fetchInfo, pauseSandbox, requireId, resumeSandbox, updateSandbox } from "./sandboxApi.js";
 import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
 /** The private `Sandbox` constructor, for the paginator in this module. */
@@ -115,6 +115,8 @@ export interface SandboxCreateOptions extends ClientOptions {
      * Defaults to a new random UUID per call, sent again on every retry of that call.
      */
     idempotencyKey?: string;
+    /** Optional lifetime of the sandbox in whole seconds (60 to 86400). */
+    maxTimeoutSeconds?: number;
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -234,7 +236,7 @@ export type AgentSandboxCreateOptions =
     | (AgentCreateBase & { agent: Agent | AgentOptions; manifest?: never })
     | ({ [K in keyof AgentCreateBase]?: K extends "wait" | "timeoutMs" | keyof ClientOptions ? AgentCreateBase[K] : never } & { manifest: Manifest; agent?: never });
 
-const SANDBOX_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "network", "workspaceId", "ingressPorts", "idempotencyKey", "image", "environment", "egress", "secrets"];
+const SANDBOX_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "network", "workspaceId", "ingressPorts", "maxTimeoutSeconds", "idempotencyKey", "image", "environment", "egress", "secrets"];
 const CREATE_KEYS = [...SANDBOX_ONLY_KEYS, "restoreFromSnapshotId", "mounts"];
 const AGENT_CREATE_KEYS = ["agent", "manifest", "wait", "timeoutMs", ...CREATE_KEYS];
 const LIST_KEYS = ["state", "limit", "nextToken"];
@@ -371,6 +373,7 @@ export class Sandbox {
                 network: net ? { ...net } : undefined,
                 workspaceId,
                 ingressPorts: ingressPorts?.length ? [...ingressPorts] : undefined,
+                maxTimeoutSeconds: opts.maxTimeoutSeconds,
                 agent: agentModel as never,
             }, { headers }),
         );

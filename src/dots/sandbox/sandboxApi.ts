@@ -33,3 +33,16 @@ export async function resumeSandbox(client: DigitalOceanClient, sandboxId: strin
     const res = await call(() => client.v2.sandboxes.bySandbox_id(requireId(sandboxId)).resume.post());
     return toInfo(res?.sandbox);
 }
+
+export async function updateSandbox(
+    client: DigitalOceanClient,
+    sandboxId: string,
+    opts: { maxTimeoutSeconds?: number },
+): Promise<SandboxInfo> {
+    const res = await call(() =>
+        client.v2.sandboxes.bySandbox_id(requireId(sandboxId)).patch({
+            maxTimeoutSeconds: opts.maxTimeoutSeconds,
+        }),
+    );
+    return toInfo(res?.sandbox);
+}
