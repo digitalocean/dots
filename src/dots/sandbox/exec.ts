@@ -24,7 +24,7 @@
 import { HttpMethod, openStream, prepareRequest } from "../streaming/harnessStream.js";
 import { ExecRequestBuilderUriTemplate } from "../v2/sandboxes/item/exec/index.js";
 import { rejectUnknownOptions, type Connection } from "./config.js";
-import { call, CommandError, errorForStatus, SandboxError, SandboxTimeoutError, toSandboxError } from "./errors.js";
+import { call, CommandError, errorForStatus, NotFoundError, SandboxError, SandboxTimeoutError, toSandboxError } from "./errors.js";
 import { readJsonObjects } from "./jsonStream.js";
 
 /** What to run: a shell string (run as `bash -lc <command>`) or an argv array run as is. */
@@ -70,6 +70,26 @@ export interface ExecStartOptions extends ExecBaseOptions {
      * an empty or omitted command starts the guest's default shell.
      */
     pty?: boolean | ExecPtyOptions;
+    /**
+     * With a PTY, close the stream without ending the process. Reattach with
+     * {@link Exec.attach}, list with {@link Exec.list}, and end with
+     * {@link Exec.kill}.
+     */
+    keepAlive?: boolean;
+}
+
+/** A live `keep_alive` PTY listed by {@link Exec.list}. */
+export interface ExecListEntry {
+    execId: string;
+    startedAt?: Date;
+    argv?: string[];
+    workdir?: string;
+}
+
+/** Options for {@link Exec.attach}. */
+export interface ExecAttachOptions {
+    /** Stops reading. The PTY keeps running. */
+    signal?: AbortSignal;
 }
 
 /** Options for {@link ExecSession.wait}. */
@@ -147,7 +167,9 @@ class Watchdog {
 
 const BASE_KEYS = ["cwd", "envVars", "timeoutSeconds", "stdin", "signal"];
 const RUN_KEYS = [...BASE_KEYS, "onStdout", "onStderr"];
-const START_KEYS = [...BASE_KEYS, "keepStdinOpen", "pty"];
+const START_KEYS = [...BASE_KEYS, "keepStdinOpen", "pty", "keepAlive"];
+const EXEC_STREAM_URI = "{+baseurl}/v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream";
+const EXEC_KILL_URI = "{+baseurl}/v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill";
 const PTY_KEYS = ["rows", "cols", "term"];
 
 /** A duration: seconds, or a string such as `"90s"`, `"10m"` or `"2h"`. */
@@ -171,6 +193,9 @@ export interface ExecCallable {
     (command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
     run: Exec["run"];
     start: Exec["start"];
+    list: Exec["list"];
+    attach: Exec["attach"];
+    kill: Exec["kill"];
 }
 
 const DURATION_UNITS: Record<string, number> = { s: 1, m: 60, h: 3600 };
@@ -210,6 +235,9 @@ export function createExec(conn: Connection, sandboxId: string): ExecCallable {
     return Object.assign(invoke, {
         run: exec.run.bind(exec) as Exec["run"],
         start: exec.start.bind(exec) as Exec["start"],
+        list: exec.list.bind(exec) as Exec["list"],
+        attach: exec.attach.bind(exec) as Exec["attach"],
+        kill: exec.kill.bind(exec) as Exec["kill"],
     });
 }
 
@@ -241,6 +269,93 @@ export class Exec {
     async start(command?: ExecCommand, opts: ExecStartOptions = {}): Promise<ExecSession> {
         rejectUnknownOptions(opts, START_KEYS, "exec.start");
         return this.open("exec.start", command, { ...opts, keepStdinOpen: opts.keepStdinOpen ?? true });
+    }
+
+    /** Lists PTY execs started with {@link ExecStartOptions.keepAlive} that are still running. */
+    async list(): Promise<ExecListEntry[]> {
+        const res = (await call(() =>
+            apiJson(this.conn, HttpMethod.GET, ExecRequestBuilderUriTemplate, {
+                sandbox_id: this.sandboxId,
+            }),
+        )) as { execs?: RawExecListItem[] };
+        return (res.execs ?? []).map((e) => ({
+            execId: String(e.exec_id ?? ""),
+            startedAt: e.started_at ? new Date(e.started_at) : undefined,
+            argv: e.argv?.length ? [...e.argv] : undefined,
+            workdir: e.workdir || undefined,
+        }));
+    }
+
+    /**
+     * Reattaches to a `keep_alive` PTY and streams its output from now on. A
+     * newer attach on the same exec ends this stream without an `exit` event.
+     */
+    async attach(execId: string, opts: ExecAttachOptions = {}): Promise<ExecSession> {
+        rejectUnknownOptions(opts, ["signal"], "exec.attach");
+        if (!execId?.trim()) throw new SandboxError("exec.attach: `execId` is required");
+        const controller = new AbortController();
+        const outer = opts.signal;
+        const onAbort = () => controller.abort(outer?.reason);
+        if (outer?.aborted) controller.abort(outer.reason);
+        else outer?.addEventListener("abort", onAbort, { once: true });
+        const transport = { ...this.conn.transport, signal: controller.signal };
+
+        let stream: ReadableStream<Uint8Array>;
+        try {
+            const request = await prepareRequest(
+                HttpMethod.GET,
+                EXEC_STREAM_URI,
+                { sandbox_id: this.sandboxId, exec_id: execId },
+                {},
+                transport,
+                { Accept: "application/json" },
+            );
+            const response = await openStream(request, { method: "GET" }, transport);
+            const type = (response.headers.get("content-type") ?? "").toLowerCase();
+            if (type && !type.includes("json")) {
+                const text = (await response.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 200);
+                throw errorForStatus(
+                    response.status,
+                    `unexpected ${type.split(";")[0]} response (HTTP ${response.status}) from GET ${request.url}${text ? `: ${text}` : ""}`,
+                    undefined,
+                    response.headers.get("x-request-id") ?? undefined,
+                );
+            }
+            stream = response.body!;
+        } catch (err) {
+            outer?.removeEventListener("abort", onAbort);
+            const converted = toSandboxError(err);
+            if (converted instanceof NotFoundError) {
+                throw new NotFoundError(
+                    `exec ${execId} not found or already exited: output can only be read while a keep_alive PTY runs`,
+                    converted.status,
+                    converted.code,
+                    converted.requestId,
+                );
+            }
+            throw converted;
+        }
+
+        return new ExecSession(
+            this.conn,
+            this.sandboxId,
+            stream,
+            controller,
+            () => outer?.removeEventListener("abort", onAbort),
+            undefined,
+            { execId, tolerateStreamEnd: true },
+        );
+    }
+
+    /** Sends SIGKILL to a `keep_alive` PTY and frees its slot. */
+    async kill(execId: string): Promise<void> {
+        if (!execId?.trim()) throw new SandboxError("exec.kill: `execId` is required");
+        await call(() =>
+            apiJson(this.conn, HttpMethod.POST, EXEC_KILL_URI, {
+                sandbox_id: this.sandboxId,
+                exec_id: execId,
+            }),
+        );
     }
 
     private async open(where: string, command: ExecCommand | undefined, opts: ExecStartOptions): Promise<ExecSession> {
@@ -298,6 +413,9 @@ export class Exec {
                 watchdog?.stop();
             },
             watchdog,
+            // keepAlive: the server may end the stream without an exit when the
+            // client detaches or a newer attach takes over; the PTY keeps running.
+            { tolerateStreamEnd: opts.keepAlive === true },
         );
         if (interactive) await session.readUntilStarted();
         return session;
@@ -313,6 +431,7 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
     /** Set once the `started` event arrives: with stdin kept open or a PTY. */
     execId?: string;
 
+    private readonly tolerateStreamEnd: boolean;
     private readonly source: AsyncGenerator<ExecEvent>;
     private readonly early: ExecEvent[] = [];
     private consumed = false;
@@ -328,7 +447,10 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
         private readonly controller: AbortController,
         private readonly cleanup: () => void,
         private readonly watchdog?: Watchdog,
+        opts: { execId?: string; tolerateStreamEnd?: boolean } = {},
     ) {
+        if (opts.execId) this.execId = opts.execId;
+        this.tolerateStreamEnd = opts.tolerateStreamEnd === true;
         this.source = toEvents(readJsonObjects(body, controller.signal, () => watchdog?.reset()));
     }
 
@@ -387,7 +509,7 @@ export class ExecSession implements AsyncIterable<ExecEvent> {
                 }
             }
             if (!exited && this.watchdog?.stalled) throw stalledError();
-            if (!exited && !this.controller.signal.aborted) {
+            if (!exited && !this.controller.signal.aborted && !this.tolerateStreamEnd) {
                 throw new SandboxError("the exec stream ended before the process exited; its outcome is unknown");
             }
         } catch (err) {
@@ -536,6 +658,10 @@ function buildStartBody(where: string, command: ExecCommand | undefined, opts: E
     if (opts.envVars && Object.keys(opts.envVars).length) body.env_vars = { ...opts.envVars };
     if (t !== undefined) body.timeout_seconds = String(t);
     if (opts.keepStdinOpen) body.keep_stdin_open = true;
+    if (opts.keepAlive) {
+        if (!pty) throw new SandboxError(`${where}: \`keepAlive\` requires \`pty\``);
+        body.keep_alive = true;
+    }
     if (pty) {
         const p: Record<string, unknown> = {};
         if (pty.rows !== undefined) p.rows = pty.rows;
@@ -561,6 +687,55 @@ interface RawEnvelope {
         stderr?: string;
         exit?: { exit_code?: number; duration_ms?: string | number; status?: string; error?: string };
     };
+}
+
+interface RawExecListItem {
+    exec_id?: string;
+    started_at?: string;
+    argv?: string[];
+    workdir?: string;
+}
+
+/** JSON request through the same auth and URL templates as the streaming helpers. */
+async function apiJson(
+    conn: Connection,
+    method: HttpMethod.GET | HttpMethod.POST,
+    urlTemplate: string,
+    pathParameters: Record<string, unknown>,
+    body?: unknown,
+    signal?: AbortSignal,
+): Promise<unknown> {
+    const transport = { ...conn.transport, signal };
+    const extra: Record<string, string> = { Accept: "application/json" };
+    if (body !== undefined) extra["Content-Type"] = "application/json";
+    const request = await prepareRequest(method, urlTemplate, pathParameters, {}, transport, extra);
+    const response = await fetch(request.url, {
+        method: method === HttpMethod.GET ? "GET" : "POST",
+        headers: request.headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal,
+    });
+    if (!response.ok) {
+        let message = `HTTP ${response.status}: ${response.statusText}`;
+        let requestId = response.headers.get("x-request-id") ?? undefined;
+        let code: string | undefined;
+        const text = await response.text().catch(() => "");
+        if (text) {
+            try {
+                const envelope = JSON.parse(text) as { message?: string; request_id?: string; id?: string };
+                if (envelope.message) message = envelope.message;
+                requestId = envelope.request_id ?? requestId;
+                code = envelope.id;
+            } catch {
+                message = `${message} — ${text.replace(/\s+/g, " ").trim().slice(0, 200)}`;
+            }
+        }
+        throw errorForStatus(response.status, message, code, requestId);
+    }
+    if (response.status === 204) return undefined;
+    const raw = await response.text();
+    if (!raw.trim()) return undefined;
+    return JSON.parse(raw);
 }
 
 /** Decodes `{result}` / `{error}` envelopes into events. Keepalives and unknown events are dropped. */
