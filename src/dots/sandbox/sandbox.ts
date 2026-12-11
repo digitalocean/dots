@@ -14,6 +14,7 @@
  * ```
  */
 
+import { randomUUID } from "node:crypto";
 import type { DigitalOceanClient } from "../digitalOceanClient.js";
 import type { Manifest } from "../harnessRuntime/session.js";
 import type { TriggerHandle } from "../harnessRuntime/triggers.js";
@@ -34,7 +35,7 @@ import {
     type Secret,
 } from "./spec.js";
 import { Files } from "./files.js";
-import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
+import { connect, idempotencyHeaders, rejectUnknownOptions, type ClientOptions, type Connection, type IdempotentCallOptions } from "./config.js";
 import { call, fromHarnessError, SandboxError, SandboxTimeoutError, UnsupportedError, viaHarness } from "./errors.js";
 import {
     checkTriggerRequest,
@@ -102,6 +103,12 @@ export interface SandboxCreateOptions extends ClientOptions {
      * them. Fixed for the life of the sandbox. The `openhands` template publishes none.
      */
     ingressPorts?: number[];
+    /**
+     * Makes a retried call safe: within 24 hours the same key and options return the first result, and the same
+     * key with different options fails with an `InvalidRequestError` (422). Up to 255 printable ASCII characters.
+     * Defaults to a new random UUID per call, sent again on every retry of that call.
+     */
+    idempotencyKey?: string;
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -248,6 +255,7 @@ interface AgentCreateBase extends ClientOptions {
     mounts?: never;
     workspaceId?: never;
     ingressPorts?: never;
+    idempotencyKey?: never;
 }
 
 /**
@@ -258,7 +266,7 @@ interface AgentCreateBase extends ClientOptions {
 export type AgentSandboxCreateOptions = AgentCreateBase &
     ({ agent: Agent | AgentOptions; manifest?: never } | { manifest: Manifest; agent?: never });
 
-const BARE_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts"];
+const BARE_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts", "idempotencyKey"];
 const CREATE_KEYS = [...BARE_ONLY_KEYS, "image", "environment", "egress", "secrets"];
 const AGENT_CREATE_KEYS = ["agent", "manifest", "name", "wait", "timeoutMs", "manageModelAccessKey", "image", "environment", "egress", "secrets"];
 const LIST_KEYS = ["kind", "state", "limit", "nextToken"];
@@ -386,6 +394,8 @@ export class Sandbox {
         const ingressPorts = opts.ingressPorts;
         if (ingressPorts?.length) checkIngressPorts(ingressPorts);
         const conn = connect(opts);
+        // One key per call, the same on every retry of it.
+        const headers = idempotencyHeaders(opts.idempotencyKey ?? randomUUID());
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
                 template,
@@ -397,7 +407,7 @@ export class Sandbox {
                 network: net ? { ...net } : undefined,
                 workspaceId,
                 ingressPorts: ingressPorts?.length ? [...ingressPorts] : undefined,
-            }),
+            }, { headers }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));
     }
@@ -541,11 +551,12 @@ export class Sandbox {
     /**
      * Restores this sandbox to one of its own `COMPLETE` snapshots. It keeps its id and is running when this
      * resolves. Running commands end and in-flight file transfers are cancelled. A sandbox with a workspace
-     * cannot be rolled back.
+     * cannot be rolled back. Pass `idempotencyKey` to make a retry safe: the same key and snapshot return the
+     * first result. No key is sent unless you pass one.
      */
-    async rollback(snapshotId: string): Promise<SandboxInfo> {
+    async rollback(snapshotId: string, opts: IdempotentCallOptions = {}): Promise<SandboxInfo> {
         if (!snapshotId?.trim()) throw new SandboxError("Sandbox.rollback: `snapshotId` is required");
-        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).rollback.post({ snapshotId }));
+        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).rollback.post({ snapshotId }, { headers: idempotencyHeaders(opts.idempotencyKey) }));
         this.info = toInfo(res?.sandbox);
         return this.info;
     }
@@ -554,13 +565,14 @@ export class Sandbox {
      * Starts `count` (1 to 4, default 1) new sandboxes from the current state of this one, which must be running or
      * paused. The results come back in order: check each `error`, because one fork can fail while the others
      * start. Every fork starts from one snapshot that you own: delete it when you no longer need it.
-     * A retry creates new forks.
+     * A retry creates new forks, unless you pass `idempotencyKey`: then a retry with the same key and count returns
+     * the first forks. No key is sent unless you pass one.
      */
-    async fork(count = 1): Promise<ForkResult[]> {
+    async fork(count = 1, opts: IdempotentCallOptions = {}): Promise<ForkResult[]> {
         if (!Number.isInteger(count) || count < 1 || count > 4) {
             throw new SandboxError("Sandbox.fork: `count` must be a whole number from 1 to 4");
         }
-        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).fork.post({ count }));
+        const res = await call(() => this.client.v2.sandboxes.bySandbox_id(this.sandboxId).fork.post({ count }, { headers: idempotencyHeaders(opts.idempotencyKey) }));
         return (res?.forks ?? []).map((f): ForkResult => {
             const s = f.sandbox;
             if (s?.sandboxId) {

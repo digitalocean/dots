@@ -104,3 +104,17 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
         harness: () => (harness ??= new HarnessRuntime({ token, baseUrl })),
     };
 }
+
+/** Options of `Sandbox.fork` and `Sandbox.rollback`. */
+export interface IdempotentCallOptions {
+    /**
+     * Makes a retried call safe: within 24 hours the same key and arguments return the first result, and the same
+     * key with different arguments fails with an `InvalidRequestError` (422). Up to 255 printable ASCII characters.
+     */
+    idempotencyKey?: string;
+}
+
+/** The request headers that carry an `Idempotency-Key`, or none. */
+export function idempotencyHeaders(key: string | undefined): Record<string, string> | undefined {
+    return key ? { "Idempotency-Key": key } : undefined;
+}

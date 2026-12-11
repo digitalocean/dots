@@ -107,7 +107,7 @@ export {
     type ExecStartOptions,
     type ExecWaitOptions,
 } from "./exec.js";
-export type { ClientOptions } from "./config.js";
+export type { ClientOptions, IdempotentCallOptions } from "./config.js";
 export {
     DEFAULT_INSIGHTS_REGION,
     type GetMetricsOptions,

@@ -76,6 +76,7 @@ npx tsx check.ts && rm check.ts
 | [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
 | [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
 | [`25-preview-url.ts`](25-preview-url.ts) | `ingressPorts` and `sandbox.expose(port)`: open a web server in the sandbox through its HTTPS preview URL |
+| [`27-idempotency.ts`](27-idempotency.ts) | `idempotencyKey`: a retried create or fork returns the first result; a different body with the same key fails with 422 |
 | [`26-agent-session.ts`](26-agent-session.ts) | `Sandbox.create({ manifest })`: an agent session (harness API) next to a bare sandbox (sandbox API), and the calls each blocks |
 
 ```shell
@@ -474,6 +475,16 @@ await sbx.files.download("/workspace/big.bin", "copy.bin");
 ```
 
 Moves a file of up to 50 GiB in or out of a sandbox. The file goes to and from DigitalOcean Spaces in parts, so it is streamed from and to disk and never held in memory, and the API token is never sent to Spaces. The source is a path, bytes or a `Blob`; the destination is a path, a Node `Writable` or a web `WritableStream`. `concurrency` (default 4) sets how many parts are sent at once, `onProgress(done, total)` reports bytes, `signal` aborts, `isArchive` extracts a tar at the path and `asArchive` downloads a directory as a tar. A failed transfer is canceled, and the error's `transferId` names it for support. A download is renamed into place only when its SHA-256 matches. The example writes 40 MiB of random bytes (`SIZE_MIB` changes it), uploads it, checks its size inside the sandbox, downloads it and compares the hashes, then prints `round trip OK`.
+
+## 27. Idempotency key
+
+```ts
+const sb = await Sandbox.create({ idempotencyKey: "order-1234" });
+const same = await Sandbox.create({ idempotencyKey: "order-1234" }); // same sandbox, not a second one
+const forks = await sb.fork(1, { idempotencyKey: "fork-1234" });
+```
+
+`Sandbox.create` and `Workspace.create` send a new random key on every call, so a retry inside one call is already safe. Pass your own `idempotencyKey` to make a retry safe across calls or processes. Within 24 hours the same key and options return the first result; the same key with different options fails with an `InvalidRequestError` (422, `idempotency_key_reused`). `fork` and `rollback` send no key unless you pass one, because a replayed fork returns the earlier forks instead of starting new ones. The example creates twice with one key, reuses the key with a different body, forks twice with one key and prints what it saw.
 
 ## What works today and known issues
 

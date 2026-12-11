@@ -15,7 +15,8 @@
  */
 
 import type { Workspace2 as WorkspaceModel, Workspace_state2 } from "../models/index.js";
-import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
+import { randomUUID } from "node:crypto";
+import { connect, idempotencyHeaders, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
 import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
 import { Pages } from "./pages.js";
 
@@ -42,6 +43,12 @@ export interface WorkspaceCreateOptions extends ClientOptions {
     sizeLimitGib: number;
     /** An optional label. */
     name?: string;
+    /**
+     * Makes a retried call safe: within 24 hours the same key and options return the first result, and the same
+     * key with different options fails with an `InvalidRequestError` (422). Up to 255 printable ASCII characters.
+     * Defaults to a new random UUID per call, sent again on every retry of that call.
+     */
+    idempotencyKey?: string;
 }
 
 export interface WorkspaceListOptions extends ClientOptions {
@@ -60,7 +67,7 @@ export interface WorkspaceWaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["sizeLimitGib", "name"];
+const CREATE_KEYS = ["sizeLimitGib", "name", "idempotencyKey"];
 const LIST_KEYS = ["state", "pageSize", "nextToken"];
 
 export function toWorkspaceInfo(m: WorkspaceModel | null | undefined): WorkspaceInfo {
@@ -111,7 +118,8 @@ export class Workspace {
             throw new SandboxError("Workspace.create: `sizeLimitGib` must be a whole number from 1 to 100");
         }
         const conn = connect(opts);
-        const res = await call(() => conn.client.v2.sandboxes.workspaces.post({ name: opts.name, sizeLimitGib: size }));
+        const headers = idempotencyHeaders(opts.idempotencyKey ?? randomUUID());
+        const res = await call(() => conn.client.v2.sandboxes.workspaces.post({ name: opts.name, sizeLimitGib: size }, { headers }));
         return new Workspace(conn, toWorkspaceInfo(res?.workspace));
     }
 
