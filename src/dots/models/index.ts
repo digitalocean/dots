@@ -13399,13 +13399,17 @@ export interface Connection extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
-     * Empty for `digitalocean_oauth`; otherwise the ID of the team provider credential the connection uses.
+     * Empty for `digitalocean_oauth` and `none`; otherwise the ID of the team provider credential the connection uses.
      */
     credentialId?: string | null;
     /**
-     * `digitalocean_oauth`, `private_oauth`, or `team_api_key`.
+     * `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`.
      */
     credentialKind?: Connection_credential_kind | null;
+    /**
+     * Requires `force=true` to delete this connection. Defaults to false.
+     */
+    deletionProtected?: boolean | null;
     /**
      * Deprecated: read `oauth.granted_at`.
      * @deprecated 
@@ -13415,6 +13419,14 @@ export interface Connection extends AdditionalDataHolder, Parsable {
      * Opaque connection ID.
      */
     id?: Guid | null;
+    /**
+     * True for your oldest active connection for this provider and `user_id` (used when no specific connection is selected). Never true for team-shared connections.
+     */
+    isDefault?: boolean | null;
+    /**
+     * Editable label, when set. Not a verified upstream account identity.
+     */
+    name?: string | null;
     /**
      * Private network the connection's calls use, when configured.
      */
@@ -13432,9 +13444,17 @@ export interface Connection extends AdditionalDataHolder, Parsable {
      */
     provider?: string | null;
     /**
+     * Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.
+     */
+    providerData?: Connection_provider_data | null;
+    /**
      * Human-readable provider name, for example `Jira`.
      */
     providerDisplayName?: string | null;
+    /**
+     * True when this connection can be used by other users in your team.
+     */
+    reusableByTeam?: boolean | null;
     /**
      * When the connection was revoked.
      */
@@ -13444,6 +13464,10 @@ export interface Connection extends AdditionalDataHolder, Parsable {
      * @deprecated 
      */
     scopes?: string[] | null;
+    /**
+     * Saved connection ID this actor reuses, or empty for an independently authorized account.
+     */
+    sourceConnectionId?: string | null;
     /**
      * pending, active, revoked, or expired.
      */
@@ -13471,7 +13495,7 @@ export interface Connection_authorization extends AdditionalDataHolder, Parsable
      */
     connectUrl?: string | null;
     /**
-     * When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.
+     * When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom `redirect_url` credentials) to get a new link.
      */
     expiresAt?: Date | null;
     /**
@@ -13494,27 +13518,43 @@ export interface Connection_connection_parameters extends AdditionalDataHolder, 
  */
 export interface Connection_create extends AdditionalDataHolder, Parsable {
     /**
+     * Required for MCP servers registered with `credentialRefSource: user_api_key` and rejected for all other providers. Write-only. Omit `credential`, `scopes`, `connection_parameters`, and `network` when setting `api_key`.
+     */
+    apiKey?: string | null;
+    /**
      * Values for the provider's `connection_parameters`, validated against their specifications.
      */
     connectionParameters?: Connection_create_connection_parameters | null;
     /**
-     * Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application.
+     * Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application (or a registered OAuth MCP server's client).
      */
     credential?: Connection_create_credential | null;
+    /**
+     * Protect this connection from deletion unless `force=true` is passed.
+     */
+    deletionProtected?: boolean | null;
+    /**
+     * Optional editable label (1-128 characters after trimming). Requires multiple connections to be enabled for your account (400 otherwise).
+     */
+    name?: string | null;
     /**
      * Optional private network for the connection's calls. Requires VPC networking to be enabled for your account (403 otherwise).
      */
     network?: Connection_create_network | null;
     /**
-     * Required provider slug, from the provider list.
+     * Required provider slug from the provider list, or `serverRef` of a registered MCP server.
      */
     provider?: string | null;
     /**
-     * Optional OAuth scopes to request. Defaults to every scope the provider offers; scopes outside that set are rejected. Ignored for API-key credentials.
+     * True shares this connection with your team (requires a catalog provider and team-reusable OAuth client). False creates a private connection.
+     */
+    reusableByTeam?: boolean | null;
+    /**
+     * Optional OAuth scopes to request. Defaults to the provider's default scopes; scopes outside its supported set are rejected. Ignored for API-key credentials.
      */
     scopes?: string[] | null;
     /**
-     * Required. Your identifier for the user the connection acts for: 1 to 64 characters from `[A-Za-z0-9._-]`. A session whose `actor_id` equals it uses this connection.
+     * Required. Your identifier for the user the connection acts for: 1 to 64 characters from `[A-Za-z0-9._-]`. A session or endpoint whose `actor_id` equals it uses this connection.
      */
     userId?: string | null;
 }
@@ -13524,13 +13564,21 @@ export interface Connection_create extends AdditionalDataHolder, Parsable {
 export interface Connection_create_connection_parameters extends AdditionalDataHolder, Parsable {
 }
 /**
- * Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application.
+ * Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application (or a registered OAuth MCP server's client).
  */
 export interface Connection_create_credential extends AdditionalDataHolder, Parsable {
     /**
      * Use DigitalOcean's shared OAuth application.
      */
     digitaloceanOauth?: Connection_create_credential_digitalocean_oauth | null;
+    /**
+     * Use no authentication (for an unauthenticated private MCP server transport).
+     */
+    none?: Connection_create_credential_none | null;
+    /**
+     * Reuse an existing active OAuth connection for the same provider.
+     */
+    savedOauth?: Connection_create_credential_saved_oauth | null;
     /**
      * Use one of your team's provider credentials.
      */
@@ -13540,6 +13588,20 @@ export interface Connection_create_credential extends AdditionalDataHolder, Pars
  * Use DigitalOcean's shared OAuth application.
  */
 export interface Connection_create_credential_digitalocean_oauth extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Use no authentication (for an unauthenticated private MCP server transport).
+ */
+export interface Connection_create_credential_none extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Reuse an existing active OAuth connection for the same provider.
+ */
+export interface Connection_create_credential_saved_oauth extends AdditionalDataHolder, Parsable {
+    /**
+     * Required. ID of a visible active OAuth connection for the same provider.
+     */
+    sourceConnectionId?: string | null;
 }
 /**
  * Use one of your team's provider credentials.
@@ -13636,10 +13698,40 @@ export interface Connection_oauth extends AdditionalDataHolder, Parsable {
      */
     grantedAt?: Date | null;
     /**
+     * Scopes granted for this consent flow, or empty if unknown.
+     */
+    grantedScopes?: string[] | null;
+    /**
+     * Scopes requested for this consent flow, or empty if unrecorded.
+     */
+    requestedScopes?: string[] | null;
+    /**
+     * Released-tool scope coverage, populated on GET and list responses for active OAuth connections.
+     */
+    scopeCoverage?: Connection_oauth_scope_coverage | null;
+    /**
      * Provider scopes granted, or requested while pending.
      */
     scopes?: string[] | null;
 }
+/**
+ * Released-tool scope coverage, populated on GET and list responses for active OAuth connections.
+ */
+export interface Connection_oauth_scope_coverage extends AdditionalDataHolder, Parsable {
+    /**
+     * Scopes required by released tools but absent from the grant, sorted.
+     */
+    missingScopes?: string[] | null;
+    /**
+     * Missing scopes and the released tools requiring each one.
+     */
+    scopeTools?: Provider_scope[] | null;
+    /**
+     * `ready` or `needs_reauth`. Covered tools remain usable.
+     */
+    status?: Connection_oauth_scope_coverage_status | null;
+}
+export type Connection_oauth_scope_coverage_status = (typeof Connection_oauth_scope_coverage_statusObject)[keyof typeof Connection_oauth_scope_coverage_statusObject];
 /**
  * Describes one non-sensitive value collected while configuring a provider connection. Clients can render these specifications generically.
  */
@@ -13653,9 +13745,17 @@ export interface Connection_parameter_spec extends AdditionalDataHolder, Parsabl
      */
     allowedValues?: string[] | null;
     /**
+     * Values the provider reported for this connection. Set only in `required_parameters` when the provider reported more than one value.
+     */
+    choices?: Connection_parameter_spec_choices[] | null;
+    /**
      * Help text.
      */
     description?: string | null;
+    /**
+     * True when the value is read from the provider after sign-in; do not prompt for it before sign-in.
+     */
+    discoveredAfterAuthorization?: boolean | null;
     /**
      * How the value is entered: string, `https_origin`, or enum.
      */
@@ -13684,6 +13784,16 @@ export interface Connection_parameter_spec extends AdditionalDataHolder, Parsabl
      * Whether the value must be supplied.
      */
     required?: boolean | null;
+}
+export interface Connection_parameter_spec_choices extends AdditionalDataHolder, Parsable {
+    /**
+     * Display label; equals `value` when the provider reported no name.
+     */
+    label?: string | null;
+    /**
+     * Value to store in `connection_parameters`.
+     */
+    value?: string | null;
 }
 export type Connection_parameter_spec_input_kind = (typeof Connection_parameter_spec_input_kindObject)[keyof typeof Connection_parameter_spec_input_kindObject];
 export interface Connection_pool extends AdditionalDataHolder, Parsable {
@@ -13749,6 +13859,11 @@ export interface Connection_pools extends AdditionalDataHolder, Parsable {
     pools?: Connection_pool[] | null;
 }
 /**
+ * Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.
+ */
+export interface Connection_provider_data extends AdditionalDataHolder, Parsable {
+}
+/**
  * Returns the connection and any authorization still needed.
  */
 export interface Connection_response extends AdditionalDataHolder, Parsable {
@@ -13762,6 +13877,47 @@ export interface Connection_response extends AdditionalDataHolder, Parsable {
     connection?: Connection | null;
 }
 export type Connection_status = (typeof Connection_statusObject)[keyof typeof Connection_statusObject];
+/**
+ * Updates connection configuration or checks credential health.
+ */
+export interface Connection_update extends AdditionalDataHolder, Parsable {
+    /**
+     * Replacement API key for a `user_api_key` MCP server connection. Requires `api_key` in `update_mask`. Write-only.
+     */
+    apiKey?: string | null;
+    /**
+     * Replaces all existing connection parameters and validates them against the provider.
+     */
+    connectionParameters?: Connection_update_connection_parameters | null;
+    /**
+     * Enables or disables deletion protection when `deletion_protected` is in `update_mask`. Omitting it with the path in `update_mask` disables protection.
+     */
+    deletionProtected?: boolean | null;
+    /**
+     * Replacement label. Requires `name` in `update_mask` and multiple connections enabled for your account (400 otherwise).
+     */
+    name?: string | null;
+    /**
+     * Replacement private network. Omit with `network` in `update_mask` to remove the network.
+     */
+    network?: Connection_network | null;
+    /**
+     * Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or `api_key` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check credential health.
+     */
+    updateMask?: Connection_update_update_maskMember1 | string[] | string | null;
+}
+/**
+ * Replaces all existing connection parameters and validates them against the provider.
+ */
+export interface Connection_update_connection_parameters extends AdditionalDataHolder, Parsable {
+}
+export type Connection_update_update_mask = Connection_update_update_maskMember1 | string[] | string;
+export interface Connection_update_update_maskMember1 extends AdditionalDataHolder, Parsable {
+    /**
+     * The paths property
+     */
+    paths?: string[] | null;
+}
 /**
  * A consent record indicating whether signals collection is enabled for a source. Records with `source: agent` apply to one environment; the record with `source: inference` applies to the whole team.
  */
@@ -20227,6 +20383,24 @@ export function createConnection_create_credential_digitalocean_oauthFromDiscrim
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_create_credential_none}
+ */
+// @ts-ignore
+export function createConnection_create_credential_noneFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_create_credential_none;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_create_credential_saved_oauth}
+ */
+// @ts-ignore
+export function createConnection_create_credential_saved_oauthFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_create_credential_saved_oauth;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Connection_create_credential_team_credential}
  */
 // @ts-ignore
@@ -20308,11 +20482,29 @@ export function createConnection_networkFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_oauth_scope_coverage}
+ */
+// @ts-ignore
+export function createConnection_oauth_scope_coverageFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_oauth_scope_coverage;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Connection_oauth}
  */
 // @ts-ignore
 export function createConnection_oauthFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoConnection_oauth;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_parameter_spec_choices}
+ */
+// @ts-ignore
+export function createConnection_parameter_spec_choicesFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_parameter_spec_choices;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -20353,11 +20545,56 @@ export function createConnection_poolsFromDiscriminatorValue(parseNode: ParseNod
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_provider_data}
+ */
+// @ts-ignore
+export function createConnection_provider_dataFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_provider_data;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Connection_response}
  */
 // @ts-ignore
 export function createConnection_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoConnection_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_update_connection_parameters}
+ */
+// @ts-ignore
+export function createConnection_update_connection_parametersFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_update_connection_parameters;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_update_update_maskMember1 | string[] | string}
+ */
+// @ts-ignore
+export function createConnection_update_update_maskFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_update_update_mask;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_update_update_maskMember1}
+ */
+// @ts-ignore
+export function createConnection_update_update_maskMember1FromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_update_update_maskMember1;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_update}
+ */
+// @ts-ignore
+export function createConnection_updateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_update;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -21640,6 +21877,15 @@ export function createDroplet_next_backup_windowFromDiscriminatorValue(parseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Droplet_pending_reclaim}
+ */
+// @ts-ignore
+export function createDroplet_pending_reclaimFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoDroplet_pending_reclaim;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Droplet_single_create}
  */
 // @ts-ignore
@@ -22126,6 +22372,24 @@ export function createExport_optionsFromDiscriminatorValue(parseNode: ParseNode 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_change_event}
+ */
+// @ts-ignore
+export function createFile_change_eventFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_change_event;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_download}
+ */
+// @ts-ignore
+export function createFile_downloadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_download;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {File_entry}
  */
 // @ts-ignore
@@ -22162,11 +22426,83 @@ export function createFile_moveFromDiscriminatorValue(parseNode: ParseNode | und
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_part_upload_url}
+ */
+// @ts-ignore
+export function createFile_part_upload_urlFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_part_upload_url;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {File_remove}
  */
 // @ts-ignore
 export function createFile_removeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoFile_remove;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_transfer_cancel}
+ */
+// @ts-ignore
+export function createFile_transfer_cancelFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_transfer_cancel;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload_commit}
+ */
+// @ts-ignore
+export function createFile_upload_commitFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload_commit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload_part_urls}
+ */
+// @ts-ignore
+export function createFile_upload_part_urlsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload_part_urls;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_upload}
+ */
+// @ts-ignore
+export function createFile_uploadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_upload;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_event}
+ */
+// @ts-ignore
+export function createFile_watch_eventFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_event;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_keepalive}
+ */
+// @ts-ignore
+export function createFile_watch_keepaliveFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_keepalive;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {File_watch_started}
+ */
+// @ts-ignore
+export function createFile_watch_startedFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoFile_watch_started;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -23818,6 +24154,33 @@ export function createMaintenance_policyFromDiscriminatorValue(parseNode: ParseN
 // @ts-ignore
 export function createMcp_server_createFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoMcp_server_create;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Mcp_server_network_vpc}
+ */
+// @ts-ignore
+export function createMcp_server_network_vpcFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMcp_server_network_vpc;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Mcp_server_network}
+ */
+// @ts-ignore
+export function createMcp_server_networkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMcp_server_network;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Mcp_server_openapi_upsert}
+ */
+// @ts-ignore
+export function createMcp_server_openapi_upsertFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMcp_server_openapi_upsert;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -25487,6 +25850,15 @@ export function createProm_vector_sampleFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Provider_base_url_region}
+ */
+// @ts-ignore
+export function createProvider_base_url_regionFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProvider_base_url_region;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Provider_connection_authorization}
  */
 // @ts-ignore
@@ -25568,6 +25940,15 @@ export function createProvider_credential_discoveryFromDiscriminatorValue(parseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Provider_credential_response_scopes}
+ */
+// @ts-ignore
+export function createProvider_credential_response_scopesFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProvider_credential_response_scopes;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Provider_credential_response}
  */
 // @ts-ignore
@@ -25609,6 +25990,15 @@ export function createProvider_credentials_list_responseFromDiscriminatorValue(p
 // @ts-ignore
 export function createProvider_healthFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoProvider_health;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Provider_scope}
+ */
+// @ts-ignore
+export function createProvider_scopeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProvider_scope;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -26098,6 +26488,132 @@ export function createRule_verdictFromDiscriminatorValue(parseNode: ParseNode | 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_framework}
+ */
+// @ts-ignore
+export function createSandbox_agent_frameworkFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_framework;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs_defaults}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputs_defaultsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs_defaults;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs_schema}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputs_schemaFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs_schema;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_inputs}
+ */
+// @ts-ignore
+export function createSandbox_agent_inputsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_inputs;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permission_rule_match}
+ */
+// @ts-ignore
+export function createSandbox_agent_permission_rule_matchFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permission_rule_match;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permission_rule}
+ */
+// @ts-ignore
+export function createSandbox_agent_permission_ruleFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permission_rule;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_permissions}
+ */
+// @ts-ignore
+export function createSandbox_agent_permissionsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_permissions;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_runtime_config}
+ */
+// @ts-ignore
+export function createSandbox_agent_runtime_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_runtime_config;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_secrets}
+ */
+// @ts-ignore
+export function createSandbox_agent_secretsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_secrets;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_skill_metadata}
+ */
+// @ts-ignore
+export function createSandbox_agent_skill_metadataFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_skill_metadata;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_skill}
+ */
+// @ts-ignore
+export function createSandbox_agent_skillFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_skill;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_tool_auth}
+ */
+// @ts-ignore
+export function createSandbox_agent_tool_authFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_tool_auth;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_tool}
+ */
+// @ts-ignore
+export function createSandbox_agent_toolFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_tool;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent}
+ */
+// @ts-ignore
+export function createSandbox_agentFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_command_event}
  */
 // @ts-ignore
@@ -26242,6 +26758,15 @@ export function createSandbox_exec_resizeFromDiscriminatorValue(parseNode: Parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_exec_session}
+ */
+// @ts-ignore
+export function createSandbox_exec_sessionFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_exec_session;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_exec_start_env_vars}
  */
 // @ts-ignore
@@ -26314,6 +26839,15 @@ export function createSandbox_ingress_urlFromDiscriminatorValue(parseNode: Parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_mount}
+ */
+// @ts-ignore
+export function createSandbox_mountFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_mount;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_network}
  */
 // @ts-ignore
@@ -26382,6 +26916,15 @@ export function createSandbox_template_specFromDiscriminatorValue(parseNode: Par
 // @ts-ignore
 export function createSandbox_templateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSandbox_template;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_update}
+ */
+// @ts-ignore
+export function createSandbox_updateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_update;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -28024,6 +28567,15 @@ export function createTriggerFromDiscriminatorValue(parseNode: ParseNode | undef
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Update_connection_response}
+ */
+// @ts-ignore
+export function createUpdate_connection_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoUpdate_connection_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Update_endpoint}
  */
 // @ts-ignore
@@ -28065,6 +28617,15 @@ export function createUpdate_trigger_requestFromDiscriminatorValue(parseNode: Pa
 // @ts-ignore
 export function createUpdate_triggerFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoUpdate_trigger;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Upsert_mcp_server_openapi_response}
+ */
+// @ts-ignore
+export function createUpsert_mcp_server_openapi_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoUpsert_mcp_server_openapi_response;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -39194,15 +39755,21 @@ export function deserializeIntoConnection(connection: Partial<Connection> | unde
         "created_at": n => { connection.createdAt = n.getDateValue(); },
         "credential_id": n => { connection.credentialId = n.getStringValue(); },
         "credential_kind": n => { connection.credentialKind = n.getEnumValue<Connection_credential_kind>(Connection_credential_kindObject); },
+        "deletion_protected": n => { connection.deletionProtected = n.getBooleanValue(); },
         "granted_at": n => { connection.grantedAt = n.getDateValue(); },
         "id": n => { connection.id = n.getGuidValue(); },
+        "is_default": n => { connection.isDefault = n.getBooleanValue(); },
+        "name": n => { connection.name = n.getStringValue(); },
         "network": n => { connection.network = n.getObjectValue<Connection_network>(createConnection_networkFromDiscriminatorValue); },
         "oauth": n => { connection.oauth = n.getObjectValue<Connection_oauth>(createConnection_oauthFromDiscriminatorValue); },
         "owning_user_id": n => { connection.owningUserId = n.getStringValue(); },
         "provider": n => { connection.provider = n.getStringValue(); },
+        "provider_data": n => { connection.providerData = n.getObjectValue<Connection_provider_data>(createConnection_provider_dataFromDiscriminatorValue); },
         "provider_display_name": n => { connection.providerDisplayName = n.getStringValue(); },
+        "reusable_by_team": n => { connection.reusableByTeam = n.getBooleanValue(); },
         "revoked_at": n => { connection.revokedAt = n.getDateValue(); },
         "scopes": n => { connection.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "source_connection_id": n => { connection.sourceConnectionId = n.getStringValue(); },
         "status": n => { connection.status = n.getEnumValue<Connection_status>(Connection_statusObject); },
         "updated_at": n => { connection.updatedAt = n.getDateValue(); },
         "user_id": n => { connection.userId = n.getStringValue(); },
@@ -39250,10 +39817,14 @@ export function deserializeIntoConnection_connection_parameters(connection_conne
 // @ts-ignore
 export function deserializeIntoConnection_create(connection_create: Partial<Connection_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "api_key": n => { connection_create.apiKey = n.getStringValue(); },
         "connection_parameters": n => { connection_create.connectionParameters = n.getObjectValue<Connection_create_connection_parameters>(createConnection_create_connection_parametersFromDiscriminatorValue); },
         "credential": n => { connection_create.credential = n.getObjectValue<Connection_create_credential>(createConnection_create_credentialFromDiscriminatorValue); },
+        "deletion_protected": n => { connection_create.deletionProtected = n.getBooleanValue() ?? false; },
+        "name": n => { connection_create.name = n.getStringValue(); },
         "network": n => { connection_create.network = n.getObjectValue<Connection_create_network>(createConnection_create_networkFromDiscriminatorValue); },
         "provider": n => { connection_create.provider = n.getStringValue(); },
+        "reusable_by_team": n => { connection_create.reusableByTeam = n.getBooleanValue(); },
         "scopes": n => { connection_create.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_id": n => { connection_create.userId = n.getStringValue(); },
     }
@@ -39277,6 +39848,8 @@ export function deserializeIntoConnection_create_connection_parameters(connectio
 export function deserializeIntoConnection_create_credential(connection_create_credential: Partial<Connection_create_credential> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "digitalocean_oauth": n => { connection_create_credential.digitaloceanOauth = n.getObjectValue<Connection_create_credential_digitalocean_oauth>(createConnection_create_credential_digitalocean_oauthFromDiscriminatorValue); },
+        "none": n => { connection_create_credential.none = n.getObjectValue<Connection_create_credential_none>(createConnection_create_credential_noneFromDiscriminatorValue); },
+        "saved_oauth": n => { connection_create_credential.savedOauth = n.getObjectValue<Connection_create_credential_saved_oauth>(createConnection_create_credential_saved_oauthFromDiscriminatorValue); },
         "team_credential": n => { connection_create_credential.teamCredential = n.getObjectValue<Connection_create_credential_team_credential>(createConnection_create_credential_team_credentialFromDiscriminatorValue); },
     }
 }
@@ -39288,6 +39861,27 @@ export function deserializeIntoConnection_create_credential(connection_create_cr
 // @ts-ignore
 export function deserializeIntoConnection_create_credential_digitalocean_oauth(connection_create_credential_digitalocean_oauth: Partial<Connection_create_credential_digitalocean_oauth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_create_credential_none The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_create_credential_none(connection_create_credential_none: Partial<Connection_create_credential_none> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_create_credential_saved_oauth The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_create_credential_saved_oauth(connection_create_credential_saved_oauth: Partial<Connection_create_credential_saved_oauth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "source_connection_id": n => { connection_create_credential_saved_oauth.sourceConnectionId = n.getStringValue(); },
     }
 }
 /**
@@ -39383,7 +39977,23 @@ export function deserializeIntoConnection_network_vpc_destinations(connection_ne
 export function deserializeIntoConnection_oauth(connection_oauth: Partial<Connection_oauth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "granted_at": n => { connection_oauth.grantedAt = n.getDateValue(); },
+        "granted_scopes": n => { connection_oauth.grantedScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "requested_scopes": n => { connection_oauth.requestedScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "scope_coverage": n => { connection_oauth.scopeCoverage = n.getObjectValue<Connection_oauth_scope_coverage>(createConnection_oauth_scope_coverageFromDiscriminatorValue); },
         "scopes": n => { connection_oauth.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_oauth_scope_coverage The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_oauth_scope_coverage(connection_oauth_scope_coverage: Partial<Connection_oauth_scope_coverage> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "missing_scopes": n => { connection_oauth_scope_coverage.missingScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "scope_tools": n => { connection_oauth_scope_coverage.scopeTools = n.getCollectionOfObjectValues<Provider_scope>(createProvider_scopeFromDiscriminatorValue); },
+        "status": n => { connection_oauth_scope_coverage.status = n.getEnumValue<Connection_oauth_scope_coverage_status>(Connection_oauth_scope_coverage_statusObject); },
     }
 }
 /**
@@ -39396,7 +40006,9 @@ export function deserializeIntoConnection_parameter_spec(connection_parameter_sp
     return {
         "allowed_host_suffixes": n => { connection_parameter_spec.allowedHostSuffixes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "allowed_values": n => { connection_parameter_spec.allowedValues = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "choices": n => { connection_parameter_spec.choices = n.getCollectionOfObjectValues<Connection_parameter_spec_choices>(createConnection_parameter_spec_choicesFromDiscriminatorValue); },
         "description": n => { connection_parameter_spec.description = n.getStringValue(); },
+        "discovered_after_authorization": n => { connection_parameter_spec.discoveredAfterAuthorization = n.getBooleanValue(); },
         "input_kind": n => { connection_parameter_spec.inputKind = n.getEnumValue<Connection_parameter_spec_input_kind>(Connection_parameter_spec_input_kindObject); },
         "key": n => { connection_parameter_spec.key = n.getStringValue(); },
         "label": n => { connection_parameter_spec.label = n.getStringValue(); },
@@ -39404,6 +40016,18 @@ export function deserializeIntoConnection_parameter_spec(connection_parameter_sp
         "normalization": n => { connection_parameter_spec.normalization = n.getStringValue(); },
         "pattern": n => { connection_parameter_spec.pattern = n.getStringValue(); },
         "required": n => { connection_parameter_spec.required = n.getBooleanValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_parameter_spec_choices The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_parameter_spec_choices(connection_parameter_spec_choices: Partial<Connection_parameter_spec_choices> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "label": n => { connection_parameter_spec_choices.label = n.getStringValue(); },
+        "value": n => { connection_parameter_spec_choices.value = n.getStringValue(); },
     }
 }
 /**
@@ -39452,6 +40076,16 @@ export function deserializeIntoConnection_pools(connection_pools: Partial<Connec
 }
 /**
  * The deserialization information for the current model
+ * @param Connection_provider_data The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_provider_data(connection_provider_data: Partial<Connection_provider_data> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Connection_response The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39460,6 +40094,55 @@ export function deserializeIntoConnection_response(connection_response: Partial<
     return {
         "authorization": n => { connection_response.authorization = n.getObjectValue<Connection_authorization>(createConnection_authorizationFromDiscriminatorValue); },
         "connection": n => { connection_response.connection = n.getObjectValue<Connection>(createConnectionFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_update The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_update(connection_update: Partial<Connection_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "api_key": n => { connection_update.apiKey = n.getStringValue(); },
+        "connection_parameters": n => { connection_update.connectionParameters = n.getObjectValue<Connection_update_connection_parameters>(createConnection_update_connection_parametersFromDiscriminatorValue); },
+        "deletion_protected": n => { connection_update.deletionProtected = n.getBooleanValue(); },
+        "name": n => { connection_update.name = n.getStringValue(); },
+        "network": n => { connection_update.network = n.getObjectValue<Connection_network>(createConnection_networkFromDiscriminatorValue); },
+        "update_mask": n => { connection_update.updateMask = n.getObjectValue<Connection_update_update_maskMember1>(createConnection_update_update_maskMember1FromDiscriminatorValue) ?? n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_update_connection_parameters The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_update_connection_parameters(connection_update_connection_parameters: Partial<Connection_update_connection_parameters> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_update_update_mask The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_update_update_mask(connection_update_update_mask: Partial<Parsable | Connection_update_update_maskMember1 | string[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "" : n => { connection_update_update_mask = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue()},
+        ...deserializeIntoConnection_update_update_maskMember1(connection_update_update_mask as Connection_update_update_maskMember1),
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_update_update_maskMember1 The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_update_update_maskMember1(connection_update_update_maskMember1: Partial<Connection_update_update_maskMember1> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "paths": n => { connection_update_update_maskMember1.paths = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -41387,6 +42070,18 @@ export function deserializeIntoDroplet_next_backup_window(droplet_next_backup_wi
 }
 /**
  * The deserialization information for the current model
+ * @param Droplet_pending_reclaim The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoDroplet_pending_reclaim(droplet_pending_reclaim: Partial<Droplet_pending_reclaim> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "droplet_id": n => { droplet_pending_reclaim.dropletId = n.getNumberValue(); },
+        "estimated_reclaim_at": n => { droplet_pending_reclaim.estimatedReclaimAt = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Droplet_single_create The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -41551,6 +42246,7 @@ export function deserializeIntoEndpoint(endpoint: Partial<Endpoint> | undefined 
         "id": n => { endpoint.id = n.getGuidValue(); },
         "insights": n => { endpoint.insights = n.getObjectValue<Endpoint_insights>(createEndpoint_insightsFromDiscriminatorValue); },
         "is_default": n => { endpoint.isDefault = n.getBooleanValue(); },
+        "logs_locked": n => { endpoint.logsLocked = n.getBooleanValue(); },
         "mcp_url": n => { endpoint.mcpUrl = n.getStringValue(); },
         "name": n => { endpoint.name = n.getStringValue(); },
         "updated_at": n => { endpoint.updatedAt = n.getDateValue(); },
@@ -41673,6 +42369,8 @@ export function deserializeIntoEndpoint_policy(endpoint_policy: Partial<Endpoint
 export function deserializeIntoEndpoint_policy_rules(endpoint_policy_rules: Partial<Endpoint_policy_rules> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "action": n => { endpoint_policy_rules.action = n.getEnumValue<Endpoint_policy_rules_action>(Endpoint_policy_rules_actionObject); },
+        "connectionId": n => { endpoint_policy_rules.connectionId = n.getStringValue(); },
+        "connectionProvider": n => { endpoint_policy_rules.connectionProvider = n.getStringValue(); },
         "match": n => { endpoint_policy_rules.match = n.getObjectValue<Endpoint_policy_rules_match>(createEndpoint_policy_rules_matchFromDiscriminatorValue); },
         "tool": n => { endpoint_policy_rules.tool = n.getStringValue(); },
     }
@@ -41744,7 +42442,10 @@ export function deserializeIntoEndpoint_search_response(endpoint_search_response
 export function deserializeIntoEndpoint_version(endpoint_version: Partial<Endpoint_version> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "actor_id": n => { endpoint_version.actorId = n.getStringValue(); },
+        "additional_connection_ids": n => { endpoint_version.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "config": n => { endpoint_version.config = n.getObjectValue<Endpoint_config>(createEndpoint_configFromDiscriminatorValue); },
+        "connection_access_contract_version": n => { endpoint_version.connectionAccessContractVersion = n.getNumberValue(); },
+        "connection_selection": n => { endpoint_version.connectionSelection = n.getEnumValue<Endpoint_version_connection_selection>(Endpoint_version_connection_selectionObject); },
         "created_at": n => { endpoint_version.createdAt = n.getDateValue(); },
         "endpoint_id": n => { endpoint_version.endpointId = n.getGuidValue(); },
         "id": n => { endpoint_version.id = n.getStringValue(); },
@@ -41790,7 +42491,9 @@ export function deserializeIntoEndpoint_version_response(endpoint_version_respon
 export function deserializeIntoEndpoint_version_spec(endpoint_version_spec: Partial<Endpoint_version_spec> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "actor_id": n => { endpoint_version_spec.actorId = n.getStringValue(); },
+        "additional_connection_ids": n => { endpoint_version_spec.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "config": n => { endpoint_version_spec.config = n.getObjectValue<Endpoint_config>(createEndpoint_configFromDiscriminatorValue); },
+        "connection_selection": n => { endpoint_version_spec.connectionSelection = n.getEnumValue<Endpoint_version_spec_connection_selection>(Endpoint_version_spec_connection_selectionObject); },
         "insights": n => { endpoint_version_spec.insights = n.getObjectValue<Endpoint_version_spec_insights>(createEndpoint_version_spec_insightsFromDiscriminatorValue); },
         "network": n => { endpoint_version_spec.network = n.getObjectValue<Endpoint_network>(createEndpoint_networkFromDiscriminatorValue); },
         "policy": n => { endpoint_version_spec.policy = n.getObjectValue<Endpoint_policy>(createEndpoint_policyFromDiscriminatorValue); },
@@ -42070,6 +42773,30 @@ export function deserializeIntoExport_options_filters(export_options_filters: Pa
 }
 /**
  * The deserialization information for the current model
+ * @param File_change_event The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_change_event(file_change_event: Partial<File_change_event> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { file_change_event.name = n.getStringValue(); },
+        "type": n => { file_change_event.type = n.getEnumValue<File_event_type>(File_event_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_download The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_download(file_download: Partial<File_download> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "as_archive": n => { file_download.asArchive = n.getBooleanValue(); },
+        "path": n => { file_download.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param File_entry The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -42129,6 +42856,18 @@ export function deserializeIntoFile_move(file_move: Partial<File_move> | undefin
 }
 /**
  * The deserialization information for the current model
+ * @param File_part_upload_url The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_part_upload_url(file_part_upload_url: Partial<File_part_upload_url> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "part_number": n => { file_part_upload_url.partNumber = n.getNumberValue(); },
+        "upload_url": n => { file_part_upload_url.uploadUrl = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param File_remove The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -42136,6 +42875,86 @@ export function deserializeIntoFile_move(file_move: Partial<File_move> | undefin
 export function deserializeIntoFile_remove(file_remove: Partial<File_remove> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "path": n => { file_remove.path = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_transfer_cancel The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_transfer_cancel(file_transfer_cancel: Partial<File_transfer_cancel> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "reason": n => { file_transfer_cancel.reason = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload(file_upload: Partial<File_upload> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "is_archive": n => { file_upload.isArchive = n.getBooleanValue(); },
+        "path": n => { file_upload.path = n.getStringValue(); },
+        "sha256": n => { file_upload.sha256 = n.getStringValue(); },
+        "size_bytes": n => { file_upload.sizeBytes = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload_commit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload_commit(file_upload_commit: Partial<File_upload_commit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "sha256": n => { file_upload_commit.sha256 = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_upload_part_urls The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_upload_part_urls(file_upload_part_urls: Partial<File_upload_part_urls> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "part_numbers": n => { file_upload_part_urls.partNumbers = n.getCollectionOfPrimitiveValues<number>("number"); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_event The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_event(file_watch_event: Partial<File_watch_event> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "change": n => { file_watch_event.change = n.getObjectValue<File_change_event>(createFile_change_eventFromDiscriminatorValue); },
+        "keepalive": n => { file_watch_event.keepalive = n.getObjectValue<File_watch_keepalive>(createFile_watch_keepaliveFromDiscriminatorValue); },
+        "started": n => { file_watch_event.started = n.getObjectValue<File_watch_started>(createFile_watch_startedFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_keepalive The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_keepalive(file_watch_keepalive: Partial<File_watch_keepalive> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param File_watch_started The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoFile_watch_started(file_watch_started: Partial<File_watch_started> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
     }
 }
 /**
@@ -42487,6 +43306,7 @@ export function deserializeIntoGet_connection_response(get_connection_response: 
     return {
         "authorization": n => { get_connection_response.authorization = n.getObjectValue<Connection_authorization>(createConnection_authorizationFromDiscriminatorValue); },
         "connection": n => { get_connection_response.connection = n.getObjectValue<Connection>(createConnectionFromDiscriminatorValue); },
+        "required_parameters": n => { get_connection_response.requiredParameters = n.getCollectionOfObjectValues<Connection_parameter_spec>(createConnection_parameter_specFromDiscriminatorValue); },
     }
 }
 /**
@@ -44576,16 +45396,21 @@ export function deserializeIntoMaintenance_policy(maintenance_policy: Partial<Ma
 // @ts-ignore
 export function deserializeIntoMcp_server(mcp_server: Partial<Mcp_server> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "access_mode": n => { mcp_server.accessMode = n.getStringValue(); },
         "createdAt": n => { mcp_server.createdAt = n.getStringValue(); },
+        "credential_id": n => { mcp_server.credentialId = n.getStringValue(); },
         "credentialRef": n => { mcp_server.credentialRef = n.getStringValue(); },
         "credentialRefSource": n => { mcp_server.credentialRefSource = n.getEnumValue<Mcp_server_credentialRefSource>(Mcp_server_credentialRefSourceObject); },
         "description": n => { mcp_server.description = n.getStringValue(); },
+        "discoveries_per_minute": n => { mcp_server.discoveriesPerMinute = n.getNumberValue(); },
         "endpoint": n => { mcp_server.endpoint = n.getStringValue(); },
         "lastSyncedAt": n => { mcp_server.lastSyncedAt = n.getStringValue(); },
+        "network": n => { mcp_server.network = n.getObjectValue<Mcp_server_network>(createMcp_server_networkFromDiscriminatorValue); },
         "oauth_authorization_ttl_seconds": n => { mcp_server.oauthAuthorizationTtlSeconds = n.getStringValue(); },
         "oauth_authorize_url": n => { mcp_server.oauthAuthorizeUrl = n.getStringValue(); },
         "oauth_scopes": n => { mcp_server.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "protocolVersion": n => { mcp_server.protocolVersion = n.getStringValue(); },
+        "scope": n => { mcp_server.scope = n.getEnumValue<Mcp_server_scope>(Mcp_server_scopeObject); },
         "serverRef": n => { mcp_server.serverRef = n.getStringValue(); },
         "syncError": n => { mcp_server.syncError = n.getStringValue(); },
         "syncStatus": n => { mcp_server.syncStatus = n.getEnumValue<Mcp_server_syncStatus>(Mcp_server_syncStatusObject); },
@@ -44602,19 +45427,67 @@ export function deserializeIntoMcp_server(mcp_server: Partial<Mcp_server> | unde
 // @ts-ignore
 export function deserializeIntoMcp_server_create(mcp_server_create: Partial<Mcp_server_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "access_mode": n => { mcp_server_create.accessMode = n.getEnumValue<Mcp_server_create_access_mode>(Mcp_server_create_access_modeObject); },
         "api_key": n => { mcp_server_create.apiKey = n.getStringValue(); },
+        "credential_id": n => { mcp_server_create.credentialId = n.getStringValue(); },
         "credentialRef": n => { mcp_server_create.credentialRef = n.getStringValue(); },
         "credentialRefSource": n => { mcp_server_create.credentialRefSource = n.getEnumValue<Mcp_server_create_credentialRefSource>(Mcp_server_create_credentialRefSourceObject) ?? Mcp_server_create_credentialRefSourceObject.None; },
         "description": n => { mcp_server_create.description = n.getStringValue(); },
+        "discoveries_per_minute": n => { mcp_server_create.discoveriesPerMinute = n.getNumberValue(); },
         "endpoint": n => { mcp_server_create.endpoint = n.getStringValue(); },
+        "network": n => { mcp_server_create.network = n.getObjectValue<Mcp_server_network>(createMcp_server_networkFromDiscriminatorValue); },
         "oauth_authorization_ttl_seconds": n => { mcp_server_create.oauthAuthorizationTtlSeconds = n.getStringValue(); },
         "oauth_authorize_url": n => { mcp_server_create.oauthAuthorizeUrl = n.getStringValue(); },
         "oauth_client_id": n => { mcp_server_create.oauthClientId = n.getStringValue(); },
         "oauth_client_secret": n => { mcp_server_create.oauthClientSecret = n.getStringValue(); },
         "oauth_scopes": n => { mcp_server_create.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "oauth_token_url": n => { mcp_server_create.oauthTokenUrl = n.getStringValue(); },
+        "scope": n => { mcp_server_create.scope = n.getEnumValue<Mcp_server_create_scope>(Mcp_server_create_scopeObject); },
         "serverRef": n => { mcp_server_create.serverRef = n.getStringValue(); },
         "transport": n => { mcp_server_create.transport = n.getEnumValue<Mcp_server_create_transport>(Mcp_server_create_transportObject) ?? Mcp_server_create_transportObject.Streamable_http; },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Mcp_server_network The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMcp_server_network(mcp_server_network: Partial<Mcp_server_network> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "vpc": n => { mcp_server_network.vpc = n.getObjectValue<Mcp_server_network_vpc>(createMcp_server_network_vpcFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Mcp_server_network_vpc The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMcp_server_network_vpc(mcp_server_network_vpc: Partial<Mcp_server_network_vpc> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "region": n => { mcp_server_network_vpc.region = n.getStringValue(); },
+        "vpc_uuid": n => { mcp_server_network_vpc.vpcUuid = n.getGuidValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Mcp_server_openapi_upsert The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMcp_server_openapi_upsert(mcp_server_openapi_upsert: Partial<Mcp_server_openapi_upsert> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "api_key": n => { mcp_server_openapi_upsert.apiKey = n.getStringValue(); },
+        "credentialRef": n => { mcp_server_openapi_upsert.credentialRef = n.getStringValue(); },
+        "credentialRefSource": n => { mcp_server_openapi_upsert.credentialRefSource = n.getEnumValue<Mcp_server_openapi_upsert_credentialRefSource>(Mcp_server_openapi_upsert_credentialRefSourceObject) ?? Mcp_server_openapi_upsert_credentialRefSourceObject.None; },
+        "description": n => { mcp_server_openapi_upsert.description = n.getStringValue(); },
+        "oauthAuthorizationTtlSeconds": n => { mcp_server_openapi_upsert.oauthAuthorizationTtlSeconds = n.getStringValue(); },
+        "oauthClientId": n => { mcp_server_openapi_upsert.oauthClientId = n.getStringValue(); },
+        "oauthClientSecret": n => { mcp_server_openapi_upsert.oauthClientSecret = n.getStringValue(); },
+        "oauthScopes": n => { mcp_server_openapi_upsert.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "scope": n => { mcp_server_openapi_upsert.scope = n.getEnumValue<Mcp_server_openapi_upsert_scope>(Mcp_server_openapi_upsert_scopeObject); },
+        "spec": n => { mcp_server_openapi_upsert.spec = n.getByteArrayValue(); },
     }
 }
 /**
@@ -44676,6 +45549,7 @@ export function deserializeIntoMcp_server_tools_update(mcp_server_tools_update: 
 export function deserializeIntoMcp_server_update(mcp_server_update: Partial<Mcp_server_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "description": n => { mcp_server_update.description = n.getStringValue(); },
+        "discoveries_per_minute": n => { mcp_server_update.discoveriesPerMinute = n.getNumberValue(); },
     }
 }
 /**
@@ -45328,6 +46202,7 @@ export function deserializeIntoMicrovm_source_registry_credential(microvm_source
 // @ts-ignore
 export function deserializeIntoMicrovm_update(microvm_update: Partial<Microvm_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "auto_pause": n => { microvm_update.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "name": n => { microvm_update.name = n.getStringValue(); },
         "tags": n => { microvm_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
@@ -47179,6 +48054,19 @@ export function deserializeIntoProm_vector_sample(prom_vector_sample: Partial<Pr
 }
 /**
  * The deserialization information for the current model
+ * @param Provider_base_url_region The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProvider_base_url_region(provider_base_url_region: Partial<Provider_base_url_region> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "base_url": n => { provider_base_url_region.baseUrl = n.getStringValue(); },
+        "key": n => { provider_base_url_region.key = n.getStringValue(); },
+        "label": n => { provider_base_url_region.label = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Provider_connection The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -47328,6 +48216,17 @@ export function deserializeIntoProvider_credential_response(provider_credential_
     return {
         "credential": n => { provider_credential_response.credential = n.getObjectValue<Provider_credential>(createProvider_credentialFromDiscriminatorValue); },
         "revoked_connections": n => { provider_credential_response.revokedConnections = n.getNumberValue(); },
+        "scopes": n => { provider_credential_response.scopes = n.getObjectValue<Provider_credential_response_scopes>(createProvider_credential_response_scopesFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Provider_credential_response_scopes The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProvider_credential_response_scopes(provider_credential_response_scopes: Partial<Provider_credential_response_scopes> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
     }
 }
 /**
@@ -47345,6 +48244,7 @@ export function deserializeIntoProvider_credential_update(provider_credential_up
         "credential_parameters": n => { provider_credential_update.credentialParameters = n.getObjectValue<Credential_parameters>(createCredential_parametersFromDiscriminatorValue); },
         "display_name": n => { provider_credential_update.displayName = n.getStringValue(); },
         "reusable_by_team": n => { provider_credential_update.reusableByTeam = n.getBooleanValue(); },
+        "skip_api_key_verification": n => { provider_credential_update.skipApiKeyVerification = n.getBooleanValue() ?? false; },
     }
 }
 /**
@@ -47372,6 +48272,18 @@ export function deserializeIntoProvider_health(provider_health: Partial<Provider
 }
 /**
  * The deserialization information for the current model
+ * @param Provider_scope The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProvider_scope(provider_scope: Partial<Provider_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "scope": n => { provider_scope.scope = n.getStringValue(); },
+        "tools": n => { provider_scope.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Provider_summary The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -47380,14 +48292,19 @@ export function deserializeIntoProvider_summary(provider_summary: Partial<Provid
     return {
         "auth_type": n => { provider_summary.authType = n.getStringValue(); },
         "auth_types": n => { provider_summary.authTypes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "base_url_regions": n => { provider_summary.baseUrlRegions = n.getCollectionOfObjectValues<Provider_base_url_region>(createProvider_base_url_regionFromDiscriminatorValue); },
         "connection_parameters": n => { provider_summary.connectionParameters = n.getCollectionOfObjectValues<Connection_parameter_spec>(createConnection_parameter_specFromDiscriminatorValue); },
         "credential_parameters": n => { provider_summary.credentialParameters = n.getCollectionOfObjectValues<Connection_parameter_spec>(createConnection_parameter_specFromDiscriminatorValue); },
+        "default_scopes": n => { provider_summary.defaultScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "description": n => { provider_summary.description = n.getStringValue(); },
         "display_name": n => { provider_summary.displayName = n.getStringValue(); },
         "name": n => { provider_summary.name = n.getStringValue(); },
+        "oauth_client_setup_steps": n => { provider_summary.oauthClientSetupSteps = n.getCollectionOfPrimitiveValues<string>("string"); },
         "oauth_client_setup_url": n => { provider_summary.oauthClientSetupUrl = n.getStringValue(); },
         "oauth_redirect_url": n => { provider_summary.oauthRedirectUrl = n.getStringValue(); },
         "scopes": n => { provider_summary.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "scope_tools": n => { provider_summary.scopeTools = n.getCollectionOfObjectValues<Provider_scope>(createProvider_scopeFromDiscriminatorValue); },
+        "vpc_connections": n => { provider_summary.vpcConnections = n.getBooleanValue(); },
     }
 }
 /**
@@ -47919,6 +48836,7 @@ export function deserializeIntoResync_mcp_server_response(resync_mcp_server_resp
         "authorization": n => { resync_mcp_server_response.authorization = n.getObjectValue<Connection_authorization>(createConnection_authorizationFromDiscriminatorValue); },
         "mcpServer": n => { resync_mcp_server_response.mcpServer = n.getObjectValue<Mcp_server>(createMcp_serverFromDiscriminatorValue); },
         "pending": n => { resync_mcp_server_response.pending = n.getBooleanValue(); },
+        "reconnect_connection_id": n => { resync_mcp_server_response.reconnectConnectionId = n.getStringValue(); },
         "tools": n => { resync_mcp_server_response.tools = n.getCollectionOfObjectValues<Mcp_server_tool>(createMcp_server_toolFromDiscriminatorValue); },
     }
 }
@@ -48054,11 +48972,194 @@ export function deserializeIntoRule_verdict(rule_verdict: Partial<Rule_verdict> 
 // @ts-ignore
 export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "agent": n => { sandbox.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
+        "expires_at": n => { sandbox.expiresAt = n.getDateValue(); },
+        "ingress_ports": n => { sandbox.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "max_timeout_seconds": n => { sandbox.maxTimeoutSeconds = n.getNumberValue(); },
+        "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
         "size_slug": n => { sandbox.sizeSlug = n.getStringValue(); },
         "state": n => { sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
         "template": n => { sandbox.template = n.getStringValue(); },
+        "workspace_id": n => { sandbox.workspaceId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent(sandbox_agent: Partial<Sandbox_agent> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "framework": n => { sandbox_agent.framework = n.getObjectValue<Sandbox_agent_framework>(createSandbox_agent_frameworkFromDiscriminatorValue); },
+        "harness": n => { sandbox_agent.harness = n.getStringValue(); },
+        "inputs": n => { sandbox_agent.inputs = n.getObjectValue<Sandbox_agent_inputs>(createSandbox_agent_inputsFromDiscriminatorValue); },
+        "model": n => { sandbox_agent.model = n.getStringValue(); },
+        "openai_session_id": n => { sandbox_agent.openaiSessionId = n.getStringValue(); },
+        "permissions": n => { sandbox_agent.permissions = n.getObjectValue<Sandbox_agent_permissions>(createSandbox_agent_permissionsFromDiscriminatorValue); },
+        "runtime_config": n => { sandbox_agent.runtimeConfig = n.getObjectValue<Sandbox_agent_runtime_config>(createSandbox_agent_runtime_configFromDiscriminatorValue); },
+        "secrets": n => { sandbox_agent.secrets = n.getObjectValue<Sandbox_agent_secrets>(createSandbox_agent_secretsFromDiscriminatorValue); },
+        "skills": n => { sandbox_agent.skills = n.getCollectionOfObjectValues<Sandbox_agent_skill>(createSandbox_agent_skillFromDiscriminatorValue); },
+        "system_prompt": n => { sandbox_agent.systemPrompt = n.getStringValue(); },
+        "tools": n => { sandbox_agent.tools = n.getCollectionOfObjectValues<Sandbox_agent_tool>(createSandbox_agent_toolFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_framework The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_framework(sandbox_agent_framework: Partial<Sandbox_agent_framework> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "object": n => { sandbox_agent_framework.object = n.getStringValue(); },
+        "repo": n => { sandbox_agent_framework.repo = n.getStringValue(); },
+        "repo_sha": n => { sandbox_agent_framework.repoSha = n.getStringValue(); },
+        "subdir": n => { sandbox_agent_framework.subdir = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs(sandbox_agent_inputs: Partial<Sandbox_agent_inputs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "defaults": n => { sandbox_agent_inputs.defaults = n.getObjectValue<Sandbox_agent_inputs_defaults>(createSandbox_agent_inputs_defaultsFromDiscriminatorValue); },
+        "prompt_key": n => { sandbox_agent_inputs.promptKey = n.getStringValue(); },
+        "schema": n => { sandbox_agent_inputs.schema = n.getObjectValue<Sandbox_agent_inputs_schema>(createSandbox_agent_inputs_schemaFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs_defaults The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs_defaults(sandbox_agent_inputs_defaults: Partial<Sandbox_agent_inputs_defaults> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_inputs_schema The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_inputs_schema(sandbox_agent_inputs_schema: Partial<Sandbox_agent_inputs_schema> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permission_rule The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permission_rule(sandbox_agent_permission_rule: Partial<Sandbox_agent_permission_rule> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "action": n => { sandbox_agent_permission_rule.action = n.getStringValue(); },
+        "enforcement": n => { sandbox_agent_permission_rule.enforcement = n.getStringValue(); },
+        "match": n => { sandbox_agent_permission_rule.match = n.getObjectValue<Sandbox_agent_permission_rule_match>(createSandbox_agent_permission_rule_matchFromDiscriminatorValue); },
+        "tool": n => { sandbox_agent_permission_rule.tool = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permission_rule_match The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permission_rule_match(sandbox_agent_permission_rule_match: Partial<Sandbox_agent_permission_rule_match> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_permissions The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_permissions(sandbox_agent_permissions: Partial<Sandbox_agent_permissions> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "default": n => { sandbox_agent_permissions.defaultEscaped = n.getStringValue(); },
+        "rules": n => { sandbox_agent_permissions.rules = n.getCollectionOfObjectValues<Sandbox_agent_permission_rule>(createSandbox_agent_permission_ruleFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_runtime_config The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_runtime_config(sandbox_agent_runtime_config: Partial<Sandbox_agent_runtime_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_secrets The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_secrets(sandbox_agent_secrets: Partial<Sandbox_agent_secrets> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_skill The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_skill(sandbox_agent_skill: Partial<Sandbox_agent_skill> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allowed_tools": n => { sandbox_agent_skill.allowedTools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "description": n => { sandbox_agent_skill.description = n.getStringValue(); },
+        "instructions": n => { sandbox_agent_skill.instructions = n.getStringValue(); },
+        "license": n => { sandbox_agent_skill.license = n.getStringValue(); },
+        "metadata": n => { sandbox_agent_skill.metadata = n.getObjectValue<Sandbox_agent_skill_metadata>(createSandbox_agent_skill_metadataFromDiscriminatorValue); },
+        "name": n => { sandbox_agent_skill.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_skill_metadata The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_skill_metadata(sandbox_agent_skill_metadata: Partial<Sandbox_agent_skill_metadata> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_tool The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_tool(sandbox_agent_tool: Partial<Sandbox_agent_tool> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "auth": n => { sandbox_agent_tool.auth = n.getObjectValue<Sandbox_agent_tool_auth>(createSandbox_agent_tool_authFromDiscriminatorValue); },
+        "name": n => { sandbox_agent_tool.name = n.getStringValue(); },
+        "preload_tools": n => { sandbox_agent_tool.preloadTools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tools": n => { sandbox_agent_tool.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "url": n => { sandbox_agent_tool.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_tool_auth The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_tool_auth(sandbox_agent_tool_auth: Partial<Sandbox_agent_tool_auth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "header": n => { sandbox_agent_tool_auth.header = n.getStringValue(); },
+        "secret": n => { sandbox_agent_tool_auth.secret = n.getStringValue(); },
     }
 }
 /**
@@ -48180,9 +49281,12 @@ export function deserializeIntoSandbox_command_stdin(sandbox_command_stdin: Part
 // @ts-ignore
 export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "agent": n => { sandbox_create.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
         "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "max_timeout_seconds": n => { sandbox_create.maxTimeoutSeconds = n.getNumberValue(); },
+        "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
@@ -48266,6 +49370,20 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 }
 /**
  * The deserialization information for the current model
+ * @param Sandbox_exec_session The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partial<Sandbox_exec_session> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "exec_id": n => { sandbox_exec_session.execId = n.getStringValue(); },
+        "started_at": n => { sandbox_exec_session.startedAt = n.getDateValue(); },
+        "workdir": n => { sandbox_exec_session.workdir = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sandbox_exec_start The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48274,6 +49392,7 @@ export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sa
     return {
         "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
+        "keep_alive": n => { sandbox_exec_start.keepAlive = n.getBooleanValue(); },
         "keep_stdin_open": n => { sandbox_exec_start.keepStdinOpen = n.getBooleanValue(); },
         "pty": n => { sandbox_exec_start.pty = n.getObjectValue<Sandbox_exec_pty>(createSandbox_exec_ptyFromDiscriminatorValue); },
         "stdin": n => { sandbox_exec_start.stdin = n.getByteArrayValue(); },
@@ -48364,6 +49483,23 @@ export function deserializeIntoSandbox_ingress_url(sandbox_ingress_url: Partial<
         "sandbox_id": n => { sandbox_ingress_url.sandboxId = n.getStringValue(); },
         "state": n => { sandbox_ingress_url.state = n.getEnumValue<Ingress_url_state2>(Ingress_url_state2Object) ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED; },
         "url": n => { sandbox_ingress_url.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_mount The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_mount(sandbox_mount: Partial<Sandbox_mount> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "access_key": n => { sandbox_mount.accessKey = n.getStringValue(); },
+        "bucket": n => { sandbox_mount.bucket = n.getStringValue(); },
+        "endpoint": n => { sandbox_mount.endpoint = n.getStringValue(); },
+        "path": n => { sandbox_mount.path = n.getStringValue(); },
+        "prefix": n => { sandbox_mount.prefix = n.getStringValue(); },
+        "read_only": n => { sandbox_mount.readOnly = n.getBooleanValue(); },
+        "secret_key": n => { sandbox_mount.secretKey = n.getStringValue(); },
     }
 }
 /**
@@ -48475,6 +49611,17 @@ export function deserializeIntoSandbox_template_spec(sandbox_template_spec: Part
     return {
         "base_template": n => { sandbox_template_spec.baseTemplate = n.getStringValue(); },
         "image": n => { sandbox_template_spec.image = n.getObjectValue<Sandbox_template_image_source>(createSandbox_template_image_sourceFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_update The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_update(sandbox_update: Partial<Sandbox_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "max_timeout_seconds": n => { sandbox_update.maxTimeoutSeconds = n.getNumberValue(); },
     }
 }
 /**
@@ -48797,6 +49944,7 @@ export function deserializeIntoSession(session: Partial<Session> | undefined = {
         "endpoint_id": n => { session.endpointId = n.getGuidValue(); },
         "endpoint_version_id": n => { session.endpointVersionId = n.getStringValue(); },
         "insights": n => { session.insights = n.getObjectValue<Session_insights>(createSession_insightsFromDiscriminatorValue); },
+        "mcpUrl": n => { session.mcpUrl = n.getStringValue(); },
         "name": n => { session.name = n.getStringValue(); },
         "network": n => { session.network = n.getObjectValue<Session_network>(createSession_networkFromDiscriminatorValue); },
         "owning_user_id": n => { session.owningUserId = n.getStringValue(); },
@@ -50268,6 +51416,7 @@ export function deserializeIntoTool_outputSchema(tool_outputSchema: Partial<Tool
 // @ts-ignore
 export function deserializeIntoTool_quotas(tool_quotas: Partial<Tool_quotas> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "brightdata_web_tools_requests_per_minute": n => { tool_quotas.brightdataWebToolsRequestsPerMinute = n.getStringValue(); },
         "native_tool_calls_requests_per_minute": n => { tool_quotas.nativeToolCallsRequestsPerMinute = n.getStringValue(); },
         "non_native_tool_calls_requests_per_minute": n => { tool_quotas.nonNativeToolCallsRequestsPerMinute = n.getStringValue(); },
         "web_fetch_requests_per_minute": n => { tool_quotas.webFetchRequestsPerMinute = n.getStringValue(); },
@@ -50519,6 +51668,7 @@ export function deserializeIntoToolkit(toolkit: Partial<Toolkit> | undefined = {
         "id": n => { toolkit.id = n.getStringValue(); },
         "name": n => { toolkit.name = n.getStringValue(); },
         "provider_kind": n => { toolkit.providerKind = n.getStringValue(); },
+        "tool_count": n => { toolkit.toolCount = n.getNumberValue(); },
     }
 }
 /**
@@ -50903,6 +52053,19 @@ export function deserializeIntoTrigger_output_write(trigger_output_write: Partia
 }
 /**
  * The deserialization information for the current model
+ * @param Update_connection_response The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoUpdate_connection_response(update_connection_response: Partial<Update_connection_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "checked_at": n => { update_connection_response.checkedAt = n.getDateValue(); },
+        "connection": n => { update_connection_response.connection = n.getObjectValue<Connection>(createConnectionFromDiscriminatorValue); },
+        "token_health": n => { update_connection_response.tokenHealth = n.getEnumValue<Update_connection_response_token_health>(Update_connection_response_token_healthObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Update_endpoint The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -50964,6 +52127,18 @@ export function deserializeIntoUpdate_trigger_request(update_trigger_request: Pa
         "prompt_template": n => { update_trigger_request.promptTemplate = n.getStringValue(); },
         "session_template": n => { update_trigger_request.sessionTemplate = n.getStringValue(); },
         "status": n => { update_trigger_request.status = n.getEnumValue<Trigger_status>(Trigger_statusObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Upsert_mcp_server_openapi_response The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoUpsert_mcp_server_openapi_response(upsert_mcp_server_openapi_response: Partial<Upsert_mcp_server_openapi_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "mcpServer": n => { upsert_mcp_server_openapi_response.mcpServer = n.getObjectValue<Mcp_server>(createMcp_serverFromDiscriminatorValue); },
+        "tools": n => { upsert_mcp_server_openapi_response.tools = n.getCollectionOfObjectValues<Mcp_server_tool>(createMcp_server_toolFromDiscriminatorValue); },
     }
 }
 /**
@@ -52753,6 +53928,16 @@ export interface Droplet_next_backup_window extends AdditionalDataHolder, Parsab
      */
     start?: Date | null;
 }
+export interface Droplet_pending_reclaim extends AdditionalDataHolder, Parsable {
+    /**
+     * The unique identifier of the spot Droplet that is pending reclaim.
+     */
+    dropletId?: number | null;
+    /**
+     * A time value given in ISO8601 combined date and time format that represents the estimated time when the Droplet will be reclaimed. It may be reclaimed later than estimated.
+     */
+    estimatedReclaimAt?: Date | null;
+}
 export interface Droplet_single_create extends Droplet_create, Parsable {
     /**
      * The human-readable string you wish to use when displaying the Droplet name. The name, if set to a domain name managed in the DigitalOcean DNS management system, will configure a PTR record for the Droplet. The name set during creation will also determine the hostname for the Droplet in its internal configuration.
@@ -52942,6 +54127,10 @@ export interface Endpoint extends AdditionalDataHolder, Parsable {
      */
     isDefault?: boolean | null;
     /**
+     * True while your team requires logs on every endpoint. `insights.logs` is then true even if this endpoint was stored with logs off.
+     */
+    logsLocked?: boolean | null;
+    /**
      * MCP URL that resolves the highest-numbered live version on every request. Its host follows the head version's VPC region, or the default host when no version is live. It is the same value the create response returns as mcp_url. Returned in responses only.
      */
     mcpUrl?: string | null;
@@ -53074,6 +54263,14 @@ export interface Endpoint_policy_rules extends AdditionalDataHolder, Parsable {
      */
     action?: Endpoint_policy_rules_action | null;
     /**
+     * Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`). `tool` may be `*` for all tools on that connection's provider. Requires multiple connections enabled.
+     */
+    connectionId?: string | null;
+    /**
+     * Output only. Provider slug (or MCP `serverRef`) of `connectionId` when `tool` is `*`.
+     */
+    connectionProvider?: string | null;
+    /**
      * Argument conditions; an empty object matches every call to the tool.
      */
     match?: Endpoint_policy_rules_match | null;
@@ -53149,9 +54346,21 @@ export interface Endpoint_version extends AdditionalDataHolder, Parsable {
      */
     actorId?: string | null;
     /**
+     * Extra connection IDs explicitly added alongside the actor's own connections.
+     */
+    additionalConnectionIds?: string[] | null;
+    /**
      * Version options, stored and returned as supplied. Omission leaves config absent; an explicit empty object is preserved. Property names are camelCase, as in the session API; other keys are stored but have no effect.
      */
     config?: Endpoint_config | null;
+    /**
+     * Output-only contract version for multi-account selection (0 when unused).
+     */
+    connectionAccessContractVersion?: number | null;
+    /**
+     * Account selection mode for this version (`single` or `multiple`).
+     */
+    connectionSelection?: Endpoint_version_connection_selection | null;
     /**
      * When the version was created.
      */
@@ -53202,6 +54411,7 @@ export interface Endpoint_version extends AdditionalDataHolder, Parsable {
      */
     versionNumber?: number | null;
 }
+export type Endpoint_version_connection_selection = (typeof Endpoint_version_connection_selectionObject)[keyof typeof Endpoint_version_connection_selectionObject];
 /**
  * Deprecated: always omitted. Versions do not carry Insights consent; read the endpoint's insights instead.
  * @deprecated 
@@ -53226,9 +54436,17 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     actorId?: string | null;
     /**
+     * Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor's own connections. Requires `actor_id` and multiple connections enabled.
+     */
+    additionalConnectionIds?: string[] | null;
+    /**
      * Version options, stored and returned as supplied. Omission leaves config absent; an explicit empty object is preserved. Property names are camelCase, as in the session API; other keys are stored but have no effect.
      */
     config?: Endpoint_config | null;
+    /**
+     * Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple connections enabled on your account.
+     */
+    connectionSelection?: Endpoint_version_spec_connection_selection | null;
     /**
      * Deprecated: accepted and ignored. Versions do not carry Insights consent; set the endpoint's insights when creating the endpoint or with PATCH /v2/action-gateway/endpoints/{endpoint_id}.
      * @deprecated 
@@ -53247,6 +54465,7 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     tools?: string[] | null;
 }
+export type Endpoint_version_spec_connection_selection = (typeof Endpoint_version_spec_connection_selectionObject)[keyof typeof Endpoint_version_spec_connection_selectionObject];
 /**
  * Deprecated: accepted and ignored. Versions do not carry Insights consent; set the endpoint's insights when creating the endpoint or with PATCH /v2/action-gateway/endpoints/{endpoint_id}.
  * @deprecated 
@@ -53571,6 +54790,32 @@ export interface Export_options_filters extends AdditionalDataHolder, Parsable {
     signalType?: string[] | null;
 }
 /**
+ * A change under a watched directory.
+ */
+export interface File_change_event extends AdditionalDataHolder, Parsable {
+    /**
+     * Path of the changed entry, relative to the watched directory.
+     */
+    name?: string | null;
+    /**
+     * What happened to a path under a watched directory.
+     */
+    type?: File_event_type | null;
+}
+/**
+ * The body of a start-file-download request.
+ */
+export interface File_download extends AdditionalDataHolder, Parsable {
+    /**
+     * Export `path` as a tar archive. Required to download a directory.
+     */
+    asArchive?: boolean | null;
+    /**
+     * The file or directory in the sandbox to download.
+     */
+    path?: string | null;
+}
+/**
  * A file, directory, or symlink in a sandbox workspace.
  */
 export interface File_entry extends AdditionalDataHolder, Parsable {
@@ -53616,6 +54861,7 @@ export interface File_entry extends AdditionalDataHolder, Parsable {
     type?: File_entry_type | null;
 }
 export type File_entry_type = (typeof File_entry_typeObject)[keyof typeof File_entry_typeObject];
+export type File_event_type = (typeof File_event_typeObject)[keyof typeof File_event_typeObject];
 /**
  * Metadata of a file written into a MicroVM.
  */
@@ -53668,6 +54914,19 @@ export interface File_move extends AdditionalDataHolder, Parsable {
     source?: string | null;
 }
 /**
+ * A presigned URL for sending one part of an upload.
+ */
+export interface File_part_upload_url extends AdditionalDataHolder, Parsable {
+    /**
+     * The part number, starting at 1.
+     */
+    partNumber?: number | null;
+    /**
+     * Send the part's bytes here with an HTTP `PUT`.
+     */
+    uploadUrl?: string | null;
+}
+/**
  * The body of a remove-file request.
  */
 export interface File_remove extends AdditionalDataHolder, Parsable {
@@ -53675,6 +54934,81 @@ export interface File_remove extends AdditionalDataHolder, Parsable {
      * The file or directory to remove.
      */
     path?: string | null;
+}
+/**
+ * The body of a cancel-file-upload or cancel-file-download request.
+ */
+export interface File_transfer_cancel extends AdditionalDataHolder, Parsable {
+    /**
+     * The reason the transfer was canceled.
+     */
+    reason?: string | null;
+}
+/**
+ * The body of a start-file-upload request.
+ */
+export interface File_upload extends AdditionalDataHolder, Parsable {
+    /**
+     * The uploaded bytes are an uncompressed tar archive to extract at `path`.
+     */
+    isArchive?: boolean | null;
+    /**
+     * Where to write the file in the sandbox. With `is_archive`, the directory to extract the tar archive into.
+     */
+    path?: string | null;
+    /**
+     * The lowercase hex SHA-256 of the whole file. The sandbox checks it after the copy.
+     */
+    sha256?: string | null;
+    /**
+     * The size of the file in bytes, from 0 to 50 GiB. When given, the commit checks the uploaded size against it, and `part_urls` is filled in the response when the file needs at most 1000 parts.
+     */
+    sizeBytes?: number | null;
+}
+/**
+ * The body of a commit-file-upload request.
+ */
+export interface File_upload_commit extends AdditionalDataHolder, Parsable {
+    /**
+     * The lowercase hex SHA-256 of the whole file. Checked after the copy. When the upload was started with a `sha256`, the two must match.
+     */
+    sha256?: string | null;
+}
+/**
+ * The body of a create-upload-part-URLs request.
+ */
+export interface File_upload_part_urls extends AdditionalDataHolder, Parsable {
+    /**
+     * The parts to mint URLs for. Part numbers start at 1 and go up to 10000; request at most 1000 at a time.
+     */
+    partNumbers?: number[] | null;
+}
+/**
+ * One message of a directory watch. Exactly one field is set.
+ */
+export interface File_watch_event extends AdditionalDataHolder, Parsable {
+    /**
+     * A change under a watched directory.
+     */
+    change?: File_change_event | null;
+    /**
+     * Sent while the directory is idle so the stream stays open.
+     */
+    keepalive?: File_watch_keepalive | null;
+    /**
+     * The watcher is armed; changes made after this event are reported.
+     */
+    started?: File_watch_started | null;
+}
+/**
+ * Sent while the directory is idle so the stream stays open.
+ */
+export interface File_watch_keepalive extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The watcher is armed; changes made after this event are reported.
+ */
+export interface File_watch_started extends AdditionalDataHolder, Parsable {
 }
 export interface Firewall extends Firewall_rules, Parsable {
     /**
@@ -54062,6 +55396,10 @@ export interface Get_connection_response extends AdditionalDataHolder, Parsable 
      * The connection.
      */
     connection?: Connection | null;
+    /**
+     * Parameters to set via `PATCH /v2/action-gateway/connections/{id}` before tools can use the connection. Populated for post-sign-in parameters when the provider reported multiple choices.
+     */
+    requiredParameters?: Connection_parameter_spec[] | null;
 }
 export interface Get_image_message_resource_response extends AdditionalDataHolder, Parsable {
     /**
@@ -54123,7 +55461,7 @@ export interface Get_tool_health_response_history extends AdditionalDataHolder, 
      */
     resolution?: string | null;
     /**
-     * Means the same as HealthSnapshot.stale, for the history series. The series is refreshed independently, so a fresh snapshot can accompany an older history and vice versa.
+     * Same meaning as `snapshot.stale`, for the history series. The series is refreshed independently, so a fresh snapshot can accompany an older history and vice versa.
      */
     stale?: boolean | null;
 }
@@ -55669,11 +57007,11 @@ export interface List_provider_health_response extends AdditionalDataHolder, Par
     snapshot?: Health_snapshot | null;
 }
 /**
- * Lists the catalog providers.
+ * Lists active catalog providers.
  */
 export interface List_providers_response extends AdditionalDataHolder, Parsable {
     /**
-     * Providers sorted by display name.
+     * Active catalog providers, sorted by display name or featured order.
      */
     providers?: Provider_summary[] | null;
 }
@@ -56729,21 +58067,33 @@ export type Maintenance_policy_day = (typeof Maintenance_policy_dayObject)[keyof
  */
 export interface Mcp_server extends AdditionalDataHolder, Parsable {
     /**
+     * How callers reach an unauthenticated server: `none` (per-user connection) or `no_auth` (no connection needed). Empty for authenticated servers.
+     */
+    accessMode?: string | null;
+    /**
      * When the server was registered, in RFC 3339 format.
      */
     createdAt?: string | null;
+    /**
+     * ID of the provider credential the server uses.
+     */
+    credentialId?: string | null;
     /**
      * The secret reference supplied at registration when source=secret, or the team's OAuth credential ID when source=connection. Empty when the server was registered with an `api_key`, whose storage DigitalOcean manages.
      */
     credentialRef?: string | null;
     /**
-     * How requests to the server authenticate: none, secret (a key or token sent in the Authorization header), or connection (each user's own OAuth authorization).
+     * How requests to the server authenticate: `none`, `secret` (key or token in Authorization header), `connection` (per-user OAuth), or `user_api_key` (per-user API key on OpenAPI servers).
      */
     credentialRefSource?: Mcp_server_credentialRefSource | null;
     /**
      * Team-authored description, shown on the server's catalog card. A resync does not replace it.
      */
     description?: string | null;
+    /**
+     * Per-team, per-vendor cap on discovery operations per minute for this server's root domain. Zero means the environment default.
+     */
+    discoveriesPerMinute?: number | null;
     /**
      * HTTPS URL of the server's MCP endpoint.
      */
@@ -56753,7 +58103,11 @@ export interface Mcp_server extends AdditionalDataHolder, Parsable {
      */
     lastSyncedAt?: string | null;
     /**
-     * How long a user's authorization is reused before re-consent. Echoed so a team can read the window without re-registering to discover it.
+     * VPC identity required by a private MCP server.
+     */
+    network?: Mcp_server_network | null;
+    /**
+     * How long a user's authorization is reused before re-consent.
      */
     oauthAuthorizationTtlSeconds?: string | null;
     /**
@@ -56768,6 +58122,10 @@ export interface Mcp_server extends AdditionalDataHolder, Parsable {
      * MCP protocol revision negotiated with the server.
      */
     protocolVersion?: string | null;
+    /**
+     * Who can use the server: `team` or `user`.
+     */
+    scope?: Mcp_server_scope | null;
     /**
      * Server identifier, unique within your team. The server's tool slugs are `<server_ref>_<name>`.
      */
@@ -56798,15 +58156,23 @@ export interface Mcp_server extends AdditionalDataHolder, Parsable {
  */
 export interface Mcp_server_create extends AdditionalDataHolder, Parsable {
     /**
+     * For public servers with `credentialRefSource: none`: `none` (default; per-user connection) or `no_auth` (no connection required).
+     */
+    accessMode?: Mcp_server_create_access_mode | null;
+    /**
      * For `credentialRefSource` secret: the key or token itself. DigitalOcean stores it; it is write-only and no response returns it. Set exactly one of `credentialRef` and `api_key`.
      */
     apiKey?: string | null;
     /**
-     * For `credentialRefSource` secret: a reference to a secret your team stores with DigitalOcean. Must match `^`[A-Za-z0-9]``[A-Za-z0-9:/_.-]`{0,254}$`. Set exactly one of `credentialRef` and `api_key`.
+     * Optional ID of another MCP server's credential to reuse instead of creating one. Must match `scope` and `credentialRefSource`.
+     */
+    credentialId?: string | null;
+    /**
+     * For `credentialRefSource: secret`: reference to a secret stored with DigitalOcean. Must match `^[A-Za-z0-9][A-Za-z0-9:/_.-]{0,254}$`. Set either `credentialRef` or `api_key`.
      */
     credentialRef?: string | null;
     /**
-     * How requests to the server authenticate: none (the default), secret, or connection. With secret, the value from `credentialRef` or `api_key` is sent in the Authorization header, prefixed with "Bearer " unless it already contains a space.
+     * How requests to the server authenticate: `none` (default), `secret`, or `connection`. With `secret`, `credentialRef` or `api_key` is sent in the Authorization header (prefixed with `Bearer ` unless it already contains a space).
      */
     credentialRefSource?: Mcp_server_create_credentialRefSource | null;
     /**
@@ -56814,9 +58180,17 @@ export interface Mcp_server_create extends AdditionalDataHolder, Parsable {
      */
     description?: string | null;
     /**
-     * HTTPS URL of the server's MCP endpoint. Its host must resolve only to public IP addresses. Required.
+     * Optional per-team, per-vendor cap on discovery operations per minute for this server's root domain. Zero or omitted uses the environment default.
+     */
+    discoveriesPerMinute?: number | null;
+    /**
+     * URL of the server's MCP endpoint. Public servers require HTTPS resolving only to public IPs. Unauthenticated VPC servers may use HTTP to a private IP literal. Required.
      */
     endpoint?: string | null;
+    /**
+     * VPC identity required by a private MCP server.
+     */
+    network?: Mcp_server_network | null;
     /**
      * How long, in seconds, a user's authorization may be reused before they must consent again. Optional;0 means 30 days, and the maximum is 100 years.Authorizations are not refreshed automatically, so this window, not the provider's token lifetime,decides how often a user is sent back through consent. Set it no longer than the provider's owntoken lifetime, so the prompt arrives before a tool call fails against an expired token.
      */
@@ -56842,7 +58216,11 @@ export interface Mcp_server_create extends AdditionalDataHolder, Parsable {
      */
     oauthTokenUrl?: string | null;
     /**
-     * Identifier for the server, unique within your team. Must match `^`[a-z]``[a-z0-9-]`{0,63}$`.
+     * `team` (requires team owner role) or `user`. Defaults to `team` for owners and `user` for other members.
+     */
+    scope?: Mcp_server_create_scope | null;
+    /**
+     * Identifier for the server, unique within your team. Must match `^[a-z][a-z0-9-]{0,63}$`.
      */
     serverRef?: string | null;
     /**
@@ -56850,9 +58228,80 @@ export interface Mcp_server_create extends AdditionalDataHolder, Parsable {
      */
     transport?: Mcp_server_create_transport | null;
 }
+export type Mcp_server_create_access_mode = (typeof Mcp_server_create_access_modeObject)[keyof typeof Mcp_server_create_access_modeObject];
 export type Mcp_server_create_credentialRefSource = (typeof Mcp_server_create_credentialRefSourceObject)[keyof typeof Mcp_server_create_credentialRefSourceObject];
+export type Mcp_server_create_scope = (typeof Mcp_server_create_scopeObject)[keyof typeof Mcp_server_create_scopeObject];
 export type Mcp_server_create_transport = (typeof Mcp_server_create_transportObject)[keyof typeof Mcp_server_create_transportObject];
 export type Mcp_server_credentialRefSource = (typeof Mcp_server_credentialRefSourceObject)[keyof typeof Mcp_server_credentialRefSourceObject];
+/**
+ * VPC identity required by a private MCP server.
+ */
+export interface Mcp_server_network extends AdditionalDataHolder, Parsable {
+    /**
+     * Route through a VPC.
+     */
+    vpc?: Mcp_server_network_vpc | null;
+}
+/**
+ * Route through a VPC.
+ */
+export interface Mcp_server_network_vpc extends AdditionalDataHolder, Parsable {
+    /**
+     * VPC region, set by DigitalOcean.
+     */
+    region?: string | null;
+    /**
+     * UUID of a VPC owned by your team.
+     */
+    vpcUuid?: Guid | null;
+}
+/**
+ * Creates or updates an OpenAPI-sourced MCP server.
+ */
+export interface Mcp_server_openapi_upsert extends AdditionalDataHolder, Parsable {
+    /**
+     * For `secret`: bearer token stored by DigitalOcean. Write-only. Set either this or `credentialRef`.
+     */
+    apiKey?: string | null;
+    /**
+     * For `secret`: reference to a secret stored with DigitalOcean. Set either this or `api_key`.
+     */
+    credentialRef?: string | null;
+    /**
+     * How tool calls authenticate: `none` (default), `secret`, `user_api_key`, or `connection` (per-user OAuth). Immutable once scoped.
+     */
+    credentialRefSource?: Mcp_server_openapi_upsert_credentialRefSource | null;
+    /**
+     * Optional description shown on the catalog card. At most 1024 characters.
+     */
+    description?: string | null;
+    /**
+     * User authorization reuse window in seconds for `connection` (0 = 30 days).
+     */
+    oauthAuthorizationTtlSeconds?: string | null;
+    /**
+     * OAuth client ID. Required on creation with `connection`; immutable.
+     */
+    oauthClientId?: string | null;
+    /**
+     * OAuth client secret. Required on creation with `connection`; write-only.
+     */
+    oauthClientSecret?: string | null;
+    /**
+     * OAuth scopes for `connection` (1-64). Omit to use all scopes from the document.
+     */
+    oauthScopes?: string[] | null;
+    /**
+     * `team` (owner role required) or `user`. Immutable on update.
+     */
+    scope?: Mcp_server_openapi_upsert_scope | null;
+    /**
+     * Base64-encoded OpenAPI 3.1 JSON document (max 1 MiB). Server URL must be HTTPS resolving only to public IPs and keep the same scheme, host, and port on update.
+     */
+    spec?: ArrayBuffer | null;
+}
+export type Mcp_server_openapi_upsert_credentialRefSource = (typeof Mcp_server_openapi_upsert_credentialRefSourceObject)[keyof typeof Mcp_server_openapi_upsert_credentialRefSourceObject];
+export type Mcp_server_openapi_upsert_scope = (typeof Mcp_server_openapi_upsert_scopeObject)[keyof typeof Mcp_server_openapi_upsert_scopeObject];
 /**
  * Returns one MCP server.
  */
@@ -56871,6 +58320,7 @@ export interface Mcp_server_resync extends AdditionalDataHolder, Parsable {
      */
     userId?: string | null;
 }
+export type Mcp_server_scope = (typeof Mcp_server_scopeObject)[keyof typeof Mcp_server_scopeObject];
 export type Mcp_server_syncStatus = (typeof Mcp_server_syncStatusObject)[keyof typeof Mcp_server_syncStatusObject];
 /**
  * One tool discovered on an MCP server.
@@ -56916,13 +58366,17 @@ export interface Mcp_server_tools_update extends AdditionalDataHolder, Parsable 
 }
 export type Mcp_server_transport = (typeof Mcp_server_transportObject)[keyof typeof Mcp_server_transportObject];
 /**
- * Carries the editable fields of a registered server.
+ * Editable fields of a registered MCP server.
  */
 export interface Mcp_server_update extends AdditionalDataHolder, Parsable {
     /**
      * Replaces the stored description; empty clears it. At most 1024 characters.
      */
     description?: string | null;
+    /**
+     * Per-vendor discovery rate limit for this server's root domain. Omit to keep the current value; 0 resets to the environment default.
+     */
+    discoveriesPerMinute?: number | null;
 }
 export interface Member extends AdditionalDataHolder, Parsable {
     /**
@@ -57364,7 +58818,7 @@ export interface Microvm_auto_pause extends AdditionalDataHolder, Parsable {
      */
     enabled?: boolean | null;
     /**
-     * How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The maximum is `4h`. Responses show the duration in the form `5m0s`.
+     * How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The minimum is `1s`; shorter durations, including zero and negative ones, are rejected. The maximum depends on your account and is between `1h` and `4h`; see `account_limits.max_idle_timeout_seconds` in `GET /v2/microvms/options`. Fractional seconds are rounded down, so `1500ms` is stored as `1s`. Responses show the duration in the form `5m0s`.
      */
     idleTimeout?: string | null;
 }
@@ -57744,9 +59198,13 @@ export interface Microvm_source_registry_credential extends AdditionalDataHolder
     username?: string | null;
 }
 /**
- * The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.
+ * The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.
  */
 export interface Microvm_update extends AdditionalDataHolder, Parsable {
+    /**
+     * Automatic pause settings. A MicroVM always pauses after it is idle for `idle_timeout`. Sending `enabled` set to `false` is rejected.
+     */
+    autoPause?: Microvm_auto_pause | null;
     /**
      * The new name. Must be unique in the region and contain 1 to 63 lowercase letters, digits, and hyphens.
      */
@@ -59331,7 +60789,7 @@ export interface Output_view_create extends AdditionalDataHolder, Parsable {
      */
     fields?: string[] | null;
     /**
-     * View name. Must match `^`[a-z]``[a-z0-9_-]`{0,63}$` and be unique per tool version within your team.
+     * View name. Must match `^[a-z][a-z0-9_-]{0,63}$` and be unique per tool version within your team.
      */
     name?: string | null;
     /**
@@ -59350,7 +60808,7 @@ export type Output_view_kind = (typeof Output_view_kindObject)[keyof typeof Outp
 export interface Output_view_output_schema extends AdditionalDataHolder, Parsable {
 }
 /**
- * Carries the same fields as CreateOutputViewRequest. name and description are optional here: when present they are validated as on create, so a form can preview before the view is named.
+ * Uses the same fields as creating an output view, except `name` and `description` are optional and validated when provided.
  */
 export interface Output_view_preview extends AdditionalDataHolder, Parsable {
     /**
@@ -60321,6 +61779,23 @@ export type Prom_string_list_response_status = (typeof Prom_string_list_response
 export interface Prom_vector_sample extends AdditionalDataHolder, Parsable {
 }
 /**
+ * One hosted region supported by a provider.
+ */
+export interface Provider_base_url_region extends AdditionalDataHolder, Parsable {
+    /**
+     * HTTPS origin for a provider credential's `base_url`. Empty for the provider's default host.
+     */
+    baseUrl?: string | null;
+    /**
+     * Region key for `connection_parameters.region` with DigitalOcean OAuth.
+     */
+    key?: string | null;
+    /**
+     * Human-readable region name.
+     */
+    label?: string | null;
+}
+/**
  * One provider connection. Identifiers only — no token or authorization handle.
  */
 export interface Provider_connection extends AdditionalDataHolder, Parsable {
@@ -60536,6 +62011,15 @@ export interface Provider_credential_response extends AdditionalDataHolder, Pars
      * Number of connections deleted with the credential. Always zero for create, get, and update operations.
      */
     revokedConnections?: number | null;
+    /**
+     * Provider-reported scopes from API-key creation or rotation. Null when unavailable, when verification was skipped, or on later reads.
+     */
+    scopes?: Provider_credential_response_scopes | null;
+}
+/**
+ * Provider-reported scopes from API-key creation or rotation. Null when unavailable, when verification was skipped, or on later reads.
+ */
+export interface Provider_credential_response_scopes extends AdditionalDataHolder, Parsable {
 }
 export type Provider_credential_scope = (typeof Provider_credential_scopeObject)[keyof typeof Provider_credential_scopeObject];
 export type Provider_credential_status = (typeof Provider_credential_statusObject)[keyof typeof Provider_credential_statusObject];
@@ -60571,6 +62055,10 @@ export interface Provider_credential_update extends AdditionalDataHolder, Parsab
      * Set to true to share a credential with the team. Requires team-scoped provider credentials to be enabled and the team owner role to share a private credential. Sharing cannot be undone; false is rejected.
      */
     reusableByTeam?: boolean | null;
+    /**
+     * API key credentials only, and only together with `api_key`. When true, stores the new key without running provider key verification.
+     */
+    skipApiKeyVerification?: boolean | null;
 }
 /**
  * Registered credentials visible to the caller, without pagination.
@@ -60595,6 +62083,19 @@ export interface Provider_health extends AdditionalDataHolder, Parsable {
     provider?: string | null;
 }
 /**
+ * One OAuth scope and the tools that require it.
+ */
+export interface Provider_scope extends AdditionalDataHolder, Parsable {
+    /**
+     * Provider OAuth scope name.
+     */
+    scope?: string | null;
+    /**
+     * Catalog tool slugs requiring this scope, sorted.
+     */
+    tools?: string[] | null;
+}
+/**
  * Describes a catalog provider and how to authenticate to it.
  */
 export interface Provider_summary extends AdditionalDataHolder, Parsable {
@@ -60608,6 +62109,10 @@ export interface Provider_summary extends AdditionalDataHolder, Parsable {
      */
     authTypes?: string[] | null;
     /**
+     * Regions the provider hosts teams in. Empty unless the provider declares regions.
+     */
+    baseUrlRegions?: Provider_base_url_region[] | null;
+    /**
      * Non-sensitive values collected when creating a connection. Set only when `auth_types` contains `oauth` or `user_oauth_app`.
      */
     connectionParameters?: Connection_parameter_spec[] | null;
@@ -60615,6 +62120,10 @@ export interface Provider_summary extends AdditionalDataHolder, Parsable {
      * Non-secret values collected when registering an API key provider credential. They are validated against the provider's declaration and used to derive the credential's `base_url`; callers cannot supply header names or arbitrary destinations.
      */
     credentialParameters?: Connection_parameter_spec[] | null;
+    /**
+     * Scopes requested when a new OAuth connection omits `scopes`. Empty means the provider uses all `scopes` by default.
+     */
+    defaultScopes?: string[] | null;
     /**
      * Provider description.
      */
@@ -60628,6 +62137,10 @@ export interface Provider_summary extends AdditionalDataHolder, Parsable {
      */
     name?: string | null;
     /**
+     * Ordered plain-text steps for configuring this provider's OAuth client. Render as plain text, never HTML.
+     */
+    oauthClientSetupSteps?: string[] | null;
+    /**
      * HTTPS page at the provider where a team creates that OAuth client, such as its developer console or setup guide. Empty unless `auth_types` contains `user_oauth_app` and the provider declares one.
      */
     oauthClientSetupUrl?: string | null;
@@ -60639,6 +62152,14 @@ export interface Provider_summary extends AdditionalDataHolder, Parsable {
      * The OAuth scopes a connection may request; a connection that requests none gets all of them. Set only when `auth_types` contains `oauth` or `user_oauth_app`.
      */
     scopes?: string[] | null;
+    /**
+     * Tools requiring each scope, in the same order as `scopes`.
+     */
+    scopeTools?: Provider_scope[] | null;
+    /**
+     * True when the provider accepts a connection-scoped VPC destination.
+     */
+    vpcConnections?: boolean | null;
 }
 export interface Purge_cache extends AdditionalDataHolder, Parsable {
     /**
@@ -61231,7 +62752,7 @@ export interface Response_usage_output_tokens_details extends AdditionalDataHold
  */
 export interface Resync_mcp_server_response extends AdditionalDataHolder, Parsable {
     /**
-     * Set when discovery could not run because `user_id` has no authorized connection to this server yet. It carries the remedy — send the user to `connect_url` — so the caller acts on this response rather than parsing the server's `syncError`.
+     * Set when discovery could not run because `user_id` has no authorized connection to this server yet. Send the user to `connect_url` to complete consent.
      */
     authorization?: Connection_authorization | null;
     /**
@@ -61242,6 +62763,10 @@ export interface Resync_mcp_server_response extends AdditionalDataHolder, Parsab
      * True when discovery is still running (HTTP 202). Poll the server to see the outcome.
      */
     pending?: boolean | null;
+    /**
+     * Connection ID to reconnect with `force=true` when an existing grant needs fresh consent. Empty otherwise.
+     */
+    reconnectConnectionId?: string | null;
     /**
      * Every tool discovered on the server when discovery finished in time; empty when pending is true.
      */
@@ -61422,9 +62947,29 @@ export type Rule_verdict_verdict = (typeof Rule_verdict_verdictObject)[keyof typ
  */
 export interface Sandbox extends AdditionalDataHolder, Parsable {
     /**
+     * The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. Sensitive fields (`secrets`, `runtime_config`) are never returned.
+     */
+    agent?: Sandbox_agent | null;
+    /**
      * The time the sandbox was created, in ISO 8601 format.
      */
     createdAt?: Date | null;
+    /**
+     * When the sandbox will be automatically deleted, running or paused. Set while state is `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` and `max_timeout_seconds` is configured. Pausing, resuming and rolling back do not move it; only `PATCH /v2/sandboxes/{sandbox_id}` does.
+     */
+    expiresAt?: Date | null;
+    /**
+     * Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the sandbox publishes none (for example `openhands`) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.
+     */
+    ingressPorts?: number[] | null;
+    /**
+     * How long the sandbox may live, in seconds, before it is automatically deleted, if configured at creation. Pausing and resuming do not change it.
+     */
+    maxTimeoutSeconds?: number | null;
+    /**
+     * The snapshot the sandbox was started from, if any.
+     */
+    restoredFromSnapshotId?: string | null;
     /**
      * The ID of the sandbox.
      */
@@ -61441,6 +62986,228 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      * The name of the template the sandbox was created from.
      */
     template?: string | null;
+    /**
+     * The persistent workspace attached to the sandbox, if any.
+     */
+    workspaceId?: string | null;
+}
+/**
+ * The managed coding agent of a sandbox.
+ */
+export interface Sandbox_agent extends AdditionalDataHolder, Parsable {
+    /**
+     * Required for harness `crewai` and `langgraph`, refused for any other: the repository holding the agent's code, cloned into the sandbox at boot.
+     */
+    framework?: Sandbox_agent_framework | null;
+    /**
+     * The agent to run: `claude-code`, `opencode`, `codex`, `cursor`, `hermes`, `openhands`, `crewai`, `langgraph` or `codex-agentapi`. `hermes` and `openhands` do not pause when idle: pause or delete the sandbox when it is not in use. `openhands` and `crewai` are available to enrolled teams only. `crewai` and `langgraph` run the code that `framework` names. `codex-agentapi` runs its agent loop at OpenAI, so its sandbox cannot be snapshotted, forked or rolled back (`FAILED_PRECONDITION`).
+     */
+    harness?: string | null;
+    /**
+     * For harness `crewai` only. How a turn maps onto the Crew's kickoff inputs.
+     */
+    inputs?: Sandbox_agent_inputs | null;
+    /**
+     * The model the agent uses, as a model id from the inference catalog (for example `anthropic-claude-sonnet-4`). Empty uses the agent's default.
+     */
+    model?: string | null;
+    /**
+     * For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI Agents API session you created for this sandbox.
+     */
+    openaiSessionId?: string | null;
+    /**
+     * Which tools the agent may use without asking. Empty keeps the agent's default policy.
+     */
+    permissions?: Sandbox_agent_permissions | null;
+    /**
+     * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+     */
+    runtimeConfig?: Sandbox_agent_runtime_config | null;
+    /**
+     * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+     */
+    secrets?: Sandbox_agent_secrets | null;
+    /**
+     * Inline skills installed into the agent's workspace at boot.
+     */
+    skills?: Sandbox_agent_skill[] | null;
+    /**
+     * Standing instructions given to the agent at session start.
+     */
+    systemPrompt?: string | null;
+    /**
+     * MCP servers and DigitalOcean tool catalogs available to the agent.
+     */
+    tools?: Sandbox_agent_tool[] | null;
+}
+/**
+ * The repository a `crewai` or `langgraph` agent runs.
+ */
+export interface Sandbox_agent_framework extends AdditionalDataHolder, Parsable {
+    /**
+     * For harness `crewai` only. The `module:attr` naming the Crew, when the checkout has no `crewai.json`.
+     */
+    object?: string | null;
+    /**
+     * The full `https://github.com/` clone URL.
+     */
+    repo?: string | null;
+    /**
+     * The exact 40-character commit to check out. Branch and tag names are refused.
+     */
+    repoSha?: string | null;
+    /**
+     * Optional. The repository directory that holds the agent.
+     */
+    subdir?: string | null;
+}
+/**
+ * The kickoff inputs of a `crewai` agent.
+ */
+export interface Sandbox_agent_inputs extends AdditionalDataHolder, Parsable {
+    /**
+     * Inputs merged under every turn.
+     */
+    defaults?: Sandbox_agent_inputs_defaults | null;
+    /**
+     * The input a turn's text fills. Required with `schema`.
+     */
+    promptKey?: string | null;
+    /**
+     * The inputs the Crew reads, by name. When set, a turn may carry only these.
+     */
+    schema?: Sandbox_agent_inputs_schema | null;
+}
+/**
+ * Inputs merged under every turn.
+ */
+export interface Sandbox_agent_inputs_defaults extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The inputs the Crew reads, by name. When set, a turn may carry only these.
+ */
+export interface Sandbox_agent_inputs_schema extends AdditionalDataHolder, Parsable {
+}
+/**
+ * One rule of the agent's tool-permission policy.
+ */
+export interface Sandbox_agent_permission_rule extends AdditionalDataHolder, Parsable {
+    /**
+     * What to do for a matching tool call: `allow`, `ask` or `deny`.
+     */
+    action?: string | null;
+    /**
+     * How strictly the agent enforces the rule: `strict` or `best-effort`. Empty means `strict`.
+     */
+    enforcement?: string | null;
+    /**
+     * Optional argument matchers: argument name to a glob of its value.
+     */
+    match?: Sandbox_agent_permission_rule_match | null;
+    /**
+     * The tool, for example `bash` or `file.read`.
+     */
+    tool?: string | null;
+}
+/**
+ * Optional argument matchers: argument name to a glob of its value.
+ */
+export interface Sandbox_agent_permission_rule_match extends AdditionalDataHolder, Parsable {
+}
+/**
+ * The agent's tool-permission policy.
+ */
+export interface Sandbox_agent_permissions extends AdditionalDataHolder, Parsable {
+    /**
+     * What the agent does for a tool no rule matches: `allow`, `ask` or `deny`.
+     */
+    defaultEscaped?: string | null;
+    /**
+     * Rules for specific tools. The first rule that matches a tool call applies.
+     */
+    rules?: Sandbox_agent_permission_rule[] | null;
+}
+/**
+ * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+ */
+export interface Sandbox_agent_runtime_config extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+ */
+export interface Sandbox_agent_secrets extends AdditionalDataHolder, Parsable {
+}
+/**
+ * An inline skill installed for the agent.
+ */
+export interface Sandbox_agent_skill extends AdditionalDataHolder, Parsable {
+    /**
+     * Optional list of tool names this skill is allowed to invoke.
+     */
+    allowedTools?: string[] | null;
+    /**
+     * Short description of when the agent should use the skill.
+     */
+    description?: string | null;
+    /**
+     * Full markdown instructions for the skill.
+     */
+    instructions?: string | null;
+    /**
+     * Optional SPDX license identifier.
+     */
+    license?: string | null;
+    /**
+     * Optional key-value metadata for the skill.
+     */
+    metadata?: Sandbox_agent_skill_metadata | null;
+    /**
+     * Skill name (lowercase letters, digits and hyphens).
+     */
+    name?: string | null;
+}
+/**
+ * Optional key-value metadata for the skill.
+ */
+export interface Sandbox_agent_skill_metadata extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Either a DigitalOcean catalog ref (when `url` is empty, for example `name=do.actions`) or an inline MCP server (when `url` is set).
+ */
+export interface Sandbox_agent_tool extends AdditionalDataHolder, Parsable {
+    /**
+     * Inline MCP servers only. Authentication header sent to `url`.
+     */
+    auth?: Sandbox_agent_tool_auth | null;
+    /**
+     * Name of an inline MCP server, or a DigitalOcean catalog ref (for example `do.actions`).
+     */
+    name?: string | null;
+    /**
+     * Catalog refs only. Tool names to preload into the agent's context.
+     */
+    preloadTools?: string[] | null;
+    /**
+     * Tool names or toolbelt refs to expose from this server. Empty exposes every tool the server offers.
+     */
+    tools?: string[] | null;
+    /**
+     * HTTPS URL of an inline MCP server. Omit for a catalog ref.
+     */
+    url?: string | null;
+}
+/**
+ * The authentication header for an inline MCP server.
+ */
+export interface Sandbox_agent_tool_auth extends AdditionalDataHolder, Parsable {
+    /**
+     * HTTP header name (for example `Authorization`).
+     */
+    header?: string | null;
+    /**
+     * Name of a secret declared in `agent.secrets` or `env_vars`.
+     */
+    secret?: string | null;
 }
 /**
  * A command running in a sandbox.
@@ -61538,7 +63305,7 @@ export interface Sandbox_command_start extends AdditionalDataHolder, Parsable {
      */
     stdin?: boolean | null;
     /**
-     * Zero means no timeout. Encoded as a string per protobuf JSON.
+     * Zero means no timeout for an async start. With `wait=true`, zero becomes a 60s default; values above 900 are capped at 900. Encoded as a string per protobuf JSON.
      */
     timeoutSeconds?: string | null;
 }
@@ -61571,6 +63338,10 @@ export interface Sandbox_command_stdin extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_create extends AdditionalDataHolder, Parsable {
     /**
+     * Create the sandbox with a managed coding agent already running in it. The template must be one that carries the agent (for example `coding-claude-code` for harness `claude-code`). `env_vars` are given to the agent as secrets. May be combined with `workspace_id`. Cannot be combined with `restore_from_snapshot_id` or `mounts`. Omit it for a sandbox without an agent.
+     */
+    agent?: Sandbox_agent | null;
+    /**
      * Let the sandbox reach the internet. When unset or true and `network` is omitted, egress is unrestricted. When false and `network` is omitted, the sandbox can reach only the platform file-transfer host. It cannot be false when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is set.
      */
     allowInternetAccess?: boolean | null;
@@ -61583,11 +63354,19 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     ingressPorts?: number[] | null;
     /**
+     * Optional lifetime of the sandbox in seconds (between 60 and 86400, for example 3600), counted from when it becomes ready. When reached, the sandbox is automatically deleted, whether it is running or paused. Traffic, pausing, resuming and rolling back do not extend it; `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does, on a running or paused sandbox. A forked sandbox gets its own `max_timeout_seconds` lifetime, counted from when it becomes ready. When omitted, no max-timeout applies.
+     */
+    maxTimeoutSeconds?: number | null;
+    /**
+     * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id` or `agent`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.
+     */
+    mounts?: Sandbox_mount[] | null;
+    /**
      * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
      */
     network?: Sandbox_network | null;
     /**
-     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+     * Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot's source sandbox. `env_vars` must be empty: the snapshot keeps its environment. Cannot be combined with `agent`, `workspace_id`, or `mounts`. A snapshot of a sandbox created with an agent cannot be restored (`FAILED_PRECONDITION`); those snapshots are for rollback only.
      */
     restoreFromSnapshotId?: string | null;
     /**
@@ -61687,6 +63466,27 @@ export interface Sandbox_exec_resize extends AdditionalDataHolder, Parsable {
     rows?: number | null;
 }
 /**
+ * A running PTY exec started with `keep_alive`.
+ */
+export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
+    /**
+     * The argv the exec was started with.
+     */
+    argv?: string[] | null;
+    /**
+     * The ID of the keep-alive exec.
+     */
+    execId?: string | null;
+    /**
+     * When the exec started.
+     */
+    startedAt?: Date | null;
+    /**
+     * Working directory of the exec.
+     */
+    workdir?: string | null;
+}
+/**
  * The body of a start-sandbox-exec request.
  */
 export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
@@ -61698,6 +63498,10 @@ export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
      * Environment variables for the exec.
      */
     envVars?: Sandbox_exec_start_env_vars | null;
+    /**
+     * When true (requires `pty`), closing the stream detaches instead of ending the PTY. Reattach with `GET .../exec/{exec_id}/stream`; end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the PTY's lifetime (at most 4 hours); zero means 4 hours. The PTY keeps its slot against the per-sandbox PTY limit until it ends.
+     */
+    keepAlive?: boolean | null;
     /**
      * When true, stdin stays open for later stdin writes after the start stream half-closes.
      */
@@ -61810,6 +63614,39 @@ export interface Sandbox_ingress_url extends AdditionalDataHolder, Parsable {
      * The URL, for example `https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com`.
      */
     url?: string | null;
+}
+/**
+ * One Spaces/S3 FUSE mount attached during create. The key pair is stored outside the sandbox and used to sign the mount's requests; it never enters the sandbox. Deleting the sandbox removes the stored pair. Bucket names with a dot are not supported, and mounts of the same bucket must use the same key pair. Paths must be plain absolute paths below `/workspace`. Cannot be combined with `restore_from_snapshot_id`.
+ */
+export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
+    /**
+     * Access key for the bucket. Sensitive; never echoed on get.
+     */
+    accessKey?: string | null;
+    /**
+     * Object-storage bucket name only (not a path or prefix).
+     */
+    bucket?: string | null;
+    /**
+     * Storage endpoint as an `https://` URL, for example `https://nyc3.digitaloceanspaces.com`. May name the bucket in the host or first path segment; that form is normalized before mount.
+     */
+    endpoint?: string | null;
+    /**
+     * Absolute guest path the mount appears at (for example `/workspace/data`). Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+     */
+    path?: string | null;
+    /**
+     * Optional folder inside the bucket (for example `data/2026`).
+     */
+    prefix?: string | null;
+    /**
+     * When true, the mount is read-only.
+     */
+    readOnly?: boolean | null;
+    /**
+     * Secret key for the bucket. Sensitive; never echoed on get.
+     */
+    secretKey?: string | null;
 }
 /**
  * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
@@ -61966,6 +63803,15 @@ export interface Sandbox_template_spec extends AdditionalDataHolder, Parsable {
     image?: Sandbox_template_image_source | null;
 }
 export type Sandbox_template_status = (typeof Sandbox_template_statusObject)[keyof typeof Sandbox_template_statusObject];
+/**
+ * Mutable fields accepted by `PATCH /v2/sandboxes/{sandbox_id}`. Every field is optional. The request is rejected when no field is set.
+ */
+export interface Sandbox_update extends AdditionalDataHolder, Parsable {
+    /**
+     * New lifetime in seconds for a running or paused durable sandbox (between 60 and 86400, for example 3600). When set, resets `expires_at` to now + `max_timeout_seconds`. When omitted, the current timeout is left unchanged.
+     */
+    maxTimeoutSeconds?: number | null;
+}
 export interface Scan extends AdditionalDataHolder, Parsable {
     /**
      * When scan was created.
@@ -72062,15 +73908,20 @@ export function serializeConnection(writer: SerializationWriter, connection: Par
     writer.writeDateValue("created_at", connection.createdAt);
     writer.writeStringValue("credential_id", connection.credentialId);
     writer.writeEnumValue<Connection_credential_kind>("credential_kind", connection.credentialKind);
+    writer.writeBooleanValue("deletion_protected", connection.deletionProtected);
     writer.writeDateValue("granted_at", connection.grantedAt);
     writer.writeGuidValue("id", connection.id);
+    writer.writeStringValue("name", connection.name);
     writer.writeObjectValue<Connection_network>("network", connection.network, serializeConnection_network);
     writer.writeObjectValue<Connection_oauth>("oauth", connection.oauth, serializeConnection_oauth);
     writer.writeStringValue("owning_user_id", connection.owningUserId);
     writer.writeStringValue("provider", connection.provider);
+    writer.writeObjectValue<Connection_provider_data>("provider_data", connection.providerData, serializeConnection_provider_data);
     writer.writeStringValue("provider_display_name", connection.providerDisplayName);
+    writer.writeBooleanValue("reusable_by_team", connection.reusableByTeam);
     writer.writeDateValue("revoked_at", connection.revokedAt);
     writer.writeCollectionOfPrimitiveValues<string>("scopes", connection.scopes);
+    writer.writeStringValue("source_connection_id", connection.sourceConnectionId);
     writer.writeEnumValue<Connection_status>("status", connection.status);
     writer.writeDateValue("updated_at", connection.updatedAt);
     writer.writeStringValue("user_id", connection.userId);
@@ -72122,10 +73973,14 @@ export function serializeConnection_connection_parameters(writer: SerializationW
 // @ts-ignore
 export function serializeConnection_create(writer: SerializationWriter, connection_create: Partial<Connection_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!connection_create || isSerializingDerivedType) { return; }
+    writer.writeStringValue("api_key", connection_create.apiKey);
     writer.writeObjectValue<Connection_create_connection_parameters>("connection_parameters", connection_create.connectionParameters, serializeConnection_create_connection_parameters);
     writer.writeObjectValue<Connection_create_credential>("credential", connection_create.credential, serializeConnection_create_credential);
+    writer.writeBooleanValue("deletion_protected", connection_create.deletionProtected ?? false);
+    writer.writeStringValue("name", connection_create.name);
     writer.writeObjectValue<Connection_create_network>("network", connection_create.network, serializeConnection_create_network);
     writer.writeStringValue("provider", connection_create.provider);
+    writer.writeBooleanValue("reusable_by_team", connection_create.reusableByTeam);
     writer.writeCollectionOfPrimitiveValues<string>("scopes", connection_create.scopes);
     writer.writeStringValue("user_id", connection_create.userId);
     writer.writeAdditionalData(connection_create.additionalData);
@@ -72151,6 +74006,8 @@ export function serializeConnection_create_connection_parameters(writer: Seriali
 export function serializeConnection_create_credential(writer: SerializationWriter, connection_create_credential: Partial<Connection_create_credential> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!connection_create_credential || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Connection_create_credential_digitalocean_oauth>("digitalocean_oauth", connection_create_credential.digitaloceanOauth, serializeConnection_create_credential_digitalocean_oauth);
+    writer.writeObjectValue<Connection_create_credential_none>("none", connection_create_credential.none, serializeConnection_create_credential_none);
+    writer.writeObjectValue<Connection_create_credential_saved_oauth>("saved_oauth", connection_create_credential.savedOauth, serializeConnection_create_credential_saved_oauth);
     writer.writeObjectValue<Connection_create_credential_team_credential>("team_credential", connection_create_credential.teamCredential, serializeConnection_create_credential_team_credential);
     writer.writeAdditionalData(connection_create_credential.additionalData);
 }
@@ -72164,6 +74021,29 @@ export function serializeConnection_create_credential(writer: SerializationWrite
 export function serializeConnection_create_credential_digitalocean_oauth(writer: SerializationWriter, connection_create_credential_digitalocean_oauth: Partial<Connection_create_credential_digitalocean_oauth> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!connection_create_credential_digitalocean_oauth || isSerializingDerivedType) { return; }
     writer.writeAdditionalData(connection_create_credential_digitalocean_oauth.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_create_credential_none The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_create_credential_none(writer: SerializationWriter, connection_create_credential_none: Partial<Connection_create_credential_none> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_create_credential_none || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(connection_create_credential_none.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_create_credential_saved_oauth The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_create_credential_saved_oauth(writer: SerializationWriter, connection_create_credential_saved_oauth: Partial<Connection_create_credential_saved_oauth> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_create_credential_saved_oauth || isSerializingDerivedType) { return; }
+    writer.writeStringValue("source_connection_id", connection_create_credential_saved_oauth.sourceConnectionId);
+    writer.writeAdditionalData(connection_create_credential_saved_oauth.additionalData);
 }
 /**
  * Serializes information the current object
@@ -72265,8 +74145,25 @@ export function serializeConnection_network_vpc_destinations(writer: Serializati
 export function serializeConnection_oauth(writer: SerializationWriter, connection_oauth: Partial<Connection_oauth> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!connection_oauth || isSerializingDerivedType) { return; }
     writer.writeDateValue("granted_at", connection_oauth.grantedAt);
+    writer.writeCollectionOfPrimitiveValues<string>("granted_scopes", connection_oauth.grantedScopes);
+    writer.writeCollectionOfPrimitiveValues<string>("requested_scopes", connection_oauth.requestedScopes);
+    writer.writeObjectValue<Connection_oauth_scope_coverage>("scope_coverage", connection_oauth.scopeCoverage, serializeConnection_oauth_scope_coverage);
     writer.writeCollectionOfPrimitiveValues<string>("scopes", connection_oauth.scopes);
     writer.writeAdditionalData(connection_oauth.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_oauth_scope_coverage The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_oauth_scope_coverage(writer: SerializationWriter, connection_oauth_scope_coverage: Partial<Connection_oauth_scope_coverage> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_oauth_scope_coverage || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("missing_scopes", connection_oauth_scope_coverage.missingScopes);
+    writer.writeCollectionOfObjectValues<Provider_scope>("scope_tools", connection_oauth_scope_coverage.scopeTools, serializeProvider_scope);
+    writer.writeEnumValue<Connection_oauth_scope_coverage_status>("status", connection_oauth_scope_coverage.status);
+    writer.writeAdditionalData(connection_oauth_scope_coverage.additionalData);
 }
 /**
  * Serializes information the current object
@@ -72279,7 +74176,9 @@ export function serializeConnection_parameter_spec(writer: SerializationWriter, 
     if (!connection_parameter_spec || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<string>("allowed_host_suffixes", connection_parameter_spec.allowedHostSuffixes);
     writer.writeCollectionOfPrimitiveValues<string>("allowed_values", connection_parameter_spec.allowedValues);
+    writer.writeCollectionOfObjectValues<Connection_parameter_spec_choices>("choices", connection_parameter_spec.choices, serializeConnection_parameter_spec_choices);
     writer.writeStringValue("description", connection_parameter_spec.description);
+    writer.writeBooleanValue("discovered_after_authorization", connection_parameter_spec.discoveredAfterAuthorization);
     writer.writeEnumValue<Connection_parameter_spec_input_kind>("input_kind", connection_parameter_spec.inputKind);
     writer.writeStringValue("key", connection_parameter_spec.key);
     writer.writeStringValue("label", connection_parameter_spec.label);
@@ -72288,6 +74187,19 @@ export function serializeConnection_parameter_spec(writer: SerializationWriter, 
     writer.writeStringValue("pattern", connection_parameter_spec.pattern);
     writer.writeBooleanValue("required", connection_parameter_spec.required);
     writer.writeAdditionalData(connection_parameter_spec.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_parameter_spec_choices The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_parameter_spec_choices(writer: SerializationWriter, connection_parameter_spec_choices: Partial<Connection_parameter_spec_choices> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_parameter_spec_choices || isSerializingDerivedType) { return; }
+    writer.writeStringValue("label", connection_parameter_spec_choices.label);
+    writer.writeStringValue("value", connection_parameter_spec_choices.value);
+    writer.writeAdditionalData(connection_parameter_spec_choices.additionalData);
 }
 /**
  * Serializes information the current object
@@ -72337,6 +74249,17 @@ export function serializeConnection_pools(writer: SerializationWriter, connectio
 }
 /**
  * Serializes information the current object
+ * @param Connection_provider_data The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_provider_data(writer: SerializationWriter, connection_provider_data: Partial<Connection_provider_data> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_provider_data || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(connection_provider_data.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Connection_response The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -72347,6 +74270,64 @@ export function serializeConnection_response(writer: SerializationWriter, connec
     writer.writeObjectValue<Connection_authorization>("authorization", connection_response.authorization, serializeConnection_authorization);
     writer.writeObjectValue<Connection>("connection", connection_response.connection, serializeConnection);
     writer.writeAdditionalData(connection_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_update The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_update(writer: SerializationWriter, connection_update: Partial<Connection_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_update || isSerializingDerivedType) { return; }
+    writer.writeStringValue("api_key", connection_update.apiKey);
+    writer.writeObjectValue<Connection_update_connection_parameters>("connection_parameters", connection_update.connectionParameters, serializeConnection_update_connection_parameters);
+    writer.writeBooleanValue("deletion_protected", connection_update.deletionProtected);
+    writer.writeStringValue("name", connection_update.name);
+    writer.writeObjectValue<Connection_network>("network", connection_update.network, serializeConnection_network);
+    if (Array.isArray(connection_update.updateMask) && (connection_update.updateMask).every(item => typeof item === "string")) {
+        writer.writeCollectionOfPrimitiveValues<string>("update_mask", connection_update.updateMask as string[]);
+    }
+    else if (typeof connection_update.updateMask === "string" ) {
+        writer.writeStringValue("update_mask", connection_update.updateMask as string);
+    }
+    else {
+        writer.writeObjectValue<Connection_update_update_maskMember1>("update_mask", connection_update.updateMask as Connection_update_update_maskMember1 | undefined | null, serializeConnection_update_update_mask);
+    }
+    writer.writeAdditionalData(connection_update.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_update_connection_parameters The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_update_connection_parameters(writer: SerializationWriter, connection_update_connection_parameters: Partial<Connection_update_connection_parameters> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_update_connection_parameters || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(connection_update_connection_parameters.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_update_update_mask The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_update_update_mask(writer: SerializationWriter, connection_update_update_mask: Partial<Parsable | Connection_update_update_maskMember1> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    serializeConnection_update_update_maskMember1(writer, connection_update_update_mask as Connection_update_update_maskMember1);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_update_update_maskMember1 The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_update_update_maskMember1(writer: SerializationWriter, connection_update_update_maskMember1: Partial<Connection_update_update_maskMember1> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_update_update_maskMember1 || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("paths", connection_update_update_maskMember1.paths);
+    writer.writeAdditionalData(connection_update_update_maskMember1.additionalData);
 }
 /**
  * Serializes information the current object
@@ -74396,6 +76377,19 @@ export function serializeDroplet_next_backup_window(writer: SerializationWriter,
 }
 /**
  * Serializes information the current object
+ * @param Droplet_pending_reclaim The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeDroplet_pending_reclaim(writer: SerializationWriter, droplet_pending_reclaim: Partial<Droplet_pending_reclaim> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!droplet_pending_reclaim || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("droplet_id", droplet_pending_reclaim.dropletId);
+    writer.writeDateValue("estimated_reclaim_at", droplet_pending_reclaim.estimatedReclaimAt);
+    writer.writeAdditionalData(droplet_pending_reclaim.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Droplet_single_create The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -74716,6 +76710,7 @@ export function serializeEndpoint_policy(writer: SerializationWriter, endpoint_p
 export function serializeEndpoint_policy_rules(writer: SerializationWriter, endpoint_policy_rules: Partial<Endpoint_policy_rules> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!endpoint_policy_rules || isSerializingDerivedType) { return; }
     writer.writeEnumValue<Endpoint_policy_rules_action>("action", endpoint_policy_rules.action);
+    writer.writeStringValue("connectionId", endpoint_policy_rules.connectionId);
     writer.writeObjectValue<Endpoint_policy_rules_match>("match", endpoint_policy_rules.match, serializeEndpoint_policy_rules_match);
     writer.writeStringValue("tool", endpoint_policy_rules.tool);
     writer.writeAdditionalData(endpoint_policy_rules.additionalData);
@@ -74793,7 +76788,9 @@ export function serializeEndpoint_search_response(writer: SerializationWriter, e
 export function serializeEndpoint_version(writer: SerializationWriter, endpoint_version: Partial<Endpoint_version> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!endpoint_version || isSerializingDerivedType) { return; }
     writer.writeStringValue("actor_id", endpoint_version.actorId);
+    writer.writeCollectionOfPrimitiveValues<string>("additional_connection_ids", endpoint_version.additionalConnectionIds);
     writer.writeObjectValue<Endpoint_config>("config", endpoint_version.config, serializeEndpoint_config);
+    writer.writeEnumValue<Endpoint_version_connection_selection>("connection_selection", endpoint_version.connectionSelection);
     writer.writeDateValue("created_at", endpoint_version.createdAt);
     writer.writeGuidValue("endpoint_id", endpoint_version.endpointId);
     writer.writeStringValue("id", endpoint_version.id);
@@ -74840,7 +76837,9 @@ export function serializeEndpoint_version_response(writer: SerializationWriter, 
 export function serializeEndpoint_version_spec(writer: SerializationWriter, endpoint_version_spec: Partial<Endpoint_version_spec> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!endpoint_version_spec || isSerializingDerivedType) { return; }
     writer.writeStringValue("actor_id", endpoint_version_spec.actorId);
+    writer.writeCollectionOfPrimitiveValues<string>("additional_connection_ids", endpoint_version_spec.additionalConnectionIds);
     writer.writeObjectValue<Endpoint_config>("config", endpoint_version_spec.config, serializeEndpoint_config);
+    writer.writeEnumValue<Endpoint_version_spec_connection_selection>("connection_selection", endpoint_version_spec.connectionSelection);
     writer.writeObjectValue<Endpoint_version_spec_insights>("insights", endpoint_version_spec.insights, serializeEndpoint_version_spec_insights);
     writer.writeObjectValue<Endpoint_network>("network", endpoint_version_spec.network, serializeEndpoint_network);
     writer.writeObjectValue<Endpoint_policy>("policy", endpoint_version_spec.policy, serializeEndpoint_policy);
@@ -75139,6 +77138,32 @@ export function serializeExport_options_filters(writer: SerializationWriter, exp
 }
 /**
  * Serializes information the current object
+ * @param File_change_event The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_change_event(writer: SerializationWriter, file_change_event: Partial<File_change_event> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_change_event || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", file_change_event.name);
+    writer.writeEnumValue<File_event_type>("type", file_change_event.type);
+    writer.writeAdditionalData(file_change_event.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_download The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_download(writer: SerializationWriter, file_download: Partial<File_download> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_download || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("as_archive", file_download.asArchive);
+    writer.writeStringValue("path", file_download.path);
+    writer.writeAdditionalData(file_download.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param File_entry The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -75193,6 +77218,19 @@ export function serializeFile_move(writer: SerializationWriter, file_move: Parti
 }
 /**
  * Serializes information the current object
+ * @param File_part_upload_url The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_part_upload_url(writer: SerializationWriter, file_part_upload_url: Partial<File_part_upload_url> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_part_upload_url || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("part_number", file_part_upload_url.partNumber);
+    writer.writeStringValue("upload_url", file_part_upload_url.uploadUrl);
+    writer.writeAdditionalData(file_part_upload_url.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param File_remove The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -75202,6 +77240,93 @@ export function serializeFile_remove(writer: SerializationWriter, file_remove: P
     if (!file_remove || isSerializingDerivedType) { return; }
     writer.writeStringValue("path", file_remove.path);
     writer.writeAdditionalData(file_remove.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_transfer_cancel The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_transfer_cancel(writer: SerializationWriter, file_transfer_cancel: Partial<File_transfer_cancel> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_transfer_cancel || isSerializingDerivedType) { return; }
+    writer.writeStringValue("reason", file_transfer_cancel.reason);
+    writer.writeAdditionalData(file_transfer_cancel.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload(writer: SerializationWriter, file_upload: Partial<File_upload> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("is_archive", file_upload.isArchive);
+    writer.writeStringValue("path", file_upload.path);
+    writer.writeStringValue("sha256", file_upload.sha256);
+    writer.writeNumberValue("size_bytes", file_upload.sizeBytes);
+    writer.writeAdditionalData(file_upload.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload_commit The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload_commit(writer: SerializationWriter, file_upload_commit: Partial<File_upload_commit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload_commit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("sha256", file_upload_commit.sha256);
+    writer.writeAdditionalData(file_upload_commit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_upload_part_urls The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_upload_part_urls(writer: SerializationWriter, file_upload_part_urls: Partial<File_upload_part_urls> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_upload_part_urls || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<number>("part_numbers", file_upload_part_urls.partNumbers);
+    writer.writeAdditionalData(file_upload_part_urls.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_event The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_event(writer: SerializationWriter, file_watch_event: Partial<File_watch_event> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_event || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<File_change_event>("change", file_watch_event.change, serializeFile_change_event);
+    writer.writeObjectValue<File_watch_keepalive>("keepalive", file_watch_event.keepalive, serializeFile_watch_keepalive);
+    writer.writeObjectValue<File_watch_started>("started", file_watch_event.started, serializeFile_watch_started);
+    writer.writeAdditionalData(file_watch_event.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_keepalive The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_keepalive(writer: SerializationWriter, file_watch_keepalive: Partial<File_watch_keepalive> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_keepalive || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(file_watch_keepalive.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param File_watch_started The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeFile_watch_started(writer: SerializationWriter, file_watch_started: Partial<File_watch_started> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!file_watch_started || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(file_watch_started.additionalData);
 }
 /**
  * Serializes information the current object
@@ -75572,6 +77697,7 @@ export function serializeGet_connection_response(writer: SerializationWriter, ge
     if (!get_connection_response || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Connection_authorization>("authorization", get_connection_response.authorization, serializeConnection_authorization);
     writer.writeObjectValue<Connection>("connection", get_connection_response.connection, serializeConnection);
+    writer.writeCollectionOfObjectValues<Connection_parameter_spec>("required_parameters", get_connection_response.requiredParameters, serializeConnection_parameter_spec);
     writer.writeAdditionalData(get_connection_response.additionalData);
 }
 /**
@@ -77779,6 +79905,7 @@ export function serializeMcp_server(writer: SerializationWriter, mcp_server: Par
     writer.writeStringValue("description", mcp_server.description);
     writer.writeStringValue("endpoint", mcp_server.endpoint);
     writer.writeStringValue("lastSyncedAt", mcp_server.lastSyncedAt);
+    writer.writeObjectValue<Mcp_server_network>("network", mcp_server.network, serializeMcp_server_network);
     writer.writeStringValue("oauth_authorization_ttl_seconds", mcp_server.oauthAuthorizationTtlSeconds);
     writer.writeStringValue("oauth_authorize_url", mcp_server.oauthAuthorizeUrl);
     writer.writeCollectionOfPrimitiveValues<string>("oauth_scopes", mcp_server.oauthScopes);
@@ -77800,20 +79927,70 @@ export function serializeMcp_server(writer: SerializationWriter, mcp_server: Par
 // @ts-ignore
 export function serializeMcp_server_create(writer: SerializationWriter, mcp_server_create: Partial<Mcp_server_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!mcp_server_create || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Mcp_server_create_access_mode>("access_mode", mcp_server_create.accessMode);
     writer.writeStringValue("api_key", mcp_server_create.apiKey);
+    writer.writeStringValue("credential_id", mcp_server_create.credentialId);
     writer.writeStringValue("credentialRef", mcp_server_create.credentialRef);
     writer.writeEnumValue<Mcp_server_create_credentialRefSource>("credentialRefSource", mcp_server_create.credentialRefSource ?? Mcp_server_create_credentialRefSourceObject.None);
     writer.writeStringValue("description", mcp_server_create.description);
+    writer.writeNumberValue("discoveries_per_minute", mcp_server_create.discoveriesPerMinute);
     writer.writeStringValue("endpoint", mcp_server_create.endpoint);
+    writer.writeObjectValue<Mcp_server_network>("network", mcp_server_create.network, serializeMcp_server_network);
     writer.writeStringValue("oauth_authorization_ttl_seconds", mcp_server_create.oauthAuthorizationTtlSeconds);
     writer.writeStringValue("oauth_authorize_url", mcp_server_create.oauthAuthorizeUrl);
     writer.writeStringValue("oauth_client_id", mcp_server_create.oauthClientId);
     writer.writeStringValue("oauth_client_secret", mcp_server_create.oauthClientSecret);
     writer.writeCollectionOfPrimitiveValues<string>("oauth_scopes", mcp_server_create.oauthScopes);
     writer.writeStringValue("oauth_token_url", mcp_server_create.oauthTokenUrl);
+    writer.writeEnumValue<Mcp_server_create_scope>("scope", mcp_server_create.scope);
     writer.writeStringValue("serverRef", mcp_server_create.serverRef);
     writer.writeEnumValue<Mcp_server_create_transport>("transport", mcp_server_create.transport ?? Mcp_server_create_transportObject.Streamable_http);
     writer.writeAdditionalData(mcp_server_create.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Mcp_server_network The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMcp_server_network(writer: SerializationWriter, mcp_server_network: Partial<Mcp_server_network> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!mcp_server_network || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Mcp_server_network_vpc>("vpc", mcp_server_network.vpc, serializeMcp_server_network_vpc);
+    writer.writeAdditionalData(mcp_server_network.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Mcp_server_network_vpc The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMcp_server_network_vpc(writer: SerializationWriter, mcp_server_network_vpc: Partial<Mcp_server_network_vpc> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!mcp_server_network_vpc || isSerializingDerivedType) { return; }
+    writer.writeGuidValue("vpc_uuid", mcp_server_network_vpc.vpcUuid);
+    writer.writeAdditionalData(mcp_server_network_vpc.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Mcp_server_openapi_upsert The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMcp_server_openapi_upsert(writer: SerializationWriter, mcp_server_openapi_upsert: Partial<Mcp_server_openapi_upsert> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!mcp_server_openapi_upsert || isSerializingDerivedType) { return; }
+    writer.writeStringValue("api_key", mcp_server_openapi_upsert.apiKey);
+    writer.writeStringValue("credentialRef", mcp_server_openapi_upsert.credentialRef);
+    writer.writeEnumValue<Mcp_server_openapi_upsert_credentialRefSource>("credentialRefSource", mcp_server_openapi_upsert.credentialRefSource ?? Mcp_server_openapi_upsert_credentialRefSourceObject.None);
+    writer.writeStringValue("description", mcp_server_openapi_upsert.description);
+    writer.writeStringValue("oauthAuthorizationTtlSeconds", mcp_server_openapi_upsert.oauthAuthorizationTtlSeconds);
+    writer.writeStringValue("oauthClientId", mcp_server_openapi_upsert.oauthClientId);
+    writer.writeStringValue("oauthClientSecret", mcp_server_openapi_upsert.oauthClientSecret);
+    writer.writeCollectionOfPrimitiveValues<string>("oauthScopes", mcp_server_openapi_upsert.oauthScopes);
+    writer.writeEnumValue<Mcp_server_openapi_upsert_scope>("scope", mcp_server_openapi_upsert.scope);
+    writer.writeByteArrayValue("spec", mcp_server_openapi_upsert.spec);
+    writer.writeAdditionalData(mcp_server_openapi_upsert.additionalData);
 }
 /**
  * Serializes information the current object
@@ -77879,6 +80056,7 @@ export function serializeMcp_server_tools_update(writer: SerializationWriter, mc
 export function serializeMcp_server_update(writer: SerializationWriter, mcp_server_update: Partial<Mcp_server_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!mcp_server_update || isSerializingDerivedType) { return; }
     writer.writeStringValue("description", mcp_server_update.description);
+    writer.writeNumberValue("discoveries_per_minute", mcp_server_update.discoveriesPerMinute);
     writer.writeAdditionalData(mcp_server_update.additionalData);
 }
 /**
@@ -78573,6 +80751,7 @@ export function serializeMicrovm_source_registry_credential(writer: Serializatio
 // @ts-ignore
 export function serializeMicrovm_update(writer: SerializationWriter, microvm_update: Partial<Microvm_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!microvm_update || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_auto_pause>("auto_pause", microvm_update.autoPause, serializeMicrovm_auto_pause);
     writer.writeStringValue("name", microvm_update.name);
     writer.writeCollectionOfPrimitiveValues<string>("tags", microvm_update.tags);
     writer.writeAdditionalData(microvm_update.additionalData);
@@ -80487,6 +82666,20 @@ export function serializeProm_vector_sample(writer: SerializationWriter, prom_ve
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Provider_base_url_region The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProvider_base_url_region(writer: SerializationWriter, provider_base_url_region: Partial<Provider_base_url_region> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!provider_base_url_region || isSerializingDerivedType) { return; }
+    writer.writeStringValue("base_url", provider_base_url_region.baseUrl);
+    writer.writeStringValue("key", provider_base_url_region.key);
+    writer.writeStringValue("label", provider_base_url_region.label);
+    writer.writeAdditionalData(provider_base_url_region.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Provider_connection The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -80646,7 +82839,19 @@ export function serializeProvider_credential_response(writer: SerializationWrite
     if (!provider_credential_response || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Provider_credential>("credential", provider_credential_response.credential, serializeProvider_credential);
     writer.writeNumberValue("revoked_connections", provider_credential_response.revokedConnections);
+    writer.writeObjectValue<Provider_credential_response_scopes>("scopes", provider_credential_response.scopes, serializeProvider_credential_response_scopes);
     writer.writeAdditionalData(provider_credential_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Provider_credential_response_scopes The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProvider_credential_response_scopes(writer: SerializationWriter, provider_credential_response_scopes: Partial<Provider_credential_response_scopes> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!provider_credential_response_scopes || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(provider_credential_response_scopes.additionalData);
 }
 /**
  * Serializes information the current object
@@ -80664,6 +82869,7 @@ export function serializeProvider_credential_update(writer: SerializationWriter,
     writer.writeObjectValue<Credential_parameters>("credential_parameters", provider_credential_update.credentialParameters, serializeCredential_parameters);
     writer.writeStringValue("display_name", provider_credential_update.displayName);
     writer.writeBooleanValue("reusable_by_team", provider_credential_update.reusableByTeam);
+    writer.writeBooleanValue("skip_api_key_verification", provider_credential_update.skipApiKeyVerification ?? false);
     writer.writeAdditionalData(provider_credential_update.additionalData);
 }
 /**
@@ -80694,6 +82900,19 @@ export function serializeProvider_health(writer: SerializationWriter, provider_h
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Provider_scope The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProvider_scope(writer: SerializationWriter, provider_scope: Partial<Provider_scope> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!provider_scope || isSerializingDerivedType) { return; }
+    writer.writeStringValue("scope", provider_scope.scope);
+    writer.writeCollectionOfPrimitiveValues<string>("tools", provider_scope.tools);
+    writer.writeAdditionalData(provider_scope.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Provider_summary The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -80702,14 +82921,19 @@ export function serializeProvider_summary(writer: SerializationWriter, provider_
     if (!provider_summary || isSerializingDerivedType) { return; }
     writer.writeStringValue("auth_type", provider_summary.authType);
     writer.writeCollectionOfPrimitiveValues<string>("auth_types", provider_summary.authTypes);
+    writer.writeCollectionOfObjectValues<Provider_base_url_region>("base_url_regions", provider_summary.baseUrlRegions, serializeProvider_base_url_region);
     writer.writeCollectionOfObjectValues<Connection_parameter_spec>("connection_parameters", provider_summary.connectionParameters, serializeConnection_parameter_spec);
     writer.writeCollectionOfObjectValues<Connection_parameter_spec>("credential_parameters", provider_summary.credentialParameters, serializeConnection_parameter_spec);
+    writer.writeCollectionOfPrimitiveValues<string>("default_scopes", provider_summary.defaultScopes);
     writer.writeStringValue("description", provider_summary.description);
     writer.writeStringValue("display_name", provider_summary.displayName);
     writer.writeStringValue("name", provider_summary.name);
+    writer.writeCollectionOfPrimitiveValues<string>("oauth_client_setup_steps", provider_summary.oauthClientSetupSteps);
     writer.writeStringValue("oauth_client_setup_url", provider_summary.oauthClientSetupUrl);
     writer.writeStringValue("oauth_redirect_url", provider_summary.oauthRedirectUrl);
     writer.writeCollectionOfPrimitiveValues<string>("scopes", provider_summary.scopes);
+    writer.writeCollectionOfObjectValues<Provider_scope>("scope_tools", provider_summary.scopeTools, serializeProvider_scope);
+    writer.writeBooleanValue("vpc_connections", provider_summary.vpcConnections);
     writer.writeAdditionalData(provider_summary.additionalData);
 }
 /**
@@ -81290,6 +83514,7 @@ export function serializeResync_mcp_server_response(writer: SerializationWriter,
     writer.writeObjectValue<Connection_authorization>("authorization", resync_mcp_server_response.authorization, serializeConnection_authorization);
     writer.writeObjectValue<Mcp_server>("mcpServer", resync_mcp_server_response.mcpServer, serializeMcp_server);
     writer.writeBooleanValue("pending", resync_mcp_server_response.pending);
+    writer.writeStringValue("reconnect_connection_id", resync_mcp_server_response.reconnectConnectionId);
     writer.writeCollectionOfObjectValues<Mcp_server_tool>("tools", resync_mcp_server_response.tools, serializeMcp_server_tool);
     writer.writeAdditionalData(resync_mcp_server_response.additionalData);
 }
@@ -81437,6 +83662,197 @@ export function serializeSandbox(writer: SerializationWriter, sandbox: Partial<S
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent(writer: SerializationWriter, sandbox_agent: Partial<Sandbox_agent> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_framework>("framework", sandbox_agent.framework, serializeSandbox_agent_framework);
+    writer.writeStringValue("harness", sandbox_agent.harness);
+    writer.writeObjectValue<Sandbox_agent_inputs>("inputs", sandbox_agent.inputs, serializeSandbox_agent_inputs);
+    writer.writeStringValue("model", sandbox_agent.model);
+    writer.writeStringValue("openai_session_id", sandbox_agent.openaiSessionId);
+    writer.writeObjectValue<Sandbox_agent_permissions>("permissions", sandbox_agent.permissions, serializeSandbox_agent_permissions);
+    writer.writeObjectValue<Sandbox_agent_runtime_config>("runtime_config", sandbox_agent.runtimeConfig, serializeSandbox_agent_runtime_config);
+    writer.writeObjectValue<Sandbox_agent_secrets>("secrets", sandbox_agent.secrets, serializeSandbox_agent_secrets);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_skill>("skills", sandbox_agent.skills, serializeSandbox_agent_skill);
+    writer.writeStringValue("system_prompt", sandbox_agent.systemPrompt);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_tool>("tools", sandbox_agent.tools, serializeSandbox_agent_tool);
+    writer.writeAdditionalData(sandbox_agent.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_framework The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_framework(writer: SerializationWriter, sandbox_agent_framework: Partial<Sandbox_agent_framework> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_framework || isSerializingDerivedType) { return; }
+    writer.writeStringValue("object", sandbox_agent_framework.object);
+    writer.writeStringValue("repo", sandbox_agent_framework.repo);
+    writer.writeStringValue("repo_sha", sandbox_agent_framework.repoSha);
+    writer.writeStringValue("subdir", sandbox_agent_framework.subdir);
+    writer.writeAdditionalData(sandbox_agent_framework.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs(writer: SerializationWriter, sandbox_agent_inputs: Partial<Sandbox_agent_inputs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_inputs_defaults>("defaults", sandbox_agent_inputs.defaults, serializeSandbox_agent_inputs_defaults);
+    writer.writeStringValue("prompt_key", sandbox_agent_inputs.promptKey);
+    writer.writeObjectValue<Sandbox_agent_inputs_schema>("schema", sandbox_agent_inputs.schema, serializeSandbox_agent_inputs_schema);
+    writer.writeAdditionalData(sandbox_agent_inputs.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs_defaults The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs_defaults(writer: SerializationWriter, sandbox_agent_inputs_defaults: Partial<Sandbox_agent_inputs_defaults> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs_defaults || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_inputs_defaults.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_inputs_schema The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_inputs_schema(writer: SerializationWriter, sandbox_agent_inputs_schema: Partial<Sandbox_agent_inputs_schema> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_inputs_schema || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_inputs_schema.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permission_rule The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permission_rule(writer: SerializationWriter, sandbox_agent_permission_rule: Partial<Sandbox_agent_permission_rule> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permission_rule || isSerializingDerivedType) { return; }
+    writer.writeStringValue("action", sandbox_agent_permission_rule.action);
+    writer.writeStringValue("enforcement", sandbox_agent_permission_rule.enforcement);
+    writer.writeObjectValue<Sandbox_agent_permission_rule_match>("match", sandbox_agent_permission_rule.match, serializeSandbox_agent_permission_rule_match);
+    writer.writeStringValue("tool", sandbox_agent_permission_rule.tool);
+    writer.writeAdditionalData(sandbox_agent_permission_rule.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permission_rule_match The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permission_rule_match(writer: SerializationWriter, sandbox_agent_permission_rule_match: Partial<Sandbox_agent_permission_rule_match> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permission_rule_match || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_permission_rule_match.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_permissions The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_permissions(writer: SerializationWriter, sandbox_agent_permissions: Partial<Sandbox_agent_permissions> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_permissions || isSerializingDerivedType) { return; }
+    writer.writeStringValue("default", sandbox_agent_permissions.defaultEscaped);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_permission_rule>("rules", sandbox_agent_permissions.rules, serializeSandbox_agent_permission_rule);
+    writer.writeAdditionalData(sandbox_agent_permissions.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_runtime_config The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_runtime_config(writer: SerializationWriter, sandbox_agent_runtime_config: Partial<Sandbox_agent_runtime_config> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_runtime_config || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_runtime_config.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_secrets The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_secrets(writer: SerializationWriter, sandbox_agent_secrets: Partial<Sandbox_agent_secrets> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_secrets || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_secrets.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_skill The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_skill(writer: SerializationWriter, sandbox_agent_skill: Partial<Sandbox_agent_skill> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_skill || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<string>("allowed_tools", sandbox_agent_skill.allowedTools);
+    writer.writeStringValue("description", sandbox_agent_skill.description);
+    writer.writeStringValue("instructions", sandbox_agent_skill.instructions);
+    writer.writeStringValue("license", sandbox_agent_skill.license);
+    writer.writeObjectValue<Sandbox_agent_skill_metadata>("metadata", sandbox_agent_skill.metadata, serializeSandbox_agent_skill_metadata);
+    writer.writeStringValue("name", sandbox_agent_skill.name);
+    writer.writeAdditionalData(sandbox_agent_skill.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_skill_metadata The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_skill_metadata(writer: SerializationWriter, sandbox_agent_skill_metadata: Partial<Sandbox_agent_skill_metadata> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_skill_metadata || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_skill_metadata.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_tool The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_tool(writer: SerializationWriter, sandbox_agent_tool: Partial<Sandbox_agent_tool> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_tool || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent_tool_auth>("auth", sandbox_agent_tool.auth, serializeSandbox_agent_tool_auth);
+    writer.writeStringValue("name", sandbox_agent_tool.name);
+    writer.writeCollectionOfPrimitiveValues<string>("preload_tools", sandbox_agent_tool.preloadTools);
+    writer.writeCollectionOfPrimitiveValues<string>("tools", sandbox_agent_tool.tools);
+    writer.writeStringValue("url", sandbox_agent_tool.url);
+    writer.writeAdditionalData(sandbox_agent_tool.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_tool_auth The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_tool_auth(writer: SerializationWriter, sandbox_agent_tool_auth: Partial<Sandbox_agent_tool_auth> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_tool_auth || isSerializingDerivedType) { return; }
+    writer.writeStringValue("header", sandbox_agent_tool_auth.header);
+    writer.writeStringValue("secret", sandbox_agent_tool_auth.secret);
+    writer.writeAdditionalData(sandbox_agent_tool_auth.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_command The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -81560,9 +83976,12 @@ export function serializeSandbox_command_stdin(writer: SerializationWriter, sand
 // @ts-ignore
 export function serializeSandbox_create(writer: SerializationWriter, sandbox_create: Partial<Sandbox_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sandbox_create || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Sandbox_agent>("agent", sandbox_create.agent, serializeSandbox_agent);
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
     writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
+    writer.writeNumberValue("max_timeout_seconds", sandbox_create.maxTimeoutSeconds);
+    writer.writeCollectionOfObjectValues<Sandbox_mount>("mounts", sandbox_create.mounts, serializeSandbox_mount);
     writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
     writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
@@ -81653,6 +84072,17 @@ export function serializeSandbox_exec_resize(writer: SerializationWriter, sandbo
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_exec_session The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_exec_session(writer: SerializationWriter, sandbox_exec_session: Partial<Sandbox_exec_session> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_exec_session || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_exec_session.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_exec_start The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -81661,6 +84091,7 @@ export function serializeSandbox_exec_start(writer: SerializationWriter, sandbox
     if (!sandbox_exec_start || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<string>("argv", sandbox_exec_start.argv);
     writer.writeObjectValue<Sandbox_exec_start_env_vars>("env_vars", sandbox_exec_start.envVars, serializeSandbox_exec_start_env_vars);
+    writer.writeBooleanValue("keep_alive", sandbox_exec_start.keepAlive);
     writer.writeBooleanValue("keep_stdin_open", sandbox_exec_start.keepStdinOpen);
     writer.writeObjectValue<Sandbox_exec_pty>("pty", sandbox_exec_start.pty, serializeSandbox_exec_pty);
     writer.writeByteArrayValue("stdin", sandbox_exec_start.stdin);
@@ -81754,6 +84185,24 @@ export function serializeSandbox_ingress_url(writer: SerializationWriter, sandbo
     if (!sandbox_ingress_url || isSerializingDerivedType) { return; }
     writer.writeEnumValue<Ingress_url_state2>("state", sandbox_ingress_url.state ?? Ingress_url_state2Object.INGRESS_URL_STATE_UNSPECIFIED);
     writer.writeAdditionalData(sandbox_ingress_url.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_mount The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_mount(writer: SerializationWriter, sandbox_mount: Partial<Sandbox_mount> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_mount || isSerializingDerivedType) { return; }
+    writer.writeStringValue("access_key", sandbox_mount.accessKey);
+    writer.writeStringValue("bucket", sandbox_mount.bucket);
+    writer.writeStringValue("endpoint", sandbox_mount.endpoint);
+    writer.writeStringValue("path", sandbox_mount.path);
+    writer.writeStringValue("prefix", sandbox_mount.prefix);
+    writer.writeBooleanValue("read_only", sandbox_mount.readOnly);
+    writer.writeStringValue("secret_key", sandbox_mount.secretKey);
+    writer.writeAdditionalData(sandbox_mount.additionalData);
 }
 /**
  * Serializes information the current object
@@ -81873,6 +84322,18 @@ export function serializeSandbox_template_spec(writer: SerializationWriter, sand
     writer.writeStringValue("base_template", sandbox_template_spec.baseTemplate);
     writer.writeObjectValue<Sandbox_template_image_source>("image", sandbox_template_spec.image, serializeSandbox_template_image_source);
     writer.writeAdditionalData(sandbox_template_spec.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_update The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_update(writer: SerializationWriter, sandbox_update: Partial<Sandbox_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_update || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("max_timeout_seconds", sandbox_update.maxTimeoutSeconds);
+    writer.writeAdditionalData(sandbox_update.additionalData);
 }
 /**
  * Serializes information the current object
@@ -83763,6 +86224,7 @@ export function serializeTool_outputSchema(writer: SerializationWriter, tool_out
 // @ts-ignore
 export function serializeTool_quotas(writer: SerializationWriter, tool_quotas: Partial<Tool_quotas> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!tool_quotas || isSerializingDerivedType) { return; }
+    writer.writeStringValue("brightdata_web_tools_requests_per_minute", tool_quotas.brightdataWebToolsRequestsPerMinute);
     writer.writeStringValue("native_tool_calls_requests_per_minute", tool_quotas.nativeToolCallsRequestsPerMinute);
     writer.writeStringValue("non_native_tool_calls_requests_per_minute", tool_quotas.nonNativeToolCallsRequestsPerMinute);
     writer.writeStringValue("web_fetch_requests_per_minute", tool_quotas.webFetchRequestsPerMinute);
@@ -84031,6 +86493,7 @@ export function serializeToolkit(writer: SerializationWriter, toolkit: Partial<T
     writer.writeStringValue("id", toolkit.id);
     writer.writeStringValue("name", toolkit.name);
     writer.writeStringValue("provider_kind", toolkit.providerKind);
+    writer.writeNumberValue("tool_count", toolkit.toolCount);
     writer.writeAdditionalData(toolkit.additionalData);
 }
 /**
@@ -84436,6 +86899,20 @@ export function serializeTrigger_output_write(writer: SerializationWriter, trigg
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Update_connection_response The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeUpdate_connection_response(writer: SerializationWriter, update_connection_response: Partial<Update_connection_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!update_connection_response || isSerializingDerivedType) { return; }
+    writer.writeDateValue("checked_at", update_connection_response.checkedAt);
+    writer.writeObjectValue<Connection>("connection", update_connection_response.connection, serializeConnection);
+    writer.writeEnumValue<Update_connection_response_token_health>("token_health", update_connection_response.tokenHealth);
+    writer.writeAdditionalData(update_connection_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Update_endpoint The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -84502,6 +86979,19 @@ export function serializeUpdate_trigger_request(writer: SerializationWriter, upd
     writer.writeStringValue("session_template", update_trigger_request.sessionTemplate);
     writer.writeEnumValue<Trigger_status>("status", update_trigger_request.status);
     writer.writeAdditionalData(update_trigger_request.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Upsert_mcp_server_openapi_response The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeUpsert_mcp_server_openapi_response(writer: SerializationWriter, upsert_mcp_server_openapi_response: Partial<Upsert_mcp_server_openapi_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!upsert_mcp_server_openapi_response || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Mcp_server>("mcpServer", upsert_mcp_server_openapi_response.mcpServer, serializeMcp_server);
+    writer.writeCollectionOfObjectValues<Mcp_server_tool>("tools", upsert_mcp_server_openapi_response.tools, serializeMcp_server_tool);
+    writer.writeAdditionalData(upsert_mcp_server_openapi_response.additionalData);
 }
 /**
  * Serializes information the current object
@@ -85865,6 +88355,10 @@ export interface Session extends AdditionalDataHolder, Parsable {
      * Omitted when no explicit customer Insights choice was stored.
      */
     insights?: Session_insights | null;
+    /**
+     * MCP URL for connecting to this session.
+     */
+    mcpUrl?: string | null;
     /**
      * The required human-readable session name.
      */
@@ -87637,7 +90131,7 @@ export interface Tool_definition extends AdditionalDataHolder, Parsable {
      */
     outputSchema?: Tool_definition_outputSchema | null;
     /**
-     * Classifies the provider: native, `managed_api`, `customer_mcp`, sandbox, or `byo_mcp` (one of your team's MCP servers).
+     * Classifies the provider: `native`, `managed_api`, `customer_mcp`, `sandbox`, or `byo_mcp` (one of your team's MCP servers).
      */
     providerKind?: string | null;
     /**
@@ -87719,6 +90213,10 @@ export interface Tool_outputSchema extends AdditionalDataHolder, Parsable {
  * Per-minute call limits by category.
  */
 export interface Tool_quotas extends AdditionalDataHolder, Parsable {
+    /**
+     * Calls per minute to Bright Data web tools.
+     */
+    brightdataWebToolsRequestsPerMinute?: string | null;
     /**
      * Calls per minute to DigitalOcean tools.
      */
@@ -87944,7 +90442,7 @@ export interface Toolbelt_create extends AdditionalDataHolder, Parsable {
      */
     displayName?: string | null;
     /**
-     * Toolbelt name, unique among your team's active toolbelts. Must match `^`[a-z]``[a-z0-9_-]`{0,63}$`; `search` is reserved.
+     * Toolbelt name, unique among your team's active toolbelts. Must match `^[a-z][a-z0-9_-]{0,63}$`; `search` is reserved.
      */
     name?: string | null;
     /**
@@ -88130,9 +90628,13 @@ export interface Toolkit extends AdditionalDataHolder, Parsable {
      */
     name?: string | null;
     /**
-     * Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team's MCP servers). It is the same value as PublicToolDefinition.provider_kind for the provider's tools.
+     * Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team's MCP servers). Matches `providerKind` on the provider's tools.
      */
     providerKind?: string | null;
+    /**
+     * Number of released tools offered by this provider.
+     */
+    toolCount?: number | null;
 }
 /**
  * Omitted when the request omitted tools (all tools). A present selection with no references represents tools: [].
@@ -88652,6 +91154,24 @@ export interface Trigger_output_write extends AdditionalDataHolder, Parsable {
 }
 export type Trigger_session_mode = (typeof Trigger_session_modeObject)[keyof typeof Trigger_session_modeObject];
 export type Trigger_status = (typeof Trigger_statusObject)[keyof typeof Trigger_statusObject];
+/**
+ * Returns the updated connection and optional status check result.
+ */
+export interface Update_connection_response extends AdditionalDataHolder, Parsable {
+    /**
+     * When the status check completed.
+     */
+    checkedAt?: Date | null;
+    /**
+     * The connection after the update or health check.
+     */
+    connection?: Connection | null;
+    /**
+     * Token health after a `status` check.
+     */
+    tokenHealth?: Update_connection_response_token_health | null;
+}
+export type Update_connection_response_token_health = (typeof Update_connection_response_token_healthObject)[keyof typeof Update_connection_response_token_healthObject];
 export interface Update_endpoint extends AdditionalDataHolder, Parsable {
     /**
      * The ID of a DigitalOcean managed TLS certificate used for SSL when a custom subdomain is provided.
@@ -88724,6 +91244,19 @@ export interface Update_trigger_request extends AdditionalDataHolder, Parsable {
      * Trigger lifecycle state. Soft-deleted triggers are never returned (404).
      */
     status?: Trigger_status | null;
+}
+/**
+ * Returns the OpenAPI-sourced MCP server and its discovered tools.
+ */
+export interface Upsert_mcp_server_openapi_response extends AdditionalDataHolder, Parsable {
+    /**
+     * The created or updated MCP server.
+     */
+    mcpServer?: Mcp_server | null;
+    /**
+     * Tools derived from the OpenAPI document, sorted by name.
+     */
+    tools?: Mcp_server_tool[] | null;
 }
 /**
  * One of your team's users, as seen across its sessions and connections.
@@ -91760,12 +94293,20 @@ export const Connection_authorization_statusObject = {
     Requires_authorization: "requires_authorization",
 } as const;
 /**
- * `digitalocean_oauth`, `private_oauth`, or `team_api_key`.
+ * `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`.
  */
 export const Connection_credential_kindObject = {
     Digitalocean_oauth: "digitalocean_oauth",
     Private_oauth: "private_oauth",
     Team_api_key: "team_api_key",
+    None: "none",
+} as const;
+/**
+ * `ready` or `needs_reauth`. Covered tools remain usable.
+ */
+export const Connection_oauth_scope_coverage_statusObject = {
+    Ready: "ready",
+    Needs_reauth: "needs_reauth",
 } as const;
 /**
  * How the value is entered: string, `https_origin`, or enum.
@@ -92124,6 +94665,21 @@ export const Endpoint_policy_rules_actionObject = {
     Deny: "deny",
 } as const;
 /**
+ * Account selection mode for this version (`single` or `multiple`).
+ */
+export const Endpoint_version_connection_selectionObject = {
+    ConnectionSelectionUnspecified: "connectionSelectionUnspecified",
+    Single: "single",
+    Multiple: "multiple",
+} as const;
+/**
+ * Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple connections enabled on your account.
+ */
+export const Endpoint_version_spec_connection_selectionObject = {
+    Single: "single",
+    Multiple: "multiple",
+} as const;
+/**
  * The failure class. Branch on this value rather than on `message`, which may change.
  */
 export const Error_envelope_classObject = {
@@ -92214,6 +94770,17 @@ export const File_entry_typeObject = {
     FILE_ENTRY_TYPE_FILE: "FILE_ENTRY_TYPE_FILE",
     FILE_ENTRY_TYPE_DIRECTORY: "FILE_ENTRY_TYPE_DIRECTORY",
     FILE_ENTRY_TYPE_SYMLINK: "FILE_ENTRY_TYPE_SYMLINK",
+} as const;
+/**
+ * What happened to a path under a watched directory.
+ */
+export const File_event_typeObject = {
+    FILE_EVENT_TYPE_UNSPECIFIED: "FILE_EVENT_TYPE_UNSPECIFIED",
+    FILE_EVENT_TYPE_CREATE: "FILE_EVENT_TYPE_CREATE",
+    FILE_EVENT_TYPE_WRITE: "FILE_EVENT_TYPE_WRITE",
+    FILE_EVENT_TYPE_REMOVE: "FILE_EVENT_TYPE_REMOVE",
+    FILE_EVENT_TYPE_RENAME: "FILE_EVENT_TYPE_RENAME",
+    FILE_EVENT_TYPE_CHMOD: "FILE_EVENT_TYPE_CHMOD",
 } as const;
 /**
  * The action to be taken when traffic matches the rule. This may be one of `allow` or `deny`. For backward compatibility, this field is optional. When not set, it defaults to `allow`.
@@ -92540,6 +95107,7 @@ export const Limit_categoryObject = {
     LIMIT_CATEGORY_WEB_FETCH_REQUESTS_PER_MINUTE: "LIMIT_CATEGORY_WEB_FETCH_REQUESTS_PER_MINUTE",
     LIMIT_CATEGORY_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE: "LIMIT_CATEGORY_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
     LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE: "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
+    LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE: "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE",
 } as const;
 /**
  * Echoes the `source` filter when the request was filtered by source. Omitted when the list was not filtered.
@@ -92685,12 +95253,26 @@ export const Maintenance_policy_dayObject = {
     Sunday: "sunday",
 } as const;
 /**
- * How requests to the server authenticate: none (the default), secret, or connection. With secret, the value from `credentialRef` or `api_key` is sent in the Authorization header, prefixed with "Bearer " unless it already contains a space.
+ * For public servers with `credentialRefSource: none`: `none` (default; per-user connection) or `no_auth` (no connection required).
+ */
+export const Mcp_server_create_access_modeObject = {
+    None: "none",
+    No_auth: "no_auth",
+} as const;
+/**
+ * How requests to the server authenticate: `none` (default), `secret`, or `connection`. With `secret`, `credentialRef` or `api_key` is sent in the Authorization header (prefixed with `Bearer ` unless it already contains a space).
  */
 export const Mcp_server_create_credentialRefSourceObject = {
     None: "none",
     Secret: "secret",
     Connection: "connection",
+} as const;
+/**
+ * `team` (requires team owner role) or `user`. Defaults to `team` for owners and `user` for other members.
+ */
+export const Mcp_server_create_scopeObject = {
+    Team: "team",
+    User: "user",
 } as const;
 /**
  * Optional. `streamable_http`, the default and only accepted value.
@@ -92699,12 +95281,36 @@ export const Mcp_server_create_transportObject = {
     Streamable_http: "streamable_http",
 } as const;
 /**
- * How requests to the server authenticate: none, secret (a key or token sent in the Authorization header), or connection (each user's own OAuth authorization).
+ * How requests to the server authenticate: `none`, `secret` (key or token in Authorization header), `connection` (per-user OAuth), or `user_api_key` (per-user API key on OpenAPI servers).
  */
 export const Mcp_server_credentialRefSourceObject = {
     None: "none",
     Secret: "secret",
     Connection: "connection",
+    User_api_key: "user_api_key",
+} as const;
+/**
+ * How tool calls authenticate: `none` (default), `secret`, `user_api_key`, or `connection` (per-user OAuth). Immutable once scoped.
+ */
+export const Mcp_server_openapi_upsert_credentialRefSourceObject = {
+    None: "none",
+    Secret: "secret",
+    User_api_key: "user_api_key",
+    Connection: "connection",
+} as const;
+/**
+ * `team` (owner role required) or `user`. Immutable on update.
+ */
+export const Mcp_server_openapi_upsert_scopeObject = {
+    Team: "team",
+    User: "user",
+} as const;
+/**
+ * Who can use the server: `team` or `user`.
+ */
+export const Mcp_server_scopeObject = {
+    Team: "team",
+    User: "user",
 } as const;
 /**
  * Outcome of the latest discovery: pending (no discovery has finished yet), ok, failed, or `unsupported_protocol`. It is not reset while a resync runs.
@@ -93807,6 +96413,15 @@ export const Trigger_session_modeObject = {
 export const Trigger_statusObject = {
     Active: "active",
     Paused: "paused",
+} as const;
+/**
+ * Token health after a `status` check.
+ */
+export const Update_connection_response_token_healthObject = {
+    Active: "active",
+    Inactive: "inactive",
+    Unknown: "unknown",
+    Not_checked: "not_checked",
 } as const;
 /**
  * `digitalocean_oauth`, `private_oauth`, or `team_api_key`.

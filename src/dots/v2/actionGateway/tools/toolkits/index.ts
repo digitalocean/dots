@@ -6,12 +6,13 @@ import { createErrorEscapedFromDiscriminatorValue, createList_toolkits_responseF
 // @ts-ignore
 import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
+export type GetSortQueryParameterType = (typeof GetSortQueryParameterTypeObject)[keyof typeof GetSortQueryParameterTypeObject];
 /**
  * Builds and executes requests for operations under /v2/action-gateway/tools/toolkits
  */
 export interface ToolkitsRequestBuilder extends BaseRequestBuilder<ToolkitsRequestBuilder> {
     /**
-     * Returns the providers (toolkits) whose tools your team can use: catalog providers with at least one released tool, plus your team's registered MCP servers.
+     * Returns active catalog providers with at least one released tool plus your team's registered MCP servers. Sorted by display name by default, or use `sort=featured`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<List_toolkits_response>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -19,18 +20,30 @@ export interface ToolkitsRequestBuilder extends BaseRequestBuilder<ToolkitsReque
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<List_toolkits_response | undefined>;
+     get(requestConfiguration?: RequestConfiguration<ToolkitsRequestBuilderGetQueryParameters> | undefined) : Promise<List_toolkits_response | undefined>;
     /**
-     * Returns the providers (toolkits) whose tools your team can use: catalog providers with at least one released tool, plus your team's registered MCP servers.
+     * Returns active catalog providers with at least one released tool plus your team's registered MCP servers. Sorted by display name by default, or use `sort=featured`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
-     toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
+     toGetRequestInformation(requestConfiguration?: RequestConfiguration<ToolkitsRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
+}
+/**
+ * Returns active catalog providers with at least one released tool plus your team's registered MCP servers. Sorted by display name by default, or use `sort=featured`.
+ */
+export interface ToolkitsRequestBuilderGetQueryParameters {
+    /**
+     * Sort order. Omit to sort by display name, or set `featured` to list featured catalog providers first.
+     */
+    sort?: GetSortQueryParameterType;
 }
 /**
  * Uri template for the request builder.
  */
-export const ToolkitsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/tools/toolkits";
+export const ToolkitsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/tools/toolkits{?sort*}";
+export const GetSortQueryParameterTypeObject = {
+    Featured: "featured",
+} as const;
 /**
  * Metadata for all the requests in the request builder.
  */

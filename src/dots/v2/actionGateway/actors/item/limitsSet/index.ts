@@ -11,7 +11,7 @@ import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type Requ
  */
 export interface LimitsSetRequestBuilder extends BaseRequestBuilder<LimitsSetRequestBuilder> {
     /**
-     * Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed your team's current limit for the category (400 otherwise), and 0 blocks every call in the category. The actor does not need to exist yet.
+     * Sets per-minute limit overrides for the listed categories and leaves other categories unchanged. Each limit must not exceed your team's current limit (400 otherwise), and 0 blocks every call in that category. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
      * @param body Sets an actor's overrides.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Empty_response>}
@@ -24,7 +24,7 @@ export interface LimitsSetRequestBuilder extends BaseRequestBuilder<LimitsSetReq
      */
      post(body: Set_actor_limits, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Empty_response | undefined>;
     /**
-     * Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed your team's current limit for the category (400 otherwise), and 0 blocks every call in the category. The actor does not need to exist yet.
+     * Sets per-minute limit overrides for the listed categories and leaves other categories unchanged. Each limit must not exceed your team's current limit (400 otherwise), and 0 blocks every call in that category. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
      * @param body Sets an actor's overrides.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
