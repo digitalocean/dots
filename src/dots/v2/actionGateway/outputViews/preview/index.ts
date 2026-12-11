@@ -12,7 +12,7 @@ import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type Requ
 export interface PreviewRequestBuilder extends BaseRequestBuilder<PreviewRequestBuilder> {
     /**
      * Validates a projection exactly as create does and returns the view it would produce, including `output_schema`, without storing anything. name and description are optional here; name uniqueness and the per-tool-version limit are not checked.
-     * @param body Carries the same fields as CreateOutputViewRequest. name and description are optional here: when present they are validated as on create, so a form can preview before the view is named.
+     * @param body Uses the same fields as creating an output view, except `name` and `description` are optional and validated when provided.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Output_view_response>}
      * @throws {ErrorEscaped} error when the service returns a 400 status code
@@ -25,7 +25,7 @@ export interface PreviewRequestBuilder extends BaseRequestBuilder<PreviewRequest
      post(body: Output_view_preview, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Output_view_response | undefined>;
     /**
      * Validates a projection exactly as create does and returns the view it would produce, including `output_schema`, without storing anything. name and description are optional here; name uniqueness and the per-tool-version limit are not checked.
-     * @param body Carries the same fields as CreateOutputViewRequest. name and description are optional here: when present they are validated as on create, so a form can preview before the view is named.
+     * @param body Uses the same fields as creating an output view, except `name` and `description` are optional and validated when provided.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
