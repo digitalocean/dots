@@ -26629,6 +26629,15 @@ export function createSandbox_templateFromDiscriminatorValue(parseNode: ParseNod
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_update}
+ */
+// @ts-ignore
+export function createSandbox_updateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_update;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox}
  */
 // @ts-ignore
@@ -48426,8 +48435,11 @@ export function deserializeIntoRule_verdict(rule_verdict: Partial<Rule_verdict> 
 // @ts-ignore
 export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "agent": n => { sandbox.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
+        "expires_at": n => { sandbox.expiresAt = n.getDateValue(); },
         "ingress_ports": n => { sandbox.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "max_timeout_seconds": n => { sandbox.maxTimeoutSeconds = n.getNumberValue(); },
         "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
         "size_slug": n => { sandbox.sizeSlug = n.getStringValue(); },
@@ -48736,6 +48748,7 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
         "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "max_timeout_seconds": n => { sandbox_create.maxTimeoutSeconds = n.getNumberValue(); },
         "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "restore_from_snapshot_id": n => { sandbox_create.restoreFromSnapshotId = n.getStringValue(); },
@@ -49061,6 +49074,17 @@ export function deserializeIntoSandbox_template_spec(sandbox_template_spec: Part
     return {
         "base_template": n => { sandbox_template_spec.baseTemplate = n.getStringValue(); },
         "image": n => { sandbox_template_spec.image = n.getObjectValue<Sandbox_template_image_source>(createSandbox_template_image_sourceFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_update The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_update(sandbox_update: Partial<Sandbox_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "max_timeout_seconds": n => { sandbox_update.maxTimeoutSeconds = n.getNumberValue(); },
     }
 }
 /**
@@ -62137,13 +62161,25 @@ export type Rule_verdict_verdict = (typeof Rule_verdict_verdictObject)[keyof typ
  */
 export interface Sandbox extends AdditionalDataHolder, Parsable {
     /**
+     * The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. Sensitive fields (`secrets`, `runtime_config`) are never returned.
+     */
+    agent?: Sandbox_agent | null;
+    /**
      * The time the sandbox was created, in ISO 8601 format.
      */
     createdAt?: Date | null;
     /**
+     * When the sandbox will be automatically deleted, running or paused. Set while state is `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` and `max_timeout_seconds` is configured. Pausing, resuming and rolling back do not move it; only `PATCH /v2/sandboxes/{sandbox_id}` does.
+     */
+    expiresAt?: Date | null;
+    /**
      * Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the sandbox publishes none (for example `openhands`) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.
      */
     ingressPorts?: number[] | null;
+    /**
+     * How long the sandbox may live, in seconds, before it is automatically deleted, if configured at creation. Pausing and resuming do not change it.
+     */
+    maxTimeoutSeconds?: number | null;
     /**
      * The snapshot the sandbox was started from, if any.
      */
@@ -62531,6 +62567,10 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      * Optional. Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list replaces them. At most 5, each 1024–65535, no duplicates. Ports the platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119, 18000, 49983, 50051) are refused. Fixed for the life of the sandbox. The `openhands` template publishes none.
      */
     ingressPorts?: number[] | null;
+    /**
+     * Optional lifetime of the sandbox in seconds (between 60 and 86400, for example 3600), counted from when it becomes ready. When reached, the sandbox is automatically deleted, whether it is running or paused. Traffic, pausing, resuming and rolling back do not extend it; `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does, on a running or paused sandbox. A forked sandbox gets its own `max_timeout_seconds` lifetime, counted from when it becomes ready. When omitted, no max-timeout applies.
+     */
+    maxTimeoutSeconds?: number | null;
     /**
      * Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id` or `agent`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.
      */
@@ -62977,6 +63017,15 @@ export interface Sandbox_template_spec extends AdditionalDataHolder, Parsable {
     image?: Sandbox_template_image_source | null;
 }
 export type Sandbox_template_status = (typeof Sandbox_template_statusObject)[keyof typeof Sandbox_template_statusObject];
+/**
+ * Mutable fields accepted by `PATCH /v2/sandboxes/{sandbox_id}`. Every field is optional. The request is rejected when no field is set.
+ */
+export interface Sandbox_update extends AdditionalDataHolder, Parsable {
+    /**
+     * New lifetime in seconds for a running or paused durable sandbox (between 60 and 86400, for example 3600). When set, resets `expires_at` to now + `max_timeout_seconds`. When omitted, the current timeout is left unchanged.
+     */
+    maxTimeoutSeconds?: number | null;
+}
 export interface Scan extends AdditionalDataHolder, Parsable {
     /**
      * When scan was created.
@@ -82906,6 +82955,7 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     writer.writeBooleanValue("allow_internet_access", sandbox_create.allowInternetAccess);
     writer.writeObjectValue<Sandbox_create_env_vars>("env_vars", sandbox_create.envVars, serializeSandbox_create_env_vars);
     writer.writeCollectionOfPrimitiveValues<number>("ingress_ports", sandbox_create.ingressPorts);
+    writer.writeNumberValue("max_timeout_seconds", sandbox_create.maxTimeoutSeconds);
     writer.writeCollectionOfObjectValues<Sandbox_mount>("mounts", sandbox_create.mounts, serializeSandbox_mount);
     writer.writeObjectValue<Sandbox_network>("network", sandbox_create.network, serializeSandbox_network);
     writer.writeStringValue("restore_from_snapshot_id", sandbox_create.restoreFromSnapshotId);
@@ -83247,6 +83297,18 @@ export function serializeSandbox_template_spec(writer: SerializationWriter, sand
     writer.writeStringValue("base_template", sandbox_template_spec.baseTemplate);
     writer.writeObjectValue<Sandbox_template_image_source>("image", sandbox_template_spec.image, serializeSandbox_template_image_source);
     writer.writeAdditionalData(sandbox_template_spec.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_update The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_update(writer: SerializationWriter, sandbox_update: Partial<Sandbox_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_update || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("max_timeout_seconds", sandbox_update.maxTimeoutSeconds);
+    writer.writeAdditionalData(sandbox_update.additionalData);
 }
 /**
  * Serializes information the current object

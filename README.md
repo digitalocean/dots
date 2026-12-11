@@ -256,12 +256,13 @@ await sandbox.kill();
 
 #### Finding existing sandboxes
 ```typescript
-const again = await Sandbox.get(sandboxId);       // fetch by id
-const ready = await Sandbox.connect(sandboxId);   // fetch, and resume it if it is paused
+const again = await Sandbox.get(sandboxId);       // fetch by id: an AgentSandbox if it has an agent, else a Sandbox
+const ready = await Sandbox.connect(sandboxId);   // fetch, and resume it if it is paused (same two kinds)
 
 // list() walks every page; filter by state if you like
 for await (const sb of Sandbox.list({ state: "SANDBOX_STATE_RUNNING" })) {
-    console.log(sb.sandboxId, sb.template, sb.info.sizeSlug);
+    // Each item is an AgentSandbox when the record has an `agent`, else a bare Sandbox.
+    console.log(sb.kind, sb.sandboxId, sb.template, sb.info.sizeSlug, sb.info.agent?.harness);
 }
 
 // or one page at a time
@@ -444,9 +445,8 @@ A stream that ends without an exit event throws `SandboxError`. Options are chec
 | --- | --- | --- |
 | `Sandbox.create()` | `POST /v2/sandboxes` | `Sandbox` (`kind: "sandbox"`, has `sandboxId`) |
 | `Sandbox.create({ agent })` or `Sandbox.create({ manifest })` | `POST /v2/sandboxes` with `agent` | `AgentSandbox` (`kind: "session"`, has `sessionId`, which equals `sandboxId`) |
-| `Sandbox.get(id)`, `Sandbox.connect(id)` | sandbox API | `Sandbox` |
-| `Sandbox.list()` | `GET /v2/sandboxes` | every sandbox, agent sandboxes included (no agent marker). Use `getSession(id)` to wrap one as an `AgentSandbox` |
-| `Sandbox.get(id, { kind: "session" })`, `Sandbox.getSession(id)` | `GET /v2/sandboxes/{id}` | `AgentSandbox` |
+| `Sandbox.get(id)`, `Sandbox.connect(id)` | `GET /v2/sandboxes/{id}` | `AgentSandbox` when the record has an `agent`, else `Sandbox`. Built from the response: no extra request |
+| `Sandbox.list()` | `GET /v2/sandboxes` | each item is an `AgentSandbox` when its record has an `agent`, else a `Sandbox` (check `kind`) |
 
 ```typescript
 import { readFileSync } from "node:fs";
@@ -473,11 +473,11 @@ const snapshot = await box.createSnapshot();       // for rollback only: an agen
 | Call | Route | Notes |
 | --- | --- | --- |
 | `box.exec`, `execStream`, `files`, `commands`, `processes`, `spawn`, `getInfo()`, `isRunning()`, `waitUntilRunning()`, `pause()`, `resume()`, `createSnapshot()`, `rollback()`, `fork()`, `expose()`, `getMetrics()`, `shell()`, `kill()`, `delete()` | `/v2/sandboxes/{id}/...` | the bare sandbox calls, with env, stdin and streaming. `exec` runs as root like a bare sandbox: wrap a command in `runuser -u agent --` when the agent must write its files. `fork()` returns agent sandboxes. `kill()` deletes the sandbox, which ends its agent session |
-| `box.agent.run`, `send`, `events`, `history`, `cancel`, `approve`, `reject`, `defer`, `onApproval`, `resolveApproval` | `/v2/sandboxes/{id}/agent/{runs,events,approvals/{id},cancel}` | the agent. `run` posts `runs`, follows `events` for that run and answers approvals. `history` is `events?replay_only=true`. `events` is an SSE stream: at-least-once, de-duplicated by event id, keepalives ignored. Errors come back as sandbox errors. `box.agent()` with no arguments is the same handle. On a sandbox created without an agent these calls fail with a 404 `session not found` |
+| `box.agent.run`, `send`, `events`, `history`, `cancel`, `approve`, `reject`, `defer`, `onApproval`, `resolveApproval` | `/v2/sandboxes/{id}/agent/{runs,events,approvals/{id},cancel}` | the agent. `run` posts `runs`, follows `events` for that run and answers approvals. `history` is `events?replay_only=true`. `events` is an SSE stream: at-least-once, de-duplicated by event id, keepalives ignored. Errors come back as sandbox errors. `box.agent()` with no arguments is the same handle. On a bare `Sandbox` these calls reject with `UnsupportedError` |
 | `box.trigger`, `box.getTrigger()` | Harness API (mem1 host) | there is no sandbox API for triggers. The trigger binds the session id, which is the sandbox id. `pause: true` pauses the sandbox first |
 | `box.sessionId`, `box.sandboxId`, `box.status`, `box.state`, `box.template`, `box.info` | none | `sessionId` equals `sandboxId`. `status` is the sandbox state as last read, such as `SANDBOX_STATE_RUNNING` |
 
-- **`kind` on `get` and `list`:** `kind` is `"sandbox"` by default. `{ kind: "session" }` returns the same sandbox as an `AgentSandbox` (`getSession`), `list` takes `state`, `limit` and `nextToken`; `list({ kind: "session" })`, `status` and `search` throw `UnsupportedError`.
+- **Agent on `get`, `connect` and `list`:** the kind comes from the response's `agent` (check `box.kind`). `info.agent` describes the agent (`harness`, `model`, `permissions`, `framework`, `inputs`, `openaiSessionId`, `systemPrompt`, `skills`, `tools`; never secrets). `list` takes `state`, `limit` and `nextToken`; `status` and `search` throw `UnsupportedError`.
 - **Create options:** `new Agent(harness, options)` (or the plain object `{ harness, ...options }`) takes `harness` (required), `model`, `env` (the sandbox's `envVars`), `secrets` and `permissions`. Beside `agent`, the sandbox options `template`, `size`, `envVars`, `network`, `workspaceId`, `ingressPorts`, `egress`, `secrets`, `image`, `allowInternetAccess`, `idempotencyKey`, `wait` and `timeoutMs` work as on a bare sandbox; `restoreFromSnapshotId` and `mounts` are refused. `name` and `manageModelAccessKey` throw `UnsupportedError` (the sandbox API has neither). A `manifest` is split into the `agent` object and the create fields (`template`, `size_slug`, `env` as `env_vars`, `egress` or `network`, `workspace_id`, `ingress_ports`); a manifest key with no home in the create body throws `UnsupportedError` naming it, and sandbox options next to a `manifest` are refused. YAML text is parsed with the `yaml` package. `agent` and `manifest` are alternatives, and an agent that is `sandbox` or `none` is refused. For a bare sandbox call `Sandbox.create()`.
 - **Bare sandbox:** it has no `agent`. `sandbox.agent` does not throw, but every call on it (`sandbox.agent.run()`) returns a promise that rejects with `UnsupportedError`. It has no `send`, `run` or `events` either (`TypeError` in plain JavaScript or a REPL, with no request sent).
 - **Cleanup:** `await using` deletes the sandbox at the end of a scope. `box.kill()` does the same, and resolves `false` if the sandbox is already gone. The saved agent config does not leak: the platform removes it with the sandbox.

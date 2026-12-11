@@ -141,16 +141,20 @@ export {
     type AgentOptions,
     type AgentSandboxCreateOptions,
     type SandboxCreateOptions,
-    type SandboxGetOptions,
-    type SandboxKind,
     type SandboxNetwork,
     type SandboxMount,
     type ForkResult,
     type SandboxListOptions,
     type SandboxTriggerOptions,
-    type SessionGetOptions,
     type WaitOptions,
 } from "./sandbox.js";
 export type { ShellOptions } from "./shell.js";
-export type { SandboxInfo, SandboxState } from "./types.js";
+export type {
+    SandboxAgentInfo,
+    SandboxAgentPermissionRule,
+    SandboxAgentSkill,
+    SandboxAgentTool,
+    SandboxInfo,
+    SandboxState,
+} from "./types.js";
 export { Sandbox as default } from "./sandbox.js";

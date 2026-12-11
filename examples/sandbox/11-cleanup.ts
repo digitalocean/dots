@@ -18,7 +18,8 @@ if (!Number.isFinite(maxAgeHours) || maxAgeHours < 0) throw new Error("MAX_AGE_H
 const reallyDelete = process.env.DELETE === "1";
 const cutoff = Date.now() - maxAgeHours * 3_600_000;
 
-// 2. Walk every sandbox. Skip the ones newer than the limit, print the rest.
+// 2. Walk every sandbox, bare or with an agent (an AgentSandbox: `sbx.kind === "session"`). Both have `kill()`.
+//    Skip the ones newer than the limit, print the rest.
 let old = 0;
 let deleted = 0;
 for await (const sbx of Sandbox.list()) {
@@ -26,7 +27,7 @@ for await (const sbx of Sandbox.list()) {
     if (!created || created.getTime() > cutoff) continue;
     old++;
     const ageHours = ((Date.now() - created.getTime()) / 3_600_000).toFixed(1);
-    console.log(`${sbx.sandboxId}  ${sbx.state}  ${ageHours} h old`);
+    console.log(`${sbx.sandboxId}  ${sbx.kind === "session" ? `agent ${sbx.info.agent?.harness}` : "bare"}  ${sbx.state}  ${ageHours} h old`);
 
     // 3. Delete it only when DELETE=1.
     if (reallyDelete && (await sbx.kill())) deleted++;

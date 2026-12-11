@@ -5,10 +5,8 @@ import {
     Sandbox,
     type AgentSandboxCreateOptions,
     type SandboxCreateOptions,
-    type SandboxGetOptions,
     type SandboxListOptions,
     type SandboxTriggerOptions,
-    type SessionGetOptions,
     type SandboxPaginator,
 } from "./sandbox.js";
 import type { CronSchedule, WebhookSchedule, WebhookTriggerResult } from "./triggers.js";
@@ -30,12 +28,10 @@ export class SandboxClient {
     readonly Sandbox: {
         create(opts?: SandboxCreateOptions): Promise<Sandbox>;
         create(opts: AgentSandboxCreateOptions): Promise<AgentSandbox>;
-        getSession(sessionId: string, opts?: ClientOptions): Promise<AgentSandbox>;
         trigger(opts: SandboxTriggerOptions & CronSchedule): Promise<TriggerHandle>;
         trigger(opts: SandboxTriggerOptions & WebhookSchedule): Promise<WebhookTriggerResult>;
-        get(sandboxId: string, opts?: SandboxGetOptions): Promise<Sandbox>;
-        get(sessionId: string, opts: SessionGetOptions): Promise<AgentSandbox>;
-        connect(sandboxId: string, opts?: ClientOptions): Promise<Sandbox>;
+        get(sandboxId: string, opts?: ClientOptions): Promise<Sandbox | AgentSandbox>;
+        connect(sandboxId: string, opts?: ClientOptions): Promise<Sandbox | AgentSandbox>;
         list(opts?: SandboxListOptions): SandboxPaginator;
         kill(sandboxId: string, opts?: ClientOptions): Promise<boolean>;
         pause(sandboxId: string, opts?: ClientOptions): Promise<SandboxInfo>;
@@ -67,11 +63,9 @@ export class SandboxClient {
         this.Sandbox = {
             create: ((o?: SandboxCreateOptions | AgentSandboxCreateOptions) =>
                 Sandbox.create({ ...opts, ...o } as never)) as SandboxClient["Sandbox"]["create"],
-            getSession: (id, o) => Sandbox.getSession(id, { ...opts, ...o }),
             trigger: ((o: SandboxTriggerOptions & (CronSchedule | WebhookSchedule)) =>
                 Sandbox.trigger({ ...opts, ...o } as never)) as SandboxClient["Sandbox"]["trigger"],
-            get: ((id: string, o?: SandboxGetOptions | SessionGetOptions) =>
-                Sandbox.get(id, { ...opts, ...o } as never)) as SandboxClient["Sandbox"]["get"],
+            get: (id, o) => Sandbox.get(id, { ...opts, ...o }),
             connect: (id, o) => Sandbox.connect(id, { ...opts, ...o }),
             list: ((o?: SandboxListOptions) =>
                 Sandbox.list({ ...opts, ...o } as never)) as SandboxClient["Sandbox"]["list"],

@@ -55,6 +55,12 @@ import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 /** The private `Sandbox` constructor, for the paginator in this module. */
 type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
 
+/** An {@link AgentSandbox} around the bare sandbox when the record has an `agent`, else the bare `Sandbox`. No request. */
+function wrap(conn: Connection, info: SandboxInfo): Sandbox | AgentSandbox {
+    const sandbox = new (Sandbox as unknown as SandboxConstructor)(conn, info);
+    return info.agent ? new AgentSandbox(sandbox, conn) : sandbox;
+}
+
 export type { GetMetricsOptions, Metric };
 
 /** Template used when `template` is omitted. */
@@ -149,22 +155,7 @@ export interface SandboxNetwork {
     subnetUuid?: string;
 }
 
-/** What a `get` or `list` call returns. `"sandbox"` (the default) is a bare `Sandbox`, `"session"` an {@link AgentSandbox}. */
-export type SandboxKind = "sandbox" | "session";
-
-/** `Sandbox.get(id)`: a bare sandbox, through the sandbox API. */
-export interface SandboxGetOptions extends ClientOptions {
-    kind?: "sandbox";
-}
-
-/** `Sandbox.get(id, { kind: "session" })`: the sandbox as an {@link AgentSandbox}, through the sandbox API. */
-export interface SessionGetOptions extends ClientOptions {
-    kind: "session";
-}
-
 export interface SandboxListOptions extends ClientOptions {
-    /** Only `"sandbox"`: the list holds every sandbox, agent sandboxes included. `"session"` throws {@link UnsupportedError}. */
-    kind?: "sandbox";
     /** Return only sandboxes in this state. */
     state?: SandboxState;
     /** Page size. */
@@ -246,14 +237,7 @@ export type AgentSandboxCreateOptions =
 const SANDBOX_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars", "network", "workspaceId", "ingressPorts", "idempotencyKey", "image", "environment", "egress", "secrets"];
 const CREATE_KEYS = [...SANDBOX_ONLY_KEYS, "restoreFromSnapshotId", "mounts"];
 const AGENT_CREATE_KEYS = ["agent", "manifest", "wait", "timeoutMs", ...CREATE_KEYS];
-const LIST_KEYS = ["kind", "state", "limit", "nextToken"];
-const KINDS = new Set<string>(["sandbox", "session"]);
-
-function checkKind(kind: unknown, where: string): void {
-    if (kind !== undefined && !KINDS.has(String(kind))) {
-        throw new SandboxError(`${where}: \`kind\` must be "sandbox" or "session"`);
-    }
-}
+const LIST_KEYS = ["state", "limit", "nextToken"];
 const GET_METRICS_KEYS = ["start", "end", "step"];
 
 export class Sandbox {
@@ -394,24 +378,12 @@ export class Sandbox {
     }
 
     /**
-     * Fetches a sandbox by id through the sandbox API and returns a bare `Sandbox`. With `{ kind: "session" }` it
-     * returns the same sandbox as an {@link AgentSandbox}, whose `agent` calls work when it was created with an agent
-     * (the sandbox id is the session id). Without one, `box.agent` calls fail with a 404 `session not found`.
+     * Fetches a sandbox by id (one request). Returns an {@link AgentSandbox} when the record has an `agent`, and a
+     * bare `Sandbox` otherwise: check `kind`.
      */
-    static async get(sandboxId: string, opts?: SandboxGetOptions): Promise<Sandbox>;
-    static async get(sessionId: string, opts: SessionGetOptions): Promise<AgentSandbox>;
-    static async get(id: string, opts: SandboxGetOptions | SessionGetOptions = {}): Promise<Sandbox | AgentSandbox> {
-        checkKind(opts.kind, "Sandbox.get");
-        if (opts.kind === "session") return Sandbox.getSession(id, opts);
+    static async get(id: string, opts: ClientOptions = {}): Promise<Sandbox | AgentSandbox> {
         const conn = connect(opts);
-        return new Sandbox(conn, await fetchInfo(conn.client, id));
-    }
-
-    /** Fetches the sandbox of an agent session by id (the session id is the sandbox id). Returns an {@link AgentSandbox}. */
-    static async getSession(sessionId: string, opts: ClientOptions & { kind?: "session" } = {}): Promise<AgentSandbox> {
-        if (!sessionId?.trim()) throw new SandboxError("`sessionId` is required");
-        const conn = connect(opts);
-        return new AgentSandbox(new (Sandbox as unknown as SandboxConstructor)(conn, await fetchInfo(conn.client, sessionId)), conn);
+        return wrap(conn, await fetchInfo(conn.client, id));
     }
 
     /**
@@ -446,27 +418,25 @@ export class Sandbox {
         return createTrigger(connect(opts), { manifest }, request as never);
     }
 
-    /** Fetches a sandbox by id and resumes it if it is paused. */
-    static async connect(sandboxId: string, opts: ClientOptions = {}): Promise<Sandbox> {
+    /** Fetches a sandbox by id and resumes it if it is paused. Returns an {@link AgentSandbox} when the record has an `agent`. */
+    static async connect(sandboxId: string, opts: ClientOptions = {}): Promise<Sandbox | AgentSandbox> {
         const sandbox = await Sandbox.get(sandboxId, opts);
         if (sandbox.state === "SANDBOX_STATE_PAUSED") await sandbox.resume();
         return sandbox;
     }
 
     /**
-     * Lists the team's sandboxes, agent sandboxes included (the records carry no agent marker). Iterate it to walk
-     * every page, or call `nextItems()` for one page at a time. `kind: "session"`, `status` and `search` throw
-     * {@link UnsupportedError}.
+     * Lists the team's sandboxes. Each item is an {@link AgentSandbox} when its record has an `agent`, and a bare
+     * `Sandbox` otherwise: check `kind`. Iterate it to walk every page, or call `nextItems()` for one page at a
+     * time. `status` and `search` throw {@link UnsupportedError}.
      */
     static list(opts: SandboxListOptions = {}): SandboxPaginator {
-        checkKind(opts.kind, "Sandbox.list");
         const o = opts as Record<string, unknown>;
-        const asked = ["kind", "status", "search"].filter((k) => (k === "kind" ? o.kind === "session" : o[k] !== undefined));
+        const asked = ["status", "search"].filter((k) => o[k] !== undefined);
         if (asked.length) {
             throw new UnsupportedError(
-                `Sandbox.list: ${asked.map((k) => `\`${k}\``).join(", ")} is not supported: the list has no session filter. ` +
-                    "Sandbox.list() returns every sandbox, agent sandboxes included. To get one as an AgentSandbox use " +
-                    'Sandbox.getSession(id) or Sandbox.get(id, { kind: "session" }).',
+                `Sandbox.list: ${asked.map((k) => `\`${k}\``).join(", ")} is not supported: the list has no such filter. ` +
+                    "Sandbox.list() returns an AgentSandbox for each sandbox that has an agent, and a bare Sandbox for the rest: check `kind`.",
             );
         }
         rejectUnknownOptions(opts, LIST_KEYS, "Sandbox.list");
@@ -759,7 +729,7 @@ async function createAgent(opts: AgentSandboxCreateOptions): Promise<AgentSandbo
 }
 
 /** One page at a time via `nextItems()`, or every sandbox via `for await`. */
-export class SandboxPaginator implements AsyncIterable<Sandbox> {
+export class SandboxPaginator implements AsyncIterable<Sandbox | AgentSandbox> {
     private token: string | undefined;
     private started = false;
 
@@ -781,7 +751,7 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
         return this.token;
     }
 
-    async nextItems(): Promise<Sandbox[]> {
+    async nextItems(): Promise<(Sandbox | AgentSandbox)[]> {
         if (!this.hasNext) throw new SandboxError("no more sandboxes to list");
         const res = await call(() =>
             this.conn.client.v2.sandboxes.get({
@@ -790,10 +760,10 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
         );
         this.started = true;
         this.token = res?.nextPageToken || undefined;
-        return (res?.sandboxes ?? []).map((m) => new (Sandbox as unknown as SandboxConstructor)(this.conn, toInfo(m)));
+        return (res?.sandboxes ?? []).map((m) => wrap(this.conn, toInfo(m)));
     }
 
-    async *[Symbol.asyncIterator](): AsyncGenerator<Sandbox> {
+    async *[Symbol.asyncIterator](): AsyncGenerator<Sandbox | AgentSandbox> {
         while (this.hasNext) yield* await this.nextItems();
     }
 }

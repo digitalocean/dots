@@ -9,7 +9,7 @@ An `AgentSandbox` is a bare sandbox plus an agent. Every sandbox call (`exec`, `
 `processes`, `spawn`, `pause`, `resume`, `createSnapshot`, `rollback`, `fork`, `getInfo`, `isRunning`, `expose`, `kill`) is the
 bare sandbox call, with env, stdin and streaming. `box.agent.<call>` (`run`, `send`, `events`, `history`, `cancel`,
 `approve`, `reject`, `defer`) uses `/v2/sandboxes/{id}/agent/...`. Triggers and saved agent configs stay on the Harness API.
-`Sandbox.list()` lists every sandbox, agent ones included; `list({ kind: "session" })` throws `UnsupportedError`.
+`Sandbox.get()`, `Sandbox.connect()` and `Sandbox.list()` return an `AgentSandbox` for a sandbox with an agent (read from the response, no extra request) and a bare `Sandbox` otherwise; `info.agent` describes the agent.
 `box.exec` runs as root, like a bare sandbox; wrap the command in `runuser -u agent --` for files the agent must write.
 A bare `Sandbox` has no agent: calls on its `agent` reject with `UnsupportedError`.
 
@@ -38,7 +38,7 @@ on a DigitalOcean model.
 | Script | Calls shown |
 | --- | --- |
 | [`01-create.ts`](01-create.ts) | `Sandbox.create({ manifest })`: YAML or object, `wait`, `timeoutMs`, and what it refuses |
-| [`02-get-session.ts`](02-get-session.ts) | `Sandbox.getSession(id)`, and how it differs from `get` and `connect` |
+| [`02-get-session.ts`](02-get-session.ts) | `Sandbox.get(id)` and `Sandbox.list()` return an `AgentSandbox` for a sandbox with an agent |
 | [`03-exec.ts`](03-exec.ts) | `box.exec`: string vs argv, `cwd`, `timeout`, `check`, `env`, `stdin`, streamed output with `onStdout` and `execStream` |
 | [`04-files.ts`](04-files.ts) | `box.files`: `makeDir`, `upload`, `list`, `download`, `remove` |
 | [`05-run-send-events.ts`](05-run-send-events.ts) | `box.agent.run`, `box.agent.send`, `box.agent.events` (starts the agent, which uses inference) |

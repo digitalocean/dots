@@ -34,9 +34,9 @@ await show("4. unknown option", () => Sandbox.create({ manifest, size_slug: "x" 
 await show("5. snapshot restore", () => Sandbox.create({ agent: { harness: "opencode" }, restoreFromSnapshotId: "s" } as never));
 
 // 6. A 404 is the sandbox NotFoundError.
-await show("6. getSession that does not exist", () => Sandbox.getSession("00000000-0000-0000-0000-000000000000"));
+await show("6. get that does not exist", () => Sandbox.get("00000000-0000-0000-0000-000000000000"));
 try {
-    await Sandbox.getSession("00000000-0000-0000-0000-000000000000");
+    await Sandbox.get("00000000-0000-0000-0000-000000000000");
 } catch (err) {
     console.log(`  instanceof NotFoundError: ${err instanceof NotFoundError}`);
 }
@@ -48,8 +48,6 @@ await using box = await Sandbox.create({ manifest });
 await show("7. check: true", () => box.exec("exit 4", { check: true }));
 await show("8. missing file", () => box.files.getInfo("/workspace/nope"));
 
-// 9. A sandbox created without an agent has no agent routes: the API answers 404 `session not found`.
+// 9. A bare sandbox has no agent: its agent calls reject with UnsupportedError.
 await using bare = await Sandbox.create();
 await show("9. agent calls on a bare sandbox", () => bare.agent.run("hi"));
-const noAgent = await Sandbox.getSession(bare.sandboxId);
-await show("10. the same sandbox as an AgentSandbox", () => noAgent.agent.history());

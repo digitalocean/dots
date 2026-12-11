@@ -18,8 +18,8 @@ const client = new SandboxClient({ token: process.env.DIGITALOCEAN_ACCESS_TOKEN,
 await using bare = await client.Sandbox.create();
 console.log(`${bare.kind} ${bare.sandboxId}: ${(await bare.exec("echo bare")).stdout.trim()}`);
 
-// With a manifest: an AgentSandbox (the same POST /v2/sandboxes, with an agent). getSession fetches it again by id.
+// With a manifest: an AgentSandbox (the same POST /v2/sandboxes, with an agent). get() fetches it again by id.
 await using box = await client.Sandbox.create({ manifest });
 console.log(`${box.kind} ${box.sessionId}: ${(await box.exec("echo agent")).stdout.trim()}`);
-const again = await client.Sandbox.getSession(box.sessionId);
-console.log(`getSession ${again.sessionId} ${again.status}`);
+const again = await client.Sandbox.get(box.sandboxId);
+console.log(`get ${again.sandboxId} ${again.kind} ${again.state}`);

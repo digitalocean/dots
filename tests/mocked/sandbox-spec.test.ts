@@ -4,6 +4,7 @@
  */
 import nock from "nock";
 import {
+    AgentSandbox,
     Agent,
     AgentHandle,
     AuthError,
@@ -32,7 +33,14 @@ const OPTS = { token: "test-token" };
 const MEM1 = "https://api-mem1.digitalocean.com";
 const trig = () => nock(MEM1, { reqheaders: { authorization: "Bearer test-token" } });
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
-const sandboxInfo = (id = "sb-1") => ({ sandbox_id: id, template: "coding-base", state: "SANDBOX_STATE_RUNNING", size_slug: "mars-2vcpu-4gb" });
+const AGENT_REC = { harness: "opencode", model: "m1" };
+const sandboxInfo = (id = "sb-1", agent?: Record<string, unknown>) => ({
+    sandbox_id: id,
+    template: "coding-base",
+    state: "SANDBOX_STATE_RUNNING",
+    size_slug: "mars-2vcpu-4gb",
+    ...(agent ? { agent } : {}),
+});
 const CRON = { trigger: { trigger_id: "t1", kind: "cron", name: "n", cron: { cron_expr: "0 9 * * 1-5", timezone: "UTC" } } };
 
 /** The body of the `POST /v2/sandboxes` that `Sandbox.create` sends. */
@@ -164,8 +172,8 @@ describe("Agent Sandbox spec surface", () => {
 
     describe("box.agent", () => {
         async function box() {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            return Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            return (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
         }
 
         it("is a property with the agent calls, and called with no arguments it is the same handle", async () => {
@@ -294,8 +302,8 @@ describe("Agent Sandbox spec surface", () => {
 
     describe("Trigger", () => {
         it("triggers go to the mem1 host by default while sandbox calls keep the normal host", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             let body: Record<string, unknown> = {};
             trig()
                 .post("/v2/harness-runtime/triggers", (b) => ((body = b), true))
@@ -343,8 +351,8 @@ describe("Agent Sandbox spec surface", () => {
         });
 
         it("Trigger.create with a sandbox binds that session", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             let body: Record<string, unknown> = {};
             trig()
                 .post("/v2/harness-runtime/triggers", (b) => ((body = b), true))
@@ -407,8 +415,8 @@ describe("Agent Sandbox spec surface", () => {
         it("Trigger.get and Trigger.forSandbox read a trigger; forSandbox is undefined for a session with none", async () => {
             trig().get("/v2/harness-runtime/triggers/t1").reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } });
             expect((await Trigger.get("t1", OPTS)).id).toBe("t1");
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             trig()
                 .get("/v2/harness-runtime/triggers/by-session/s1")
                 .reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } })

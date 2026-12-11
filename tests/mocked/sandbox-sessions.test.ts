@@ -22,21 +22,22 @@ const MEM1 = "https://api-mem1.digitalocean.com";
 const trig = () => nock(MEM1, { reqheaders: { authorization: "Bearer test-token" } });
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const AGENT = { harness: "opencode" };
-const CFG = "6f1f0d3e-0000-4000-8000-000000000009";
 
-const sandboxInfo = (id = "sb-1") => ({
+const AGENT_REC = {
+    harness: "claude-code",
+    model: "anthropic-claude-sonnet-4",
+    permissions: { default: "ask", rules: [{ tool: "bash", action: "allow", enforcement: "strict" }] },
+    system_prompt: "Be brief.",
+    skills: [{ name: "review", description: "d", instructions: "i" }],
+    tools: [{ name: "do.actions" }],
+};
+const sandboxInfo = (id = "sb-1", agent?: Record<string, unknown>) => ({
     sandbox_id: id,
     template: "coding-base",
     state: "SANDBOX_STATE_RUNNING",
     size_slug: "mars-2vcpu-4gb",
     created_at: "2026-11-20T12:00:00Z",
-});
-const sessionInfo = (id = "s1", extra: Record<string, unknown> = {}) => ({
-    session_id: id,
-    sandbox_id: id,
-    status: "SESSION_STATUS_READY",
-    config_id: CFG,
-    ...extra,
+    ...(agent ? { agent } : {}),
 });
 const sse = (...frames: string[]) => frames.join("");
 const frame = (id: string, type: string, data: unknown, runId = "") =>
@@ -228,62 +229,109 @@ describe("unified Sandbox", () => {
     });
 
     describe("get", () => {
-        it("get uses the sandbox API", async () => {
+        it("get without an agent returns a bare Sandbox", async () => {
             api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });
-            expect((await Sandbox.get("sb-1", OPTS)).kind).toBe("sandbox");
+            const sbx = await Sandbox.get("sb-1", OPTS);
+            expect(sbx.kind).toBe("sandbox");
+            expect(sbx).not.toBeInstanceOf(AgentSandbox);
+            expect(sbx.info.agent).toBeUndefined();
         });
 
-        it("getSession reads the sandbox and returns an AgentSandbox", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+        it("get with an agent returns an AgentSandbox, and its agent works with no extra request", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await Sandbox.get("s1", OPTS);
             expect(box).toBeInstanceOf(AgentSandbox);
-            expect(box.sessionId).toBe("s1");
+            expect(box.kind).toBe("session");
+            expect(nock.pendingMocks()).toEqual([]);
+            expect(box.info.agent).toMatchObject({
+                harness: "claude-code",
+                model: "anthropic-claude-sonnet-4",
+                systemPrompt: "Be brief.",
+                permissions: { default: "ask", rules: [{ tool: "bash", action: "allow", enforcement: "strict" }] },
+                skills: [{ name: "review" }],
+                tools: [{ name: "do.actions" }],
+            });
+            expect(box.info.agent).not.toHaveProperty("secrets");
+            expect(box.info.agent).not.toHaveProperty("runtimeConfig");
+            // The agent calls go to the agent route: the one request after the get.
+            api().get("/v2/sandboxes/s1/agent/events").query(true).reply(200, "", SSE);
+            api().post("/v2/sandboxes/s1/agent/runs").reply(200, { run_id: "r1" });
+            expect(await box.agent.send("hi")).toBe("r1");
+            expect(nock.pendingMocks().filter((m) => !m.includes("agent/events"))).toEqual([]);
+            nock.cleanAll();
         });
 
-        it('get with kind "session" reads the sandbox and returns an AgentSandbox', async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.get("s1", { ...OPTS, kind: "session" });
-            expect(box).toBeInstanceOf(AgentSandbox);
-            expect(nock.isDone()).toBe(true);
-        });
-
-        it('get with kind "sandbox" is the default and uses the sandbox API', async () => {
-            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });
-            expect((await Sandbox.get("sb-1", { ...OPTS, kind: "sandbox" })).kind).toBe("sandbox");
-        });
-
-        it("get and list reject an unknown kind, before any request", async () => {
-            await expect(Sandbox.get("x", { ...OPTS, kind: "both" } as never)).rejects.toThrow(/`kind` must be/);
-            expect(() => Sandbox.list({ ...OPTS, kind: "both" } as never)).toThrow(/`kind` must be/);
+        it("get with an agent makes exactly one request: no harness or probe call", async () => {
+            const seen: string[] = [];
+            nock(API)
+                .get(/.*/)
+                .times(5)
+                .reply(function () {
+                    seen.push(this.req.path);
+                    return [200, { sandbox: sandboxInfo("s1", AGENT_REC) }];
+                });
+            nock(MEM1).get(/.*/).times(5).reply(500);
+            await Sandbox.get("s1", OPTS);
+            await Sandbox.connect("s1", OPTS);
+            expect(seen).toEqual(["/v2/sandboxes/s1", "/v2/sandboxes/s1"]);
         });
 
         it("getSession raises the sandbox NotFoundError", async () => {
             api().get("/v2/sandboxes/nope").reply(404, { message: "no sandbox" });
-            await expect(Sandbox.getSession("nope", OPTS)).rejects.toBeInstanceOf(NotFoundError);
+            await expect((Sandbox.get("nope", OPTS) as Promise<AgentSandbox>)).rejects.toBeInstanceOf(NotFoundError);
+        });
+    });
+
+    describe("connect", () => {
+        it("returns an AgentSandbox when the record has an agent", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await Sandbox.connect("s1", OPTS);
+            expect(box).toBeInstanceOf(AgentSandbox);
+        });
+
+        it("returns a bare Sandbox without an agent", async () => {
+            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });
+            expect((await Sandbox.connect("sb-1", OPTS)).kind).toBe("sandbox");
+        });
+
+        it("resumes a paused agent sandbox", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: { ...sandboxInfo("s1", AGENT_REC), state: "SANDBOX_STATE_PAUSED" } });
+            api().post("/v2/sandboxes/s1/resume").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await Sandbox.connect("s1", OPTS);
+            expect(box.kind).toBe("session");
+            expect(nock.pendingMocks()).toEqual([]);
         });
     });
 
     describe("list", () => {
-        it("uses the sandbox API by default", async () => {
-            api().get("/v2/sandboxes").reply(200, { sandboxes: [sandboxInfo("a"), sandboxInfo("b")] });
-            const ids: string[] = [];
-            for await (const s of Sandbox.list(OPTS)) ids.push(s.sandboxId);
-            expect(ids).toEqual(["a", "b"]);
-        });
-
-        it("lists agent sandboxes with the bare ones, with no Harness API call", async () => {
-            api().get("/v2/sandboxes").reply(200, { sandboxes: [sandboxInfo("a")] });
-            const seen: string[] = [];
-            for await (const s of Sandbox.list(OPTS)) seen.push(s.sandboxId);
-            expect(seen).toEqual(["a"]);
+        it("returns bare sandboxes and agent sandboxes from one request", async () => {
+            api().get("/v2/sandboxes").reply(200, { sandboxes: [sandboxInfo("a"), sandboxInfo("b", AGENT_REC), sandboxInfo("c")] });
+            const seen: [string, string][] = [];
+            for await (const s of Sandbox.list(OPTS)) seen.push([s.sandboxId, s.kind]);
+            expect(seen).toEqual([
+                ["a", "sandbox"],
+                ["b", "session"],
+                ["c", "sandbox"],
+            ]);
             expect(nock.isDone()).toBe(true);
         });
 
-        it.each([{ kind: "session" }, { status: "SESSION_STATUS_READY" }, { search: "x" }])(
-            "refuses %j with a message that points to Sandbox.list() and Sandbox.getSession(), before any request",
+        it("nextItems wraps each page item and paginates", async () => {
+            api().get("/v2/sandboxes").query({ page_size: "1" }).reply(200, { sandboxes: [sandboxInfo("a", AGENT_REC)], next_page_token: "t2" });
+            api().get("/v2/sandboxes").query({ page_size: "1", page_token: "t2" }).reply(200, { sandboxes: [sandboxInfo("b")] });
+            const pages = Sandbox.list({ ...OPTS, limit: 1 });
+            const first = await pages.nextItems();
+            expect(first[0]).toBeInstanceOf(AgentSandbox);
+            expect(pages.hasNext).toBe(true);
+            expect((await pages.nextItems())[0].kind).toBe("sandbox");
+            expect(pages.hasNext).toBe(false);
+        });
+
+        it.each([{ status: "SESSION_STATUS_READY" }, { search: "x" }])(
+            "refuses %j with a message that says list() returns AgentSandbox objects, before any request",
             (extra) => {
                 expect(() => Sandbox.list({ ...OPTS, ...extra } as never)).toThrow(UnsupportedError);
-                expect(() => Sandbox.list({ ...OPTS, ...extra } as never)).toThrow(/Sandbox\.list\(\).*Sandbox\.getSession\(id\)/);
+                expect(() => Sandbox.list({ ...OPTS, ...extra } as never)).toThrow(/returns an AgentSandbox/);
                 expect(nock.pendingMocks()).toEqual([]);
             },
         );
@@ -399,8 +447,8 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger binds the trigger to the session (reuse mode)", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             const c = capture();
             trig().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
             const t = await box.trigger({ name: "n", prompt: "p", cron: "0 9 * * 1-5", timezone: "Asia/Kolkata" });
@@ -415,8 +463,8 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger with pause: true pauses the sandbox first", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             const order: string[] = [];
             api()
                 .post("/v2/sandboxes/s1/pause")
@@ -429,16 +477,16 @@ describe("unified Sandbox", () => {
         });
 
         it("box.trigger without pause does not pause", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             trig().post("/v2/harness-runtime/triggers").reply(201, CRON);
             await box.trigger({ name: "n", prompt: "p", cron: "* * * * *" });
             expect(nock.isDone()).toBe(true); // no pause interceptor was set, so none was sent
         });
 
         it("box.trigger refuses a bad request before pausing or sending anything", async () => {
-            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
-            const box = await Sandbox.getSession("s1", OPTS);
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1", AGENT_REC) });
+            const box = await (Sandbox.get("s1", OPTS) as Promise<AgentSandbox>);
             await expect(box.trigger({ name: "n", prompt: "p", pause: true } as never)).rejects.toThrow(/`cron` \(a schedule\) or `webhook`/);
             await expect(box.trigger({ name: "n", prompt: "p", cron: "* * * * *", manifest: AGENT } as never)).rejects.toThrow(/unsupported option manifest/);
             expect(nock.pendingMocks()).toEqual([]);
@@ -453,8 +501,8 @@ describe("unified Sandbox", () => {
 
     describe("an agent sandbox", () => {
         async function agent() {
-            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo() });
-            return Sandbox.getSession("sb-1", OPTS);
+            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: sandboxInfo("sb-1", AGENT_REC) });
+            return (Sandbox.get("sb-1", OPTS) as Promise<AgentSandbox>);
         }
         const toBase64 = (t: string) => Buffer.from(t).toString("base64");
 

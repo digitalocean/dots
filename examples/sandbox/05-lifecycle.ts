@@ -15,7 +15,8 @@ process.once("SIGINT", () => void sbx.kill().finally(() => process.exit(130)));
 const id = sbx.sandboxId;
 console.log(`1. created ${id}, state ${sbx.state}`);
 
-// 2. list() walks every page. Look for the sandbox we just made.
+// 2. list() walks every page. Look for the sandbox we just made. Items are bare Sandboxes, or AgentSandboxes
+//    (item.kind === "session") for sandboxes created with an agent.
 let found = false;
 for await (const item of Sandbox.list()) {
     if (item.sandboxId === id) found = true;

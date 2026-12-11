@@ -24,7 +24,7 @@ try {
     // 3. Fetch it by id.
     console.log(`3. get: state ${(await client.Sandbox.get(sbx.sandboxId)).state}`);
 
-    // 4. Find it in the list.
+    // 4. Find it in the list (items are Sandbox or AgentSandbox: check `kind`).
     let found = false;
     for await (const item of client.Sandbox.list()) {
         if (item.sandboxId === sbx.sandboxId) found = true;

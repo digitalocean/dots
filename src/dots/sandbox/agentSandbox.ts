@@ -7,7 +7,7 @@
  * `cancel`, `approve`, `reject` and `defer`. The sandbox id is also the agent session id (`box.sessionId`).
  * `kind` tells the two apart from a bare `Sandbox`, which has no agent.
  *
- * Triggers, saved agent configs and hosted-agent templates stay on the Harness API. `Sandbox.list()` lists agent sandboxes with the bare ones.
+ * Triggers, saved agent configs and hosted-agent templates stay on the Harness API. `Sandbox.get()`, `Sandbox.connect()` and `Sandbox.list()` return an `AgentSandbox` for a sandbox that has an agent, built from the record: no extra request. `info.agent` describes the agent (never its secrets).
  *
  * ```ts
  * await using box = await Sandbox.create({ agent: { harness: "claude-code" }, template: "coding-claude-code" });
@@ -219,7 +219,7 @@ export class AgentSandbox {
 
     private readonly conn: Connection;
 
-    /** @internal Use `Sandbox.create({ agent })`, `Sandbox.create({ manifest })` or `Sandbox.getSession(id)`. */
+    /** @internal Use `Sandbox.create({ agent })`, `Sandbox.create({ manifest })` or `Sandbox.get(id)`. */
     constructor(
         private readonly sandbox: Sandbox,
         conn: Connection,
