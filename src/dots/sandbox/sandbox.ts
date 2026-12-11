@@ -505,6 +505,12 @@ export class Sandbox {
         return this.info;
     }
 
+    /** Updates mutable settings on a running or paused durable sandbox. */
+    async update(opts: { maxTimeoutSeconds?: number }): Promise<SandboxInfo> {
+        this.info = await updateSandbox(this.client, this.sandboxId, opts);
+        return this.info;
+    }
+
     /**
      * Restores this sandbox to one of its own `COMPLETE` snapshots. It keeps its id and is running when this
      * resolves. Running commands end and in-flight file transfers are cancelled. A sandbox with a workspace

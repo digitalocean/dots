@@ -95525,9 +95525,6 @@ export const Workspace_upload_committed_statusObject = {
     Completed: "completed",
     Failed: "failed",
 } as const;
-/* tslint:enable */
-/* eslint-enable */
-
 export interface Sandbox_update extends AdditionalDataHolder, Parsable {
     maxTimeoutSeconds?: number | null;
 }
@@ -95547,3 +95544,5 @@ export function serializeSandbox_update(writer: SerializationWriter, sandbox_upd
     writer.writeNumberValue("max_timeout_seconds", sandbox_update.maxTimeoutSeconds);
     writer.writeAdditionalData(sandbox_update.additionalData);
 }
+/* tslint:enable */
+/* eslint-enable */
