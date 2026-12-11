@@ -19,7 +19,7 @@ export interface DeploymentsRequestBuilder extends BaseRequestBuilder<Deployment
      */
      byDeployment_id(deployment_id: string) : WithDeployment_ItemRequestBuilder;
     /**
-     * List all deployments of an app.
+     * List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Apps_deployments_response>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -42,7 +42,7 @@ export interface DeploymentsRequestBuilder extends BaseRequestBuilder<Deployment
      */
      post(body: Apps_create_deployment_request, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Apps_deployment_response | undefined>;
     /**
-     * List all deployments of an app.
+     * List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
@@ -56,7 +56,7 @@ export interface DeploymentsRequestBuilder extends BaseRequestBuilder<Deployment
      toPostRequestInformation(body: Apps_create_deployment_request, requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
 }
 /**
- * List all deployments of an app.
+ * List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
  */
 export interface DeploymentsRequestBuilderGetQueryParameters {
     /**
