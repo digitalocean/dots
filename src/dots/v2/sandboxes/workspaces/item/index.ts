@@ -9,30 +9,11 @@ import { type AdditionalDataHolder, type BaseRequestBuilder, type Parsable, type
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {WithWorkspace_DeleteResponse}
- */
-// @ts-ignore
-export function createWithWorkspace_DeleteResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoWithWorkspace_DeleteResponse;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {WithWorkspace_GetResponse}
  */
 // @ts-ignore
 export function createWithWorkspace_GetResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoWithWorkspace_GetResponse;
-}
-/**
- * The deserialization information for the current model
- * @param WithWorkspace_DeleteResponse The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoWithWorkspace_DeleteResponse(withWorkspace_DeleteResponse: Partial<WithWorkspace_DeleteResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-    }
 }
 /**
  * The deserialization information for the current model
@@ -48,17 +29,6 @@ export function deserializeIntoWithWorkspace_GetResponse(withWorkspace_GetRespon
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param WithWorkspace_DeleteResponse The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializeWithWorkspace_DeleteResponse(writer: SerializationWriter, withWorkspace_DeleteResponse: Partial<WithWorkspace_DeleteResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!withWorkspace_DeleteResponse || isSerializingDerivedType) { return; }
-    writer.writeAdditionalData(withWorkspace_DeleteResponse.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param WithWorkspace_GetResponse The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -67,8 +37,6 @@ export function serializeWithWorkspace_GetResponse(writer: SerializationWriter, 
     if (!withWorkspace_GetResponse || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Workspace2>("workspace", withWorkspace_GetResponse.workspace, serializeWorkspace2);
     writer.writeAdditionalData(withWorkspace_GetResponse.additionalData);
-}
-export interface WithWorkspace_DeleteResponse extends AdditionalDataHolder, Parsable {
 }
 export interface WithWorkspace_GetResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -81,9 +49,8 @@ export interface WithWorkspace_GetResponse extends AdditionalDataHolder, Parsabl
  */
 export interface WithWorkspace_ItemRequestBuilder extends BaseRequestBuilder<WithWorkspace_ItemRequestBuilder> {
     /**
-     * Delete a workspace and its data. Only a workspace that is not attached to asandbox can be deleted.
+     * Delete a workspace and its data. Only a workspace that is not attached to asandbox can be deleted. A successful request returns `204 No Content`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @returns {Promise<WithWorkspace_DeleteResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
      * @throws {Error2} error when the service returns a 403 status code
      * @throws {Error2} error when the service returns a 404 status code
@@ -92,7 +59,7 @@ export interface WithWorkspace_ItemRequestBuilder extends BaseRequestBuilder<Wit
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithWorkspace_DeleteResponse | undefined>;
+     delete(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<void>;
     /**
      * Retrieve a workspace by ID. The workspace must belong to your team.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -106,7 +73,7 @@ export interface WithWorkspace_ItemRequestBuilder extends BaseRequestBuilder<Wit
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<WithWorkspace_GetResponse | undefined>;
     /**
-     * Delete a workspace and its data. Only a workspace that is not attached to asandbox can be deleted.
+     * Delete a workspace and its data. Only a workspace that is not attached to asandbox can be deleted. A successful request returns `204 No Content`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
@@ -138,8 +105,7 @@ export const WithWorkspace_ItemRequestBuilderRequestsMetadata: RequestsMetadata 
             500: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
             XXX: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,
         },
-        adapterMethodName: "send",
-        responseBodyFactory:  createWithWorkspace_DeleteResponseFromDiscriminatorValue,
+        adapterMethodName: "sendNoResponseContent",
     },
     get: {
         uriTemplate: WithWorkspace_ItemRequestBuilderUriTemplate,
