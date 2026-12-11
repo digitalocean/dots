@@ -149,7 +149,6 @@ export {
     type SandboxListOptions,
     type SandboxTriggerOptions,
     type SessionGetOptions,
-    type SessionListOptions,
     type WaitOptions,
 } from "./sandbox.js";
 export type { ShellOptions } from "./shell.js";

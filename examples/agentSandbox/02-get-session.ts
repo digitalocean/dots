@@ -4,7 +4,7 @@
  *   npx tsx examples/agentSandbox/02-get-session.ts
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
- * You should see the sandbox fetched by id, then a NotFoundError for an id that does not exist.
+ * You should see the sandbox fetched by id, a list of running sandboxes, then a NotFoundError for an id that does not exist.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
 import { readFileSync } from "node:fs";
@@ -27,13 +27,13 @@ console.log(`get kind session: ${same.kind} ${same.sessionId}`);
 // Sandbox.get(id) without kind returns the same sandbox as a bare Sandbox, with no agent calls.
 // If the sandbox was created without an agent, box.agent.run and box.agent.events fail with a 404 `session not found`.
 
-// list({ kind: "session" }) walks the team's agent sessions through the Harness API, the only way to list just
-// the agent sandboxes. status and search filter it. Sandbox.list() without kind lists every sandbox.
+// Sandbox.list() returns every sandbox, agent sandboxes included (the records carry no agent marker).
+// Wrap one you know is an agent sandbox with getSession(id). list({ kind: "session" }) throws UnsupportedError.
 let n = 0;
-for await (const s of Sandbox.list({ kind: "session", status: "SESSION_STATUS_READY" })) {
-    if (++n <= 3) console.log(`list      ${s.sessionId}`);
+for await (const s of Sandbox.list({ state: "SANDBOX_STATE_RUNNING" })) {
+    if (++n <= 3) console.log(`list      ${s.sandboxId} ${s.template}`);
 }
-console.log(`${n} ready sessions`);
+console.log(`${n} running sandboxes`);
 
 // A 404 arrives as the sandbox NotFoundError.
 try {

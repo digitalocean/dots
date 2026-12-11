@@ -9,7 +9,6 @@ import {
     type SandboxListOptions,
     type SandboxTriggerOptions,
     type SessionGetOptions,
-    type SessionListOptions,
     type SandboxPaginator,
 } from "./sandbox.js";
 import type { CronSchedule, WebhookSchedule, WebhookTriggerResult } from "./triggers.js";
@@ -38,7 +37,6 @@ export class SandboxClient {
         get(sessionId: string, opts: SessionGetOptions): Promise<AgentSandbox>;
         connect(sandboxId: string, opts?: ClientOptions): Promise<Sandbox>;
         list(opts?: SandboxListOptions): SandboxPaginator;
-        list(opts: SessionListOptions): AsyncGenerator<AgentSandbox>;
         kill(sandboxId: string, opts?: ClientOptions): Promise<boolean>;
         pause(sandboxId: string, opts?: ClientOptions): Promise<SandboxInfo>;
         getMetrics(sandboxId: string, opts: GetMetricsOptions & ClientOptions): Promise<Metric[]>;
@@ -75,7 +73,7 @@ export class SandboxClient {
             get: ((id: string, o?: SandboxGetOptions | SessionGetOptions) =>
                 Sandbox.get(id, { ...opts, ...o } as never)) as SandboxClient["Sandbox"]["get"],
             connect: (id, o) => Sandbox.connect(id, { ...opts, ...o }),
-            list: ((o?: SandboxListOptions | SessionListOptions) =>
+            list: ((o?: SandboxListOptions) =>
                 Sandbox.list({ ...opts, ...o } as never)) as SandboxClient["Sandbox"]["list"],
             kill: (id, o) => Sandbox.kill(id, { ...opts, ...o }),
             pause: (id, o) => Sandbox.pause(id, { ...opts, ...o }),

@@ -444,9 +444,9 @@ A stream that ends without an exit event throws `SandboxError`. Options are chec
 | --- | --- | --- |
 | `Sandbox.create()` | `POST /v2/sandboxes` | `Sandbox` (`kind: "sandbox"`, has `sandboxId`) |
 | `Sandbox.create({ agent })` or `Sandbox.create({ manifest })` | `POST /v2/sandboxes` with `agent` | `AgentSandbox` (`kind: "session"`, has `sessionId`, which equals `sandboxId`) |
-| `Sandbox.get(id)`, `Sandbox.connect(id)`, `Sandbox.list()` | sandbox API | `Sandbox` |
+| `Sandbox.get(id)`, `Sandbox.connect(id)` | sandbox API | `Sandbox` |
+| `Sandbox.list()` | `GET /v2/sandboxes` | every sandbox, agent sandboxes included (no agent marker). Use `getSession(id)` to wrap one as an `AgentSandbox` |
 | `Sandbox.get(id, { kind: "session" })`, `Sandbox.getSession(id)` | `GET /v2/sandboxes/{id}` | `AgentSandbox` |
-| `Sandbox.list({ kind: "session" })` | Harness API (the only list of agent sandboxes) | async iterator of `AgentSandbox` |
 
 ```typescript
 import { readFileSync } from "node:fs";
@@ -477,7 +477,7 @@ const snapshot = await box.createSnapshot();       // for rollback only: an agen
 | `box.trigger`, `box.getTrigger()` | Harness API | there is no sandbox API for triggers. The trigger binds the session id, which is the sandbox id. `pause: true` pauses the sandbox first |
 | `box.sessionId`, `box.sandboxId`, `box.status`, `box.state`, `box.template`, `box.info` | none | `sessionId` equals `sandboxId`. `status` is the sandbox state as last read, such as `SANDBOX_STATE_RUNNING` |
 
-- **`kind` on `get` and `list`:** `kind` is `"sandbox"` by default. `{ kind: "session" }` returns the same sandbox as an `AgentSandbox` (`getSession`), and its `list` reads the Harness API's sessions (`status` and `search`); the sandbox form takes `state`, `limit` and `nextToken`.
+- **`kind` on `get` and `list`:** `kind` is `"sandbox"` by default. `{ kind: "session" }` returns the same sandbox as an `AgentSandbox` (`getSession`), `list` takes `state`, `limit` and `nextToken`; `list({ kind: "session" })`, `status` and `search` throw `UnsupportedError`.
 - **Create options:** `new Agent(harness, options)` (or the plain object `{ harness, ...options }`) takes `harness` (required), `model`, `env` (the sandbox's `envVars`), `secrets` and `permissions`. Beside `agent`, the sandbox options `template`, `size`, `envVars`, `network`, `workspaceId`, `ingressPorts`, `egress`, `secrets`, `image`, `allowInternetAccess`, `idempotencyKey`, `wait` and `timeoutMs` work as on a bare sandbox; `restoreFromSnapshotId` and `mounts` are refused. `name` and `manageModelAccessKey` throw `UnsupportedError` (the sandbox API has neither). A `manifest` is split into the `agent` object and the create fields (`template`, `size_slug`, `env` as `env_vars`, `egress` or `network`, `workspace_id`, `ingress_ports`); a manifest key with no home in the create body throws `UnsupportedError` naming it, and sandbox options next to a `manifest` are refused. YAML text is parsed with the `yaml` package. `agent` and `manifest` are alternatives, and an agent that is `sandbox` or `none` is refused. For a bare sandbox call `Sandbox.create()`.
 - **Bare sandbox:** it has no `agent`. `sandbox.agent` does not throw, but every call on it (`sandbox.agent.run()`) returns a promise that rejects with `UnsupportedError`. It has no `send`, `run` or `events` either (`TypeError` in plain JavaScript or a REPL, with no request sent).
 - **Cleanup:** `await using` deletes the sandbox at the end of a scope. `box.kill()` does the same, and resolves `false` if the sandbox is already gone. The saved agent config does not leak: the platform removes it with the sandbox.

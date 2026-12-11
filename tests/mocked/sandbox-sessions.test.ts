@@ -269,31 +269,25 @@ describe("unified Sandbox", () => {
             expect(ids).toEqual(["a", "b"]);
         });
 
-        it('with kind "session" lists the harness sessions and yields AgentSandboxes', async () => {
-            api()
-                .get("/v2/harness-runtime/sessions")
-                .query(true)
-                .reply(200, { sessions: [sessionInfo("s1"), sessionInfo("s2")] });
+        it("lists agent sandboxes with the bare ones, with no Harness API call", async () => {
+            api().get("/v2/sandboxes").reply(200, { sandboxes: [sandboxInfo("a")] });
             const seen: string[] = [];
-            for await (const box of Sandbox.list({ ...OPTS, kind: "session" })) {
-                expect(box).toBeInstanceOf(AgentSandbox);
-                seen.push(box.sessionId);
-            }
-            expect(seen).toEqual(["s1", "s2"]);
+            for await (const s of Sandbox.list(OPTS)) seen.push(s.sandboxId);
+            expect(seen).toEqual(["a"]);
             expect(nock.isDone()).toBe(true);
         });
 
-        it("maps a harness failure to a sandbox error", async () => {
-            api().get("/v2/harness-runtime/sessions").query(true).reply(403, { message: "not enabled" });
-            const run = async () => {
-                for await (const _ of Sandbox.list({ ...OPTS, kind: "session" })) void _;
-            };
-            await expect(run()).rejects.toBeInstanceOf(SandboxError);
-        });
+        it.each([{ kind: "session" }, { status: "SESSION_STATUS_READY" }, { search: "x" }])(
+            "refuses %j with a message that points to Sandbox.list() and Sandbox.getSession(), before any request",
+            (extra) => {
+                expect(() => Sandbox.list({ ...OPTS, ...extra } as never)).toThrow(UnsupportedError);
+                expect(() => Sandbox.list({ ...OPTS, ...extra } as never)).toThrow(/Sandbox\.list\(\).*Sandbox\.getSession\(id\)/);
+                expect(nock.pendingMocks()).toEqual([]);
+            },
+        );
 
-        it("refuses sandbox-only options with kind session, and session-only options without it", async () => {
-            expect(() => Sandbox.list({ ...OPTS, kind: "session", state: "SANDBOX_STATE_RUNNING" } as never)).toThrow(/unsupported option state/);
-            expect(() => Sandbox.list({ ...OPTS, status: "SESSION_STATUS_READY" } as never)).toThrow(/unsupported option status/);
+        it("refuses unknown options", () => {
+            expect(() => Sandbox.list({ ...OPTS, nope: 1 } as never)).toThrow(/unsupported option nope/);
         });
     });
 

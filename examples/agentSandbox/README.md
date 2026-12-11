@@ -8,8 +8,8 @@ also the agent session id (`sessionId`). `Sandbox.create()` with no agent is a b
 An `AgentSandbox` is a bare sandbox plus an agent. Every sandbox call (`exec`, `execStream`, `files`, `commands`,
 `processes`, `spawn`, `pause`, `resume`, `createSnapshot`, `rollback`, `fork`, `getInfo`, `isRunning`, `expose`, `kill`) is the
 bare sandbox call, with env, stdin and streaming. `box.agent.<call>` (`run`, `send`, `events`, `history`, `cancel`,
-`approve`, `reject`, `defer`) uses `/v2/sandboxes/{id}/agent/...`. Triggers, saved agent configs and
-`Sandbox.list({ kind: "session" })` stay on the Harness API.
+`approve`, `reject`, `defer`) uses `/v2/sandboxes/{id}/agent/...`. Triggers and saved agent configs stay on the Harness API.
+`Sandbox.list()` lists every sandbox, agent ones included; `list({ kind: "session" })` throws `UnsupportedError`.
 `box.exec` runs as root, like a bare sandbox; wrap the command in `runuser -u agent --` for files the agent must write.
 A bare `Sandbox` has no agent: calls on its `agent` reject with `UnsupportedError`.
 

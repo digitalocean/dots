@@ -36,7 +36,7 @@ import {
 import { agentToModel, egressToCreate, manifestObject, secretsToAgent, splitManifest } from "./agentManifest.js";
 import { Files } from "./files.js";
 import { connect, idempotencyHeaders, rejectUnknownOptions, type ClientOptions, type Connection, type IdempotentCallOptions } from "./config.js";
-import { call, fromHarnessError, SandboxError, SandboxTimeoutError, UnsupportedError } from "./errors.js";
+import { call, SandboxError, SandboxTimeoutError, UnsupportedError } from "./errors.js";
 import {
     checkTriggerRequest,
     createTrigger,
@@ -162,17 +162,8 @@ export interface SessionGetOptions extends ClientOptions {
     kind: "session";
 }
 
-/** `Sandbox.list({ kind: "session" })`: the team's agent sessions, through the Harness API (the only list of agent sandboxes). */
-export interface SessionListOptions extends ClientOptions {
-    kind: "session";
-    /** Return only sessions in this status, such as `SESSION_STATUS_READY`. */
-    status?: string;
-    /** Return only sessions whose name matches. */
-    search?: string;
-}
-
 export interface SandboxListOptions extends ClientOptions {
-    /** `"sandbox"` is the default. Use `"session"` (see {@link SessionListOptions}) for agent sessions. */
+    /** Only `"sandbox"`: the list holds every sandbox, agent sandboxes included. `"session"` throws {@link UnsupportedError}. */
     kind?: "sandbox";
     /** Return only sandboxes in this state. */
     state?: SandboxState;
@@ -256,7 +247,6 @@ const SANDBOX_ONLY_KEYS = ["template", "size", "allowInternetAccess", "envVars",
 const CREATE_KEYS = [...SANDBOX_ONLY_KEYS, "restoreFromSnapshotId", "mounts"];
 const AGENT_CREATE_KEYS = ["agent", "manifest", "wait", "timeoutMs", ...CREATE_KEYS];
 const LIST_KEYS = ["kind", "state", "limit", "nextToken"];
-const SESSION_LIST_KEYS = ["kind", "status", "search"];
 const KINDS = new Set<string>(["sandbox", "session"]);
 
 function checkKind(kind: unknown, where: string): void {
@@ -464,20 +454,23 @@ export class Sandbox {
     }
 
     /**
-     * Lists the team's sandboxes. Iterate it to walk every page, or call
-     * `nextItems()` for one page at a time.
+     * Lists the team's sandboxes, agent sandboxes included (the records carry no agent marker). Iterate it to walk
+     * every page, or call `nextItems()` for one page at a time. `kind: "session"`, `status` and `search` throw
+     * {@link UnsupportedError}.
      */
-    static list(opts?: SandboxListOptions): SandboxPaginator;
-    /** With `{ kind: "session" }`, lists agent sessions through the Harness API (the only list of agent sandboxes). Iterate it with `for await`. */
-    static list(opts: SessionListOptions): AsyncGenerator<AgentSandbox>;
-    static list(opts: SandboxListOptions | SessionListOptions = {}): SandboxPaginator | AsyncGenerator<AgentSandbox> {
+    static list(opts: SandboxListOptions = {}): SandboxPaginator {
         checkKind(opts.kind, "Sandbox.list");
-        if (opts.kind === "session") {
-            rejectUnknownOptions(opts, SESSION_LIST_KEYS, "Sandbox.list");
-            return listSessions(connect(opts), opts);
+        const o = opts as Record<string, unknown>;
+        const asked = ["kind", "status", "search"].filter((k) => (k === "kind" ? o.kind === "session" : o[k] !== undefined));
+        if (asked.length) {
+            throw new UnsupportedError(
+                `Sandbox.list: ${asked.map((k) => `\`${k}\``).join(", ")} is not supported: the list has no session filter. ` +
+                    "Sandbox.list() returns every sandbox, agent sandboxes included. To get one as an AgentSandbox use " +
+                    'Sandbox.getSession(id) or Sandbox.get(id, { kind: "session" }).',
+            );
         }
         rejectUnknownOptions(opts, LIST_KEYS, "Sandbox.list");
-        return new SandboxPaginator(connect(opts), opts as SandboxListOptions);
+        return new SandboxPaginator(connect(opts), opts);
     }
 
     /** Deletes a sandbox by id. Resolves `false` when it does not exist. */
@@ -655,18 +648,6 @@ export class Sandbox {
     /** `await using sandbox = await Sandbox.create(...)` kills the sandbox at scope exit. */
     async [Symbol.asyncDispose](): Promise<void> {
         await this.kill();
-    }
-}
-
-async function* listSessions(conn: Connection, opts: SessionListOptions): AsyncGenerator<AgentSandbox> {
-    try {
-        for await (const s of conn.harness().sessions.list({ status: opts.status, search: opts.search })) {
-            // The session id is the sandbox id: the record the sandbox API would return, built from the session.
-            const info: SandboxInfo = { sandboxId: s.id, template: "", state: "SANDBOX_STATE_UNSPECIFIED" };
-            yield new AgentSandbox(new (Sandbox as unknown as SandboxConstructor)(conn, info), conn);
-        }
-    } catch (err) {
-        throw fromHarnessError(err);
     }
 }
 
