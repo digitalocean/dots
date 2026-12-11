@@ -48446,8 +48446,6 @@ export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {
         "state": n => { sandbox.state = n.getEnumValue<Sandbox_state>(Sandbox_stateObject) ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED; },
         "template": n => { sandbox.template = n.getStringValue(); },
         "workspace_id": n => { sandbox.workspaceId = n.getStringValue(); },
-        "max_timeout_seconds": n => { sandbox.maxTimeoutSeconds = n.getNumberValue(); },
-        "expires_at": n => { sandbox.expiresAt = n.getDateValue(); },
     }
 }
 /**
@@ -48757,7 +48755,6 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
         "size_slug": n => { sandbox_create.sizeSlug = n.getStringValue(); },
         "template": n => { sandbox_create.template = n.getStringValue(); },
         "workspace_id": n => { sandbox_create.workspaceId = n.getStringValue(); },
-        "max_timeout_seconds": n => { sandbox_create.maxTimeoutSeconds = n.getNumberValue(); },
     }
 }
 /**
@@ -62207,8 +62204,6 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
      * The persistent workspace attached to the sandbox, if any.
      */
     workspaceId?: string | null;
-    maxTimeoutSeconds?: number | null;
-    expiresAt?: Date | null;
 }
 /**
  * The managed coding agent of a sandbox.
@@ -62600,7 +62595,6 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      * The ID of a persistent workspace to attach to the sandbox. The workspace must be `WORKSPACE_STATE_AVAILABLE`. Create one with `POST /v2/sandboxes/workspaces`.
      */
     workspaceId?: string | null;
-    maxTimeoutSeconds?: number | null;
 }
 /**
  * Environment variables for the sandbox. The values are secrets.
@@ -82638,8 +82632,6 @@ export function serializeRule_verdict(writer: SerializationWriter, rule_verdict:
 export function serializeSandbox(writer: SerializationWriter, sandbox: Partial<Sandbox> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sandbox || isSerializingDerivedType) { return; }
     writer.writeEnumValue<Sandbox_state>("state", sandbox.state ?? Sandbox_stateObject.SANDBOX_STATE_UNSPECIFIED);
-    writer.writeNumberValue("max_timeout_seconds", sandbox.maxTimeoutSeconds);
-    writer.writeDateValue("expires_at", sandbox.expiresAt);
     writer.writeAdditionalData(sandbox.additionalData);
 }
 /**
@@ -82970,7 +82962,6 @@ export function serializeSandbox_create(writer: SerializationWriter, sandbox_cre
     writer.writeStringValue("size_slug", sandbox_create.sizeSlug);
     writer.writeStringValue("template", sandbox_create.template);
     writer.writeStringValue("workspace_id", sandbox_create.workspaceId);
-    writer.writeNumberValue("max_timeout_seconds", sandbox_create.maxTimeoutSeconds);
     writer.writeAdditionalData(sandbox_create.additionalData);
 }
 /**
@@ -95525,24 +95516,5 @@ export const Workspace_upload_committed_statusObject = {
     Completed: "completed",
     Failed: "failed",
 } as const;
-export interface Sandbox_update extends AdditionalDataHolder, Parsable {
-    maxTimeoutSeconds?: number | null;
-}
-// @ts-ignore
-export function createSandbox_updateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoSandbox_update;
-}
-// @ts-ignore
-export function deserializeIntoSandbox_update(sandbox_update: Partial<Sandbox_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "max_timeout_seconds": n => { sandbox_update.maxTimeoutSeconds = n.getNumberValue(); },
-    }
-}
-// @ts-ignore
-export function serializeSandbox_update(writer: SerializationWriter, sandbox_update: Partial<Sandbox_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!sandbox_update || isSerializingDerivedType) { return; }
-    writer.writeNumberValue("max_timeout_seconds", sandbox_update.maxTimeoutSeconds);
-    writer.writeAdditionalData(sandbox_update.additionalData);
-}
 /* tslint:enable */
 /* eslint-enable */
