@@ -570,7 +570,7 @@ async function* toEvents(objects: AsyncGenerator<unknown>): AsyncGenerator<ExecE
     for await (const raw of objects as AsyncGenerator<RawEnvelope | undefined>) {
         if (raw?.error) {
             const e = raw.error;
-            throw new SandboxError(e.message ?? "the exec stream failed", Number(e.http_code ?? 0));
+            throw errorForStatus(Number(e.http_code ?? 0), e.message ?? "the exec stream failed");
         }
         const r = raw?.result;
         if (!r) continue;

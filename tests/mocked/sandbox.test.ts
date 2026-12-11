@@ -292,6 +292,30 @@ describe("Sandbox", () => {
         expect(sb.sandboxId).toBe("sb-1");
     });
 
+    it("an empty DIGITALOCEAN_API_URL falls back to the default origin, streams included", async () => {
+        process.env.DIGITALOCEAN_API_URL = "";
+        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
+        const sb = await Sandbox.get("sb-1", OPTS);
+        api()
+            .get("/v2/sandboxes/sb-1/commands/42/stream")
+            .reply(200, JSON.stringify({ result: { exit: { exit_code: 0 } } }) + "\n");
+        expect((await sb.commands.connect(42).wait()).exitCode).toBe(0);
+    });
+
+    it("an empty token option falls back to DIGITALOCEAN_ACCESS_TOKEN", async () => {
+        process.env.DIGITALOCEAN_ACCESS_TOKEN = "test-token";
+        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
+        expect((await Sandbox.get("sb-1", { token: "" })).sandboxId).toBe("sb-1");
+    });
+
+    it("SandboxClient keeps its bound token when a call passes token: undefined", async () => {
+        process.env.DIGITALOCEAN_ACCESS_TOKEN = "other-token";
+        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
+        const sb = await new SandboxClient(OPTS).Sandbox.get("sb-1", { token: undefined });
+        expect(sb.sandboxId).toBe("sb-1");
+        expect(nock.isDone()).toBe(true);
+    });
+
     it("waitUntilRunning polls a creating sandbox", async () => {
         api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1", "SANDBOX_STATE_CREATING") });
         const sb = await Sandbox.get("sb-1", OPTS);

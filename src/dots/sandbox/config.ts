@@ -84,7 +84,7 @@ export interface Connection {
 
 /** Resolves the token and builds the {@link Connection} the SDK sends every call through. */
 export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = process.env): Connection {
-    const token = (opts.token ?? env.DIGITALOCEAN_ACCESS_TOKEN)?.trim();
+    const token = (opts.token || env.DIGITALOCEAN_ACCESS_TOKEN)?.trim();
     if (!token) {
         throw new AuthenticationError(
             "no API token: pass `token`, or set DIGITALOCEAN_ACCESS_TOKEN",
@@ -92,7 +92,7 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
     }
     const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token);
     const adapter = new FetchRequestAdapter(authProvider, undefined, undefined, KiotaClientFactory.create(guardedFetch));
-    const baseUrl = (opts.apiUrl ?? env.DIGITALOCEAN_API_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const baseUrl = (opts.apiUrl || env.DIGITALOCEAN_API_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
     adapter.baseUrl = baseUrl;
     return {
         client: createDigitalOceanClient(adapter),
