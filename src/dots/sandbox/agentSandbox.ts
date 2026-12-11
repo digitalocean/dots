@@ -338,7 +338,7 @@ export class AgentSandbox {
      * is best treated as dedicated to the trigger, because messaging it or any call that resumes it wakes it.
      * Pass `pause: true` to pause the sandbox first. Without `pause`, a sandbox that is still awake is for the API to
      * accept or reject. `cron` returns the trigger; `webhook` returns `{ trigger, setup }`, where `setup` holds the
-     * URL and the signing secret, which is shown only once. The Harness API: the sandbox API has no triggers.
+     * URL and the signing secret, which is shown only once. The Harness API, in region mem1 (`https://api-mem1.digitalocean.com`) unless a custom API URL is set: the sandbox API has no triggers.
      *
      * ```ts
      * const t = await box.trigger({ name: "docs-sync", prompt: "Sync the docs", cron: "0 * * * *", pause: true });

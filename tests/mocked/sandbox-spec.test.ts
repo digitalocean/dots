@@ -29,6 +29,8 @@ import {
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
+const MEM1 = "https://api-mem1.digitalocean.com";
+const trig = () => nock(MEM1, { reqheaders: { authorization: "Bearer test-token" } });
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const sandboxInfo = (id = "sb-1") => ({ sandbox_id: id, template: "coding-base", state: "SANDBOX_STATE_RUNNING", size_slug: "mars-2vcpu-4gb" });
 const CRON = { trigger: { trigger_id: "t1", kind: "cron", name: "n", cron: { cron_expr: "0 9 * * 1-5", timezone: "UTC" } } };
@@ -291,9 +293,35 @@ describe("Agent Sandbox spec surface", () => {
     });
 
     describe("Trigger", () => {
+        it("triggers go to the mem1 host by default while sandbox calls keep the normal host", async () => {
+            api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
+            const box = await Sandbox.getSession("s1", OPTS);
+            let body: Record<string, unknown> = {};
+            trig()
+                .post("/v2/harness-runtime/triggers", (b) => ((body = b), true))
+                .reply(201, CRON)
+                .get("/v2/harness-runtime/triggers/by-session/s1")
+                .reply(200, CRON);
+            await box.trigger({ name: "n", prompt: "p", cron: "* * * * *" });
+            expect(body).toMatchObject({ bound_session_id: "s1" });
+            expect((await box.getTrigger())?.id).toBe("t1");
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("a custom API URL is kept for triggers, and no region option is accepted", async () => {
+            const custom = "https://ohr.example.test";
+            nock(custom).post("/v2/harness-runtime/triggers").reply(201, CRON).get("/v2/harness-runtime/triggers/t1").reply(200, CRON);
+            await Trigger.create({ ...OPTS, apiUrl: custom, name: "n", prompt: "p", cron: "* * * * *", agent: { harness: "opencode" } });
+            expect((await Trigger.get("t1", { ...OPTS, apiUrl: custom })).id).toBe("t1");
+            expect(nock.pendingMocks()).toEqual([]);
+            await expect(
+                Trigger.create({ ...OPTS, name: "n", prompt: "p", cron: "* * * * *", agent: { harness: "opencode" }, region: "nyc3" } as never),
+            ).rejects.toThrow(/unsupported option region/);
+        });
+
         it("Trigger.cron with an Agent starts a fresh session per run", async () => {
             let body: Record<string, unknown> = {};
-            api()
+            trig()
                 .post("/v2/harness-runtime/triggers", (b) => ((body = b), true))
                 .reply(201, CRON);
             const t = await Trigger.cron("0 9 * * 1-5", {
@@ -318,7 +346,7 @@ describe("Agent Sandbox spec surface", () => {
             api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             let body: Record<string, unknown> = {};
-            api()
+            trig()
                 .post("/v2/harness-runtime/triggers", (b) => ((body = b), true))
                 .reply(201, CRON);
             await Trigger.create({ name: "docs-sync", cron: "0 * * * *", prompt: "Sync", sandbox: box });
@@ -326,7 +354,7 @@ describe("Agent Sandbox spec surface", () => {
         });
 
         it("Trigger.create with a webhook returns the handle with its url and one-time secret", async () => {
-            api()
+            trig()
                 .post("/v2/harness-runtime/triggers")
                 .reply(201, {
                     trigger: { trigger_id: "t2", name: "pr", kind: "webhook", webhook: { provider: "custom", webhook_url: "https://hook" } },
@@ -340,14 +368,14 @@ describe("Agent Sandbox spec surface", () => {
         });
 
         it("a trigger pauses, resumes, rotates its secret, updates, lists runs and deletes", async () => {
-            api()
+            trig()
                 .post("/v2/harness-runtime/triggers")
                 .reply(201, { trigger: { trigger_id: "t2", name: "pr", kind: "webhook", webhook: { provider: "custom", webhook_url: "https://hook" } }, webhook_secret: "one" })
                 .get("/v2/harness-runtime/webhook-providers")
                 .reply(200, { providers: [] });
             const t = await Trigger.create({ ...OPTS, name: "pr", prompt: "p", webhook: "custom", agent: { harness: "opencode" } });
             const bodies: Record<string, unknown>[] = [];
-            api()
+            trig()
                 .patch("/v2/harness-runtime/triggers/t2", (b) => (bodies.push(b), true))
                 .times(3)
                 .reply(200, { trigger: { trigger_id: "t2", name: "pr", kind: "webhook", status: "paused" } })
@@ -377,11 +405,11 @@ describe("Agent Sandbox spec surface", () => {
         });
 
         it("Trigger.get and Trigger.forSandbox read a trigger; forSandbox is undefined for a session with none", async () => {
-            api().get("/v2/harness-runtime/triggers/t1").reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } });
+            trig().get("/v2/harness-runtime/triggers/t1").reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } });
             expect((await Trigger.get("t1", OPTS)).id).toBe("t1");
             api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
-            api()
+            trig()
                 .get("/v2/harness-runtime/triggers/by-session/s1")
                 .reply(200, { trigger: { trigger_id: "t1", name: "n", kind: "cron" } })
                 .get("/v2/harness-runtime/triggers/by-session/s1")

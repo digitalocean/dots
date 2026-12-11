@@ -81,9 +81,15 @@ async function gatewayError(response: Response, type: string, input: Parameters<
 export interface Connection {
     client: DigitalOceanClient;
     transport: Pick<HarnessStreamOptions, "authProvider" | "baseUrl">;
-    /** The Harness Runtime client for the same token and origin, built on first use. Only agent sessions use it. */
+    /**
+     * The Harness Runtime client for the same token, built on first use. Only triggers use it. It targets
+     * https://api-mem1.digitalocean.com when the API URL is the default, and the custom API URL otherwise.
+     */
     harness(): HarnessRuntime;
 }
+
+/** The Harness API region that serves sandbox triggers. Fixed: not a caller option. */
+const TRIGGER_REGION = "mem1";
 
 /** Resolves the token and builds the {@link Connection} the SDK sends every call through. */
 export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = process.env): Connection {
@@ -101,7 +107,12 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
     return {
         client: createDigitalOceanClient(adapter),
         transport: { authProvider, baseUrl },
-        harness: () => (harness ??= new HarnessRuntime({ token, baseUrl })),
+        harness: () =>
+            (harness ??= new HarnessRuntime(
+                // Triggers are served by the Harness API in region mem1. The default API URL maps to that
+                // regional host; a custom URL (a test host, a proxy) is kept as given. Region is not selectable.
+                baseUrl === DEFAULT_BASE_URL ? { token, region: TRIGGER_REGION } : { token, baseUrl },
+            )),
     };
 }
 

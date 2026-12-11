@@ -18,6 +18,8 @@ import {
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
+const MEM1 = "https://api-mem1.digitalocean.com";
+const trig = () => nock(MEM1, { reqheaders: { authorization: "Bearer test-token" } });
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const AGENT = { harness: "opencode" };
 const CFG = "6f1f0d3e-0000-4000-8000-000000000009";
@@ -334,7 +336,7 @@ describe("unified Sandbox", () => {
 
         it("Sandbox.trigger with `agent` starts a fresh session per run, from the built manifest", async () => {
             const c = capture();
-            api().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
+            trig().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
             const t = await Sandbox.trigger({
                 ...OPTS,
                 name: "docs-sync",
@@ -361,7 +363,7 @@ describe("unified Sandbox", () => {
 
         it("Sandbox.trigger with a manifest and a webhook returns the handle and the one-time setup", async () => {
             const c = capture();
-            api()
+            trig()
                 .post("/v2/harness-runtime/triggers", c.body)
                 .reply(201, {
                     trigger: { trigger_id: "t2", kind: "webhook", webhook: { provider: "github", webhook_url: "https://hook" } },
@@ -391,7 +393,7 @@ describe("unified Sandbox", () => {
         });
 
         it("Sandbox.trigger maps a harness failure to a sandbox error", async () => {
-            api().post("/v2/harness-runtime/triggers").reply(409, { message: "name taken" });
+            trig().post("/v2/harness-runtime/triggers").reply(409, { message: "name taken" });
             const err = await Sandbox.trigger({ ...OPTS, name: "n", prompt: "p", cron: "* * * * *", agent: AGENT }).catch((e) => e);
             expect(err).toBeInstanceOf(ConflictError);
         });
@@ -400,7 +402,7 @@ describe("unified Sandbox", () => {
             api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
             const c = capture();
-            api().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
+            trig().post("/v2/harness-runtime/triggers", c.body).reply(201, CRON);
             const t = await box.trigger({ name: "n", prompt: "p", cron: "0 9 * * 1-5", timezone: "Asia/Kolkata" });
             expect(t.id).toBe("t1");
             expect(c.seen.body).toMatchObject({
@@ -418,7 +420,8 @@ describe("unified Sandbox", () => {
             const order: string[] = [];
             api()
                 .post("/v2/sandboxes/s1/pause")
-                .reply(200, () => (order.push("pause"), { sandbox: sandboxInfo("s1") }))
+                .reply(200, () => (order.push("pause"), { sandbox: sandboxInfo("s1") }));
+            trig()
                 .post("/v2/harness-runtime/triggers")
                 .reply(201, () => (order.push("trigger"), CRON));
             await box.trigger({ name: "n", prompt: "p", cron: "* * * * *", pause: true });
@@ -428,7 +431,7 @@ describe("unified Sandbox", () => {
         it("box.trigger without pause does not pause", async () => {
             api().get("/v2/sandboxes/s1").reply(200, { sandbox: sandboxInfo("s1") });
             const box = await Sandbox.getSession("s1", OPTS);
-            api().post("/v2/harness-runtime/triggers").reply(201, CRON);
+            trig().post("/v2/harness-runtime/triggers").reply(201, CRON);
             await box.trigger({ name: "n", prompt: "p", cron: "* * * * *" });
             expect(nock.isDone()).toBe(true); // no pause interceptor was set, so none was sent
         });
