@@ -709,7 +709,7 @@ async function apiJson(
     const extra: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) extra["Content-Type"] = "application/json";
     const request = await prepareRequest(method, urlTemplate, pathParameters, {}, transport, extra);
-    const response = await (transport.fetchImpl ?? fetch)(request.url, {
+    const response = await fetch(request.url, {
         method: method === HttpMethod.GET ? "GET" : "POST",
         headers: request.headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,
