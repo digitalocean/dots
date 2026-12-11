@@ -122,7 +122,7 @@ describe("Agent Sandbox spec surface", () => {
             ["a registry image that was not built", { agent: { harness: "opencode" }, image: Image.fromRegistry("r.io/a@sha256:1") }, UnsupportedError, /built first/],
             ["an environment that does not exist", { agent: { harness: "opencode" }, environment: "browser" }, UnsupportedError, /does not exist yet/],
             ["a name", { agent: { harness: "opencode" }, name: "n" }, UnsupportedError, /no name field/],
-            ["manageModelAccessKey", { agent: { harness: "opencode" }, manageModelAccessKey: false }, UnsupportedError, /no managed inference key/],
+            ["manageModelAccessKey", { agent: { harness: "opencode" }, manageModelAccessKey: false }, UnsupportedError, /creates the agent's model key itself/],
             ["a snapshot", { agent: { harness: "opencode" }, restoreFromSnapshotId: "s" }, SandboxError, /cannot be combined with `restoreFromSnapshotId`/],
             ["a manifest key with no home", { manifest: { harness: "opencode", resources: { cpu: 2 } } }, UnsupportedError, /manifest key `resources`/],
             ["managed", { agent: { harness: "opencode" }, managed: true }, UnsupportedError, /no managed flag/],

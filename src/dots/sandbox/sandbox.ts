@@ -668,7 +668,7 @@ async function createAgent(opts: AgentSandboxCreateOptions): Promise<AgentSandbo
     const o = opts as AgentCreateBase & { agent?: Agent | AgentOptions; manifest?: Manifest; name?: unknown; manageModelAccessKey?: unknown };
     if (o.name !== undefined) throw new UnsupportedError("Sandbox.create: `name` is not supported: the sandbox API has no name field");
     if (o.manageModelAccessKey !== undefined) {
-        throw new UnsupportedError("Sandbox.create: `manageModelAccessKey` is not supported: the sandbox API has no managed inference key option");
+        throw new UnsupportedError("Sandbox.create: `manageModelAccessKey` is not supported: the sandbox API creates the agent's model key itself");
     }
     refuseNotBuilt(opts, "Sandbox.create");
     rejectUnknownOptions(opts, AGENT_CREATE_KEYS, "Sandbox.create");

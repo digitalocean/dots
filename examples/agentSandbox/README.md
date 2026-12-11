@@ -19,7 +19,7 @@ The `agent` object takes `harness`, `model`, `permissions`, `secrets`, `system_p
 A snapshot of an agent sandbox cannot be restored into a new sandbox, only used for `rollback`.
 A `manifest` is split into the `agent` object and the create fields (`template`, `size_slug`, `env` as `env_vars`, `egress` or
 `network`, `workspace_id`, `ingress_ports`). A manifest key with no home in the create body throws `UnsupportedError`
-naming the key. `name` and `manageModelAccessKey` are not supported (the sandbox API has neither).
+naming the key. `name` and `manageModelAccessKey` are not supported (the sandbox API has no name field, and it creates the agent's model key itself).
 
 Set up the same way as the [sandbox examples](../sandbox/README.md#set-up): Node.js 20.10 or later,
 `npm install`, and

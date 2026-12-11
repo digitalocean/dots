@@ -9,18 +9,21 @@
  * Nothing runs until a trigger fires; the cron here is hourly.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
-import { Agent, Sandbox, Trigger } from "../../src/dots/sandbox/index.js";
+import { Agent, Bash, Permissions, Sandbox, Trigger } from "../../src/dots/sandbox/index.js";
 
 const key = process.env.OPENAI_API_KEY;
 if (!key) throw new Error("Set OPENAI_API_KEY: a trigger's sessions get no managed inference key, so the agent brings its own.");
 
-// A fresh session per run. The agent comes from `agent` (or a full `manifest`).
+// A run has no person to ask, so a fresh trigger needs permissions that never ask: the API refuses the default
+// ask policy. The agent comes from `agent` (or a full `manifest`).
+const permissions = new Permissions({ default: "allow", deny: [Bash("rm -rf *")] });
+
 const hourly = await Trigger.create({
     name: `dots-hourly-${Date.now()}`,
     prompt: "Summarise what changed in /workspace since the last run.",
     cron: "0 * * * *",
     timezone: "UTC", // the default
-    agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }),
+    agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key }, permissions }),
 });
 console.log(`cron trigger ${hourly.id}, next run ${hourly.nextRunAt?.toISOString()}`);
 
@@ -29,7 +32,7 @@ const hook = await Trigger.create({
     name: `dots-hook-${Date.now()}`,
     prompt: "Review this event and say what to do: {{payload}}",
     webhook: "custom", // or "github", "gitlab"
-    agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }),
+    agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key }, permissions }),
 });
 console.log(`webhook ${hook.url}, secret ${hook.secret}`);
 console.log(hook.setup?.text);
@@ -37,7 +40,7 @@ console.log(hook.setup?.text);
 // Bound to an existing session: each run resumes it, so the agent keeps its files and history.
 // `pause: true` pauses the sandbox first, because a bound session must be paused when a run fires.
 // (Triggers stay on the Harness API: the session id is the sandbox id.)
-await using box = await Sandbox.create({ agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key } }) });
+await using box = await Sandbox.create({ agent: new Agent("opencode", { secrets: { OPENAI_API_KEY: key }, permissions }) });
 const bound = await Trigger.create({ sandbox: box, name: `dots-bound-${Date.now()}`, prompt: "Continue the notes in /workspace/notes.md", cron: "0 9 * * 1-5", pause: true });
 console.log(`bound trigger ${bound.id} on session ${box.sessionId}`);
 
