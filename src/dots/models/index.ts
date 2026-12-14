@@ -27361,6 +27361,24 @@ export function createSession_toolsFromDiscriminatorValue(parseNode: ParseNode |
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Session_upgrade_response}
+ */
+// @ts-ignore
+export function createSession_upgrade_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSession_upgrade_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Session_upgrade}
+ */
+// @ts-ignore
+export function createSession_upgradeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSession_upgrade;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Session2}
  */
 // @ts-ignore
@@ -27771,6 +27789,15 @@ export function createStart_provider_connect_requestFromDiscriminatorValue(parse
 // @ts-ignore
 export function createStart_provider_connect_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoStart_provider_connect_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Start_session_upgrade_request}
+ */
+// @ts-ignore
+export function createStart_session_upgrade_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoStart_session_upgrade_request;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -30228,7 +30255,7 @@ export interface Database_user extends AdditionalDataHolder, Parsable {
      */
     password?: string | null;
     /**
-     * A string representing the database user's role. The value will be either"primary" or "normal".
+     * A string representing the database user's role. For Valkey clusters, thevalue will be either "default" or "regular". For all other engines, thevalue will be either "primary" or "normal".
      */
     role?: Database_user_role | null;
     /**
@@ -50284,6 +50311,38 @@ export function deserializeIntoSession_tools_references(session_tools_references
 }
 /**
  * The deserialization information for the current model
+ * @param Session_upgrade The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSession_upgrade(session_upgrade: Partial<Session_upgrade> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { session_upgrade.createdAt = n.getDateValue(); },
+        "error_message": n => { session_upgrade.errorMessage = n.getStringValue(); },
+        "finished_at": n => { session_upgrade.finishedAt = n.getDateValue(); },
+        "from_config_id": n => { session_upgrade.fromConfigId = n.getStringValue(); },
+        "from_template": n => { session_upgrade.fromTemplate = n.getStringValue(); },
+        "session_id": n => { session_upgrade.sessionId = n.getStringValue(); },
+        "started_at": n => { session_upgrade.startedAt = n.getDateValue(); },
+        "state": n => { session_upgrade.state = n.getEnumValue<Session_upgrade_state>(Session_upgrade_stateObject); },
+        "to_config_id": n => { session_upgrade.toConfigId = n.getStringValue(); },
+        "to_template": n => { session_upgrade.toTemplate = n.getStringValue(); },
+        "upgrade_id": n => { session_upgrade.upgradeId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Session_upgrade_response The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSession_upgrade_response(session_upgrade_response: Partial<Session_upgrade_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "upgrade": n => { session_upgrade_response.upgrade = n.getObjectValue<Session_upgrade>(createSession_upgradeFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Session2 The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -50855,6 +50914,17 @@ export function deserializeIntoStart_provider_connect_response(start_provider_co
         "provider": n => { start_provider_connect_response.provider = n.getStringValue(); },
         "status": n => { start_provider_connect_response.status = n.getEnumValue<Start_provider_connect_response_status>(Start_provider_connect_response_statusObject); },
         "verification_code": n => { start_provider_connect_response.verificationCode = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Start_session_upgrade_request The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoStart_session_upgrade_request(start_session_upgrade_request: Partial<Start_session_upgrade_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "to_config_id": n => { start_session_upgrade_request.toConfigId = n.getStringValue(); },
     }
 }
 /**
@@ -52215,6 +52285,10 @@ export function deserializeIntoUser_settings(user_settings: Partial<User_setting
         "mongo_user_settings": n => { user_settings.mongoUserSettings = n.getObjectValue<User_settings_mongo_user_settings>(createUser_settings_mongo_user_settingsFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings.opensearchAcl = n.getCollectionOfObjectValues<User_settings_opensearch_acl>(createUser_settings_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings.pgAllowReplication = n.getBooleanValue(); },
+        "valkey_acl_categories": n => { user_settings.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -52265,6 +52339,10 @@ export function deserializeIntoUser_settings_update(user_settings_update: Partia
         "acl": n => { user_settings_update.acl = n.getCollectionOfObjectValues<User_settings_update_acl>(createUser_settings_update_aclFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings_update.opensearchAcl = n.getCollectionOfObjectValues<User_settings_update_opensearch_acl>(createUser_settings_update_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings_update.pgAllowReplication = n.getBooleanValue(); },
+        "valkey_acl_categories": n => { user_settings_update.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings_update.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings_update.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings_update.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -85035,6 +85113,40 @@ export function serializeSession_tools_references(writer: SerializationWriter, s
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Session_upgrade The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSession_upgrade(writer: SerializationWriter, session_upgrade: Partial<Session_upgrade> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!session_upgrade || isSerializingDerivedType) { return; }
+    writer.writeDateValue("created_at", session_upgrade.createdAt);
+    writer.writeStringValue("error_message", session_upgrade.errorMessage);
+    writer.writeDateValue("finished_at", session_upgrade.finishedAt);
+    writer.writeStringValue("from_config_id", session_upgrade.fromConfigId);
+    writer.writeStringValue("from_template", session_upgrade.fromTemplate);
+    writer.writeStringValue("session_id", session_upgrade.sessionId);
+    writer.writeDateValue("started_at", session_upgrade.startedAt);
+    writer.writeEnumValue<Session_upgrade_state>("state", session_upgrade.state);
+    writer.writeStringValue("to_config_id", session_upgrade.toConfigId);
+    writer.writeStringValue("to_template", session_upgrade.toTemplate);
+    writer.writeStringValue("upgrade_id", session_upgrade.upgradeId);
+    writer.writeAdditionalData(session_upgrade.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Session_upgrade_response The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSession_upgrade_response(writer: SerializationWriter, session_upgrade_response: Partial<Session_upgrade_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!session_upgrade_response || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Session_upgrade>("upgrade", session_upgrade_response.upgrade, serializeSession_upgrade);
+    writer.writeAdditionalData(session_upgrade_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Session2 The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -85639,6 +85751,18 @@ export function serializeStart_provider_connect_response(writer: SerializationWr
     writer.writeEnumValue<Start_provider_connect_response_status>("status", start_provider_connect_response.status);
     writer.writeStringValue("verification_code", start_provider_connect_response.verificationCode);
     writer.writeAdditionalData(start_provider_connect_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Start_session_upgrade_request The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeStart_session_upgrade_request(writer: SerializationWriter, start_session_upgrade_request: Partial<Start_session_upgrade_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!start_session_upgrade_request || isSerializingDerivedType) { return; }
+    writer.writeStringValue("to_config_id", start_session_upgrade_request.toConfigId);
+    writer.writeAdditionalData(start_session_upgrade_request.additionalData);
 }
 /**
  * Serializes information the current object
@@ -87072,6 +87196,10 @@ export function serializeUser_settings(writer: SerializationWriter, user_setting
     writer.writeObjectValue<User_settings_mongo_user_settings>("mongo_user_settings", user_settings.mongoUserSettings, serializeUser_settings_mongo_user_settings);
     writer.writeCollectionOfObjectValues<User_settings_opensearch_acl>("opensearch_acl", user_settings.opensearchAcl, serializeUser_settings_opensearch_acl);
     writer.writeBooleanValue("pg_allow_replication", user_settings.pgAllowReplication);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_categories", user_settings.valkeyAclCategories);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_channels", user_settings.valkeyAclChannels);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_commands", user_settings.valkeyAclCommands);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_keys", user_settings.valkeyAclKeys);
     writer.writeAdditionalData(user_settings.additionalData);
 }
 /**
@@ -87126,6 +87254,10 @@ export function serializeUser_settings_update(writer: SerializationWriter, user_
     writer.writeCollectionOfObjectValues<User_settings_update_acl>("acl", user_settings_update.acl, serializeUser_settings_update_acl);
     writer.writeCollectionOfObjectValues<User_settings_update_opensearch_acl>("opensearch_acl", user_settings_update.opensearchAcl, serializeUser_settings_update_opensearch_acl);
     writer.writeBooleanValue("pg_allow_replication", user_settings_update.pgAllowReplication);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_categories", user_settings_update.valkeyAclCategories);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_channels", user_settings_update.valkeyAclChannels);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_commands", user_settings_update.valkeyAclCommands);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_keys", user_settings_update.valkeyAclKeys);
     writer.writeAdditionalData(user_settings_update.additionalData);
 }
 /**
@@ -88863,6 +88995,62 @@ export interface Session_tools_references extends AdditionalDataHolder, Parsable
 }
 export type Session_tools_references_kind = (typeof Session_tools_references_kindObject)[keyof typeof Session_tools_references_kindObject];
 /**
+ * One nest-swap upgrade of a session onto another Agent Config whose sandbox template differs from the running session. Same-template targets are rejected. On SUCCEEDED the session's config moves to to_config_id. Internal fields (team_id, nest-swap id) are never serialized.
+ */
+export interface Session_upgrade extends AdditionalDataHolder, Parsable {
+    /**
+     * The created_at property
+     */
+    createdAt?: Date | null;
+    /**
+     * The error_message property
+     */
+    errorMessage?: string | null;
+    /**
+     * The finished_at property
+     */
+    finishedAt?: Date | null;
+    /**
+     * The from_config_id property
+     */
+    fromConfigId?: string | null;
+    /**
+     * The from_template property
+     */
+    fromTemplate?: string | null;
+    /**
+     * The session_id property
+     */
+    sessionId?: string | null;
+    /**
+     * The started_at property
+     */
+    startedAt?: Date | null;
+    /**
+     * Harness-side nest-swap upgrade saga state.
+     */
+    state?: Session_upgrade_state | null;
+    /**
+     * The to_config_id property
+     */
+    toConfigId?: string | null;
+    /**
+     * The to_template property
+     */
+    toTemplate?: string | null;
+    /**
+     * Public upgrade id (UUIDv7).
+     */
+    upgradeId?: string | null;
+}
+export interface Session_upgrade_response extends AdditionalDataHolder, Parsable {
+    /**
+     * One nest-swap upgrade of a session onto another Agent Config whose sandbox template differs from the running session. Same-template targets are rejected. On SUCCEEDED the session's config moves to to_config_id. Internal fields (team_id, nest-swap id) are never serialized.
+     */
+    upgrade?: Session_upgrade | null;
+}
+export type Session_upgrade_state = (typeof Session_upgrade_stateObject)[keyof typeof Session_upgrade_stateObject];
+/**
  * A session represents a conversation monitored by Signals, such as a Harness Runtime environment session or a Serverless Inference chat completion.
  */
 export interface Session2 extends AdditionalDataHolder, Parsable {
@@ -89516,6 +89704,12 @@ export interface Start_provider_connect_response extends AdditionalDataHolder, P
     verificationCode?: string | null;
 }
 export type Start_provider_connect_response_status = (typeof Start_provider_connect_response_statusObject)[keyof typeof Start_provider_connect_response_statusObject];
+export interface Start_session_upgrade_request extends AdditionalDataHolder, Parsable {
+    /**
+     * Target Agent Config id.
+     */
+    toConfigId?: string | null;
+}
 export interface State extends AdditionalDataHolder, Parsable {
     /**
      * The previous_outage property
@@ -91379,6 +91573,22 @@ export interface User_settings extends AdditionalDataHolder, Parsable {
      * For PostgreSQL clusters, set to `true` to grant the user replicationprivileges. When omitted on create or update, the value defaults to`false` and replication privileges are not granted. This option is notcurrently supported for other database engines.
      */
     pgAllowReplication?: boolean | null;
+    /**
+     * For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, `+@read`). This option is not currently supported for other database engines.
+     */
+    valkeyAclCategories?: string[] | null;
+    /**
+     * For Valkey clusters, Pub/Sub channel patterns the user can access (for example, `*` or `news:*`). Write patterns without the `&` prefix used in Valkey ACL rules. Defaults to `*` when omitted. This option is not currently supported for other database engines.
+     */
+    valkeyAclChannels?: string[] | null;
+    /**
+     * For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, `+get`). This option is not currently supported for other database engines.
+     */
+    valkeyAclCommands?: string[] | null;
+    /**
+     * For Valkey clusters, key patterns the user can access (for example, `cache:*`). Write patterns without the `~` prefix used in Valkey ACL rules; a leading `~` is treated as part of the key name. This option is not currently supported for other database engines.
+     */
+    valkeyAclKeys?: string[] | null;
 }
 export interface User_settings_acl extends AdditionalDataHolder, Parsable {
     /**
@@ -91421,7 +91631,7 @@ export interface User_settings_opensearch_acl extends AdditionalDataHolder, Pars
 }
 export type User_settings_opensearch_acl_permission = (typeof User_settings_opensearch_acl_permissionObject)[keyof typeof User_settings_opensearch_acl_permissionObject];
 /**
- * User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, and OpenSearch clusters. For other engines,the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.
+ * User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For otherengines, the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.
  */
 export interface User_settings_update extends AdditionalDataHolder, Parsable {
     /**
@@ -91436,6 +91646,22 @@ export interface User_settings_update extends AdditionalDataHolder, Parsable {
      * For PostgreSQL clusters, set to `true` to grant the user replicationprivileges. When omitted on create or update, the value defaults to`false` and replication privileges are not granted. This option is notcurrently supported for other database engines.
      */
     pgAllowReplication?: boolean | null;
+    /**
+     * For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, `+@read`). At least one `valkey_acl_*` field must be set when updating a Valkey user. Each list that is set replaces the existing list; lists that are omitted keep their current values.
+     */
+    valkeyAclCategories?: string[] | null;
+    /**
+     * For Valkey clusters, Pub/Sub channel patterns the user can access (for example, `*` or `news:*`). Write patterns without the `&` prefix used in Valkey ACL rules.
+     */
+    valkeyAclChannels?: string[] | null;
+    /**
+     * For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, `+get`).
+     */
+    valkeyAclCommands?: string[] | null;
+    /**
+     * For Valkey clusters, key patterns the user can access (for example, `cache:*`). Write patterns without the `~` prefix used in Valkey ACL rules; a leading `~` is treated as part of the key name.
+     */
+    valkeyAclKeys?: string[] | null;
 }
 export interface User_settings_update_acl extends AdditionalDataHolder, Parsable {
     /**
@@ -94477,11 +94703,13 @@ export const Database_replica_statusObject = {
     Forking: "forking",
 } as const;
 /**
- * A string representing the database user's role. The value will be either"primary" or "normal".
+ * A string representing the database user's role. For Valkey clusters, thevalue will be either "default" or "regular". For all other engines, thevalue will be either "primary" or "normal".
  */
 export const Database_user_roleObject = {
     Primary: "primary",
     Normal: "normal",
+    DefaultEscaped: "default",
+    Regular: "regular",
 } as const;
 export const DbaasClusterStatusObject = {
     CREATING: "CREATING",
@@ -96182,6 +96410,16 @@ export const Session_statusObject = {
 export const Session_tools_references_kindObject = {
     SESSION_TOOL_REFERENCE_KIND_TOOL: "SESSION_TOOL_REFERENCE_KIND_TOOL",
     SESSION_TOOL_REFERENCE_KIND_TOOLBELT: "SESSION_TOOL_REFERENCE_KIND_TOOLBELT",
+} as const;
+/**
+ * Harness-side nest-swap upgrade saga state.
+ */
+export const Session_upgrade_stateObject = {
+    PENDING: "PENDING",
+    RUNNING: "RUNNING",
+    SUCCEEDED: "SUCCEEDED",
+    FAILED: "FAILED",
+    ROLLED_BACK: "ROLLED_BACK",
 } as const;
 /**
  * Where a snapshot is in its life.- `SNAPSHOT_STATE_CREATING`: The capture is in progress.- `SNAPSHOT_STATE_UPLOADING`: The capture finished and the artifacts are uploading to storage.- `SNAPSHOT_STATE_COMPLETE`: The snapshot is ready. You can start sandboxes from it.- `SNAPSHOT_STATE_FAILED`: The snapshot failed. See `error_message`.
