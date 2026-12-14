@@ -50,6 +50,7 @@ on a DigitalOcean model.
 | [`11-agent-option.ts`](11-agent-option.ts) | `Sandbox.create({ agent: new Agent(harness, { model, env, secrets, permissions }) })` instead of a manifest (or the plain object), and `box.agent`: `run`, `send`, `history`, `cancel` |
 | [`12-triggers.ts`](12-triggers.ts) | `Sandbox.trigger({ agent \| manifest, cron \| webhook })` for a fresh session per run, and `box.trigger({ ..., pause })` bound to an agent sandbox (Harness API) |
 | [`13-spec-surface.ts`](13-spec-surface.ts) | the spec's shape: `Image`, `egress`, `Permissions` + `Bash`, `box.agent.run` as a property with `onApproval`, and `box.execStream` |
+| [`14-skills.ts`](14-skills.ts) | A `manifest` with inline `skills`: two skills, the sandbox reports them in `info.agent`, and the agent follows the one that matches |
 
 ```shell
 npx tsx examples/agentSandbox/01-create.ts
