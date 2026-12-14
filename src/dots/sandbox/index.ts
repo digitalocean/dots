@@ -66,11 +66,13 @@ export {
 export {
     Exec,
     ExecSession,
+    type ExecAttachOptions,
     type ExecCallable,
     type ExecCallOptions,
     type ExecCommand,
     type ExecDuration,
     type ExecEvent,
+    type ExecListEntry,
     type ExecPtyOptions,
     type ExecResult,
     type ExecRunOptions,

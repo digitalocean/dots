@@ -433,9 +433,17 @@ for await (const event of session) {                      // started, stdout, st
 const shell = await sandbox.exec.start(undefined, { pty: { rows: 24, cols: 80, term: "xterm-256color" } });
 await shell.resize(40, 120);
 shell.close();                                            // disconnects; the process may keep running
+
+// keepAlive (requires pty): close the stream without ending the PTY; list / attach / kill by execId
+const live = await sandbox.exec.start(undefined, { pty: true, keepAlive: true });
+const execId = live.execId!;
+live.close();
+await sandbox.exec.list();                                // keep_alive PTYs still running
+const again = await sandbox.exec.attach(execId);          // stream from now on
+await sandbox.exec.kill(execId);
 ```
 
-A stream that ends without an exit event throws `SandboxError`. Options are checked before the request is sent: a command is required unless `pty` is set, `timeoutSeconds` must be a non-negative integer, and PTY rows and columns must be 1 to 1000.
+A stream that ends without an exit event throws `SandboxError` (except `exec.attach`, where a newer attach can end the stream without `exit`). Options are checked before the request is sent: a command is required unless `pty` is set, `keepAlive` requires `pty`, `timeoutSeconds` must be a non-negative integer, and PTY rows and columns must be 1 to 1000.
 
 ## **Known Issues**
 

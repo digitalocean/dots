@@ -76,6 +76,7 @@ npx tsx check.ts && rm check.ts
 | [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
 | [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
 | [`25-preview-url.ts`](25-preview-url.ts) | `ingressPorts` and `sandbox.expose(port)`: open a web server in the sandbox through its HTTPS preview URL |
+| [`26-keep-alive.ts`](26-keep-alive.ts) | `keepAlive` PTY: start, detach, `exec.list`, `exec.attach`, `exec.kill` by exec id |
 
 ```shell
 npx tsx examples/sandbox/01-hello.ts
@@ -348,6 +349,25 @@ Expected: `size: 24 80`, then `size: 40 120`, then `[shell exited with 0]`.
 
 Try this: run `["python3"]` on a PTY and type into it.
 
+## 26. Keep-alive PTY
+
+```ts
+const session = await sbx.exec.start(["bash", "-lc", "while :; do echo tick; sleep 1; done"], {
+    pty: true,
+    keepAlive: true,
+});
+const execId = session.execId!;
+session.close();                                 // disconnect; the PTY keeps running
+await sbx.exec.list();                           // [{ execId, argv, workdir, startedAt }]
+const again = await sbx.exec.attach(execId);     // new output from now on
+await sbx.exec.kill(execId);                     // SIGKILL and free the slot
+```
+
+`keepAlive` needs `pty`. Closing the start stream does not end the guest process. Use
+`exec.list` to find live keep_alive PTYs, `exec.attach(execId)` to read again, and
+`exec.kill(execId)` when finished. A newer attach ends the previous attach stream without
+an `exit` event. Guest images without keep_alive return 409.
+
 ## 14. Archive
 
 ```ts
@@ -478,7 +498,8 @@ Moves a file of up to 50 GiB in or out of a sandbox. The file goes to and from D
 
 Working on the test API: create, get, list, connect, pause, resume, kill; `sbx.exec(...)`
 with every option, `exec.run`, `exec.start` sessions (`writeStdin`, `closeStdin`, `wait`,
-iteration, `close`, `pty` with `resize`); archive upload and download under `/workspace`; `sbx.commands.list/start/kill`; snapshot create, `waitUntilReady`,
+iteration, `close`, `pty` with `resize`, `keepAlive` with `list` / `attach` / `kill` when the
+guest image supports it); archive upload and download under `/workspace`; `sbx.commands.list/start/kill`; snapshot create, `waitUntilReady`,
 get and delete; template list, create, wait and delete.
 
 Not working yet, and how the examples cope:
