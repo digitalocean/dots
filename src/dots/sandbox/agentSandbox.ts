@@ -368,6 +368,11 @@ export class AgentSandbox {
         return this.sandbox.resume();
     }
 
+    /** Updates mutable settings on a running or paused durable sandbox. */
+    async update(opts: { maxTimeoutSeconds?: number }): Promise<SandboxInfo> {
+        return this.sandbox.update(opts);
+    }
+
     /** Deletes the agent sandbox for good. Resolves `false` when it is already gone. */
     async kill(): Promise<boolean> {
         return this.sandbox.kill();

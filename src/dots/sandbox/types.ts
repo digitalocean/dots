@@ -61,6 +61,10 @@ export interface SandboxInfo {
     workspaceId?: string;
     /** The managed agent, when the sandbox was created with one. Absent for a bare sandbox. Never holds secrets. */
     agent?: SandboxAgentInfo;
+    /** Optional lifetime of the sandbox in seconds before it is deleted. */
+    maxTimeoutSeconds?: number;
+    /** When the sandbox will be deleted, running or paused. */
+    expiresAt?: Date;
 }
 
 import { SandboxError } from "./errors.js";
@@ -76,6 +80,8 @@ export function toInfo(model: SandboxModel | null | undefined): SandboxInfo {
         restoredFromSnapshotId: model.restoredFromSnapshotId ?? undefined,
         workspaceId: model.workspaceId ?? undefined,
         agent: model.agent ? toAgentInfo(model.agent) : undefined,
+        maxTimeoutSeconds: model.maxTimeoutSeconds ?? undefined,
+        expiresAt: model.expiresAt ?? undefined,
     };
 }
 
