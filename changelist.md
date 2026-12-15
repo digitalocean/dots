@@ -1,35 +1,8 @@
 ## Changelist
 
-Current commit: digitalocean/openapi@97df44d (1970-01-01T00:00:00Z)
-Target commit: digitalocean/openapi@ff63fbe (2026-12-11T14:48:12Z)
+Current commit: digitalocean/openapi@ff63fbe (2026-12-11T14:48:12Z)
+Target commit: digitalocean/openapi@5fd6465 (2026-12-15T08:04:38Z)
 
-* digitalocean/openapi#1414: sandboxes: sync PATCH update and max_timeout from sandbox-api - 2026-12-11T11:46:40Z []
-* digitalocean/openapi#1412: fix(sandboxes): document directory watch errors, renames and required path - 2026-12-11T11:35:40Z []
-* digitalocean/openapi#1411: sandboxes: sync agent create, keep-alive exec, and files watch  - 2026-12-11T06:44:25Z []
-* digitalocean/openapi#1409: fix(sandboxes): document DELETE success as 204 No Content - 2026-12-10T18:24:56Z []
-* digitalocean/openapi#1408: feat(sandboxes): document keep_alive exec list, attach, and kill - 2026-12-11T07:07:12Z []
-* digitalocean/openapi#1407: apps: document ListDeployments 2,000 listing depth - 2026-12-10T11:05:32Z []
-* digitalocean/openapi#1406: Sandbox api openapi sync changes - 2026-12-10T11:47:29Z []
-* digitalocean/openapi#1404: microvms: document idle timeout limits and auto_pause on update - 2026-12-10T15:50:21Z []
-* digitalocean/openapi#1401: Add 403 responses to UpdateDestination and DeleteDestination - 2026-12-10T12:31:40Z []
-* digitalocean/openapi#1400: droplets: document the pending reclaim report endpoint - 2026-12-09T20:30:25Z []
-* digitalocean/openapi#1397: VULN-4325: align sink list/get docs with production behavior - 2026-12-09T12:47:54Z []
-* digitalocean/openapi#1394: olove: Add spot_reclaimed_at property in node pool object - 2026-12-08T17:38:29Z []
-* digitalocean/openapi#1393: sandboxes: document the optional Idempotency-Key on create, fork, rollback and workspace create - 2026-12-08T11:44:23Z []
-* digitalocean/openapi#1391: MSANDBOX-780: add preview URL ingress and create-time ingress_ports - 2026-12-07T17:19:31Z []
-* digitalocean/openapi#1390: agents: PATCH a session's name and keep_warm - 2026-12-07T15:13:00Z []
-* digitalocean/openapi#1389: sandboxes: document that a restore must use the snapshot's template - 2026-12-07T17:23:35Z []
-* digitalocean/openapi#1388: microvms: document registry_credential on create - 2026-12-06T07:39:38Z []
-* digitalocean/openapi#1385: agents: name the error ids on workspace create 409 and 422 (MARSOHS-3575) - 2026-12-04T09:09:31Z []
-* digitalocean/openapi#1384: sandboxes: document staged file upload and download up to 50 GiB - 2026-12-09T17:25:29Z []
-* digitalocean/openapi#1380: microvms: document entrypoint and command create overrides - 2026-12-03T06:00:51Z []
-* digitalocean/openapi#1379: Action Gateway: add missing routes, sync shipped fields, and clarify descriptions - 2026-12-11T14:48:12Z []
-* digitalocean/openapi#1378: sandboxes: sync /v2/sandboxes fork and rollback from sandbox-api - 2026-12-03T13:01:48Z []
-* digitalocean/openapi#1376: sandboxes: add restore_from_snapshot_id and network to create request - 2026-12-02T09:08:52Z []
-* digitalocean/openapi#1374: COBS-2050: publish Insights log export paths in OpenAPI - 2026-11-30T14:39:48Z []
-* digitalocean/openapi#1372: Drop Replit and detect GitHub Copilot only through COPILOT_CLI - 2026-11-27T09:23:02Z []
-* digitalocean/openapi#1371: change in workflow trigger token - 2026-11-27T07:31:10Z []
-* digitalocean/openapi#1370: feat(sandbox): add persistent workspaces API (MSANDBOX-759) - 2026-12-06T07:18:51Z []
-* digitalocean/openapi#1368: agents: add skills to session_mutability (MARSOHS-3133) - 2026-11-25T17:56:05Z []
-* digitalocean/openapi#1367: docs(MARSOHS-3129): document the 429 on DELETE session for workspace removals - 2026-11-26T06:33:40Z []
-* digitalocean/openapi#1366: agents: fix OAuth connection switch ownership wording in PATCH session (MARSOHS-3145) - 2026-11-25T15:13:25Z []
+* digitalocean/openapi#1416: agents: document session upgrade nest-swap endpoints - 2026-12-14T11:09:47Z []
+* digitalocean/openapi#1415: databases: fix Advanced Edition spec descriptions - 2026-12-15T08:04:38Z []
+* digitalocean/openapi#1410: DBAAS-8956: document Valkey user management in the databases API - 2026-12-14T08:09:55Z []
