@@ -28,6 +28,10 @@ import { ResumeRequestBuilderRequestsMetadata, type ResumeRequestBuilder } from 
 // @ts-ignore
 import { SandboxRequestBuilderNavigationMetadata, type SandboxRequestBuilder } from './sandbox/index.js';
 // @ts-ignore
+import { type UpgradeRequestBuilder, UpgradeRequestBuilderRequestsMetadata } from './upgrade/index.js';
+// @ts-ignore
+import { type UpgradesRequestBuilder, UpgradesRequestBuilderNavigationMetadata } from './upgrades/index.js';
+// @ts-ignore
 import { type WorkspaceRequestBuilder, WorkspaceRequestBuilderNavigationMetadata } from './workspace/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
@@ -84,6 +88,14 @@ export interface WithSession_ItemRequestBuilder extends BaseRequestBuilder<WithS
      * The sandbox property
      */
     get sandbox(): SandboxRequestBuilder;
+    /**
+     * The upgrade property
+     */
+    get upgrade(): UpgradeRequestBuilder;
+    /**
+     * The upgrades property
+     */
+    get upgrades(): UpgradesRequestBuilder;
     /**
      * The workspace property
      */
@@ -196,6 +208,12 @@ export const WithSession_ItemRequestBuilderNavigationMetadata: Record<Exclude<ke
     },
     sandbox: {
         navigationMetadata: SandboxRequestBuilderNavigationMetadata,
+    },
+    upgrade: {
+        requestsMetadata: UpgradeRequestBuilderRequestsMetadata,
+    },
+    upgrades: {
+        navigationMetadata: UpgradesRequestBuilderNavigationMetadata,
     },
     workspace: {
         navigationMetadata: WorkspaceRequestBuilderNavigationMetadata,
