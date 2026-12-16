@@ -36,7 +36,7 @@ export function deserializeIntoSubnetsGetResponse(subnetsGetResponse: Partial<Su
     return {
         "links": n => { subnetsGetResponse.links = n.getObjectValue<Page_links>(createPage_linksFromDiscriminatorValue); },
         "meta": n => { subnetsGetResponse.meta = n.getObjectValue<Meta_properties>(createMeta_propertiesFromDiscriminatorValue); },
-        "vpc_subnet": n => { subnetsGetResponse.vpcSubnet = n.getCollectionOfObjectValues<Vpc_subnet>(createVpc_subnetFromDiscriminatorValue); },
+        "vpc_subnets": n => { subnetsGetResponse.vpcSubnets = n.getCollectionOfObjectValues<Vpc_subnet>(createVpc_subnetFromDiscriminatorValue); },
     }
 }
 /**
@@ -61,7 +61,7 @@ export function serializeSubnetsGetResponse(writer: SerializationWriter, subnets
     if (!subnetsGetResponse || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Page_links>("links", subnetsGetResponse.links, serializePage_links);
     writer.writeObjectValue<Meta_properties>("meta", subnetsGetResponse.meta, serializeMeta_properties);
-    writer.writeCollectionOfObjectValues<Vpc_subnet>("vpc_subnet", subnetsGetResponse.vpcSubnet, serializeVpc_subnet);
+    writer.writeCollectionOfObjectValues<Vpc_subnet>("vpc_subnets", subnetsGetResponse.vpcSubnets, serializeVpc_subnet);
     writer.writeAdditionalData(subnetsGetResponse.additionalData);
 }
 /**
@@ -86,9 +86,9 @@ export interface SubnetsGetResponse extends AdditionalDataHolder, Parsable {
      */
     meta?: Meta_properties | null;
     /**
-     * The vpc_subnet property
+     * The vpc_subnets property
      */
-    vpcSubnet?: Vpc_subnet[] | null;
+    vpcSubnets?: Vpc_subnet[] | null;
 }
 export interface SubnetsPostResponse extends AdditionalDataHolder, Parsable {
     /**
