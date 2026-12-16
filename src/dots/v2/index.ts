@@ -16,6 +16,8 @@ import { BillingRequestBuilderNavigationMetadata, type BillingRequestBuilder } f
 // @ts-ignore
 import { Byoip_prefixesRequestBuilderNavigationMetadata, Byoip_prefixesRequestBuilderRequestsMetadata, type Byoip_prefixesRequestBuilder } from './byoip_prefixes/index.js';
 // @ts-ignore
+import { CatalogRequestBuilderNavigationMetadata, type CatalogRequestBuilder } from './catalog/index.js';
+// @ts-ignore
 import { CdnRequestBuilderNavigationMetadata, type CdnRequestBuilder } from './cdn/index.js';
 // @ts-ignore
 import { CertificatesRequestBuilderNavigationMetadata, CertificatesRequestBuilderRequestsMetadata, type CertificatesRequestBuilder } from './certificates/index.js';
@@ -132,6 +134,10 @@ export interface V2RequestBuilder extends BaseRequestBuilder<V2RequestBuilder> {
      * The byoip_prefixes property
      */
     get byoip_prefixes(): Byoip_prefixesRequestBuilder;
+    /**
+     * The catalog property
+     */
+    get catalog(): CatalogRequestBuilder;
     /**
      * The cdn property
      */
@@ -330,6 +336,9 @@ export const V2RequestBuilderNavigationMetadata: Record<Exclude<keyof V2RequestB
     byoip_prefixes: {
         requestsMetadata: Byoip_prefixesRequestBuilderRequestsMetadata,
         navigationMetadata: Byoip_prefixesRequestBuilderNavigationMetadata,
+    },
+    catalog: {
+        navigationMetadata: CatalogRequestBuilderNavigationMetadata,
     },
     cdn: {
         navigationMetadata: CdnRequestBuilderNavigationMetadata,
