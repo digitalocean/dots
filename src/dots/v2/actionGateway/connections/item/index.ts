@@ -4,12 +4,24 @@
 // @ts-ignore
 import { createDelete_connection_responseFromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, createGet_connection_responseFromDiscriminatorValue, createUpdate_connection_responseFromDiscriminatorValue, serializeConnection_update, serializeUpdate_connection_response, type Connection_update, type Delete_connection_response, type ErrorEscaped, type Get_connection_response, type Update_connection_response } from '../../../../models/index.js';
 // @ts-ignore
-import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
+import { AuthorizationRequestBuilderNavigationMetadata, type AuthorizationRequestBuilder } from './authorization/index.js';
+// @ts-ignore
+import { ReconnectRequestBuilderRequestsMetadata, type ReconnectRequestBuilder } from './reconnect/index.js';
+// @ts-ignore
+import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
 /**
  * Builds and executes requests for operations under /v2/action-gateway/connections/{id}
  */
 export interface ConnectionsItemRequestBuilder extends BaseRequestBuilder<ConnectionsItemRequestBuilder> {
+    /**
+     * The authorization property
+     */
+    get authorization(): AuthorizationRequestBuilder;
+    /**
+     * The reconnect property
+     */
+    get reconnect(): ReconnectRequestBuilder;
     /**
      * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -79,6 +91,17 @@ export interface ConnectionsItemRequestBuilderDeleteQueryParameters {
  * Uri template for the request builder.
  */
 export const ConnectionsItemRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/connections/{id}{?force*}";
+/**
+ * Metadata for all the navigation properties in the request builder.
+ */
+export const ConnectionsItemRequestBuilderNavigationMetadata: Record<Exclude<keyof ConnectionsItemRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
+    authorization: {
+        navigationMetadata: AuthorizationRequestBuilderNavigationMetadata,
+    },
+    reconnect: {
+        requestsMetadata: ReconnectRequestBuilderRequestsMetadata,
+    },
+};
 /**
  * Metadata for all the requests in the request builder.
  */

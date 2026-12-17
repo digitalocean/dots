@@ -8,7 +8,7 @@ import { type AdditionalDataHolder, type BaseRequestBuilder, type Parsable, type
 
 export interface BackupsGetResponse extends AdditionalDataHolder, Parsable {
     /**
-     * If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.
+     * If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.**Note**: This attribute is not available for PostgreSQL and MySQL Advanced Edition clusters.
      */
     backupProgress?: string | null;
     /**
