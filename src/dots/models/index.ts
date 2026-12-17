@@ -1512,6 +1512,23 @@ export interface Alerts extends AdditionalDataHolder, Parsable {
     slack?: Slack_details[] | null;
 }
 /**
+ * Free usage that comes with a product.
+ */
+export interface Allowance extends AdditionalDataHolder, Parsable {
+    /**
+     * Identifier of the allowance.
+     */
+    allowanceId?: string | null;
+    /**
+     * How much free usage is included, in `unit`.
+     */
+    quantity?: string | null;
+    /**
+     * Unit of `quantity`.
+     */
+    unit?: string | null;
+}
+/**
  * An object specifying whether the AMD Device Metrics Exporter should be enabled in the Kubernetes cluster.
  */
 export interface Amd_gpu_device_metrics_exporter_plugin extends AdditionalDataHolder, Parsable {
@@ -11569,6 +11586,23 @@ export interface Async_invoke_response extends AdditionalDataHolder, Parsable {
 export interface Async_invoke_response_output extends AdditionalDataHolder, Parsable {
 }
 export type Async_invoke_response_status = (typeof Async_invoke_response_statusObject)[keyof typeof Async_invoke_response_statusObject];
+/**
+ * A property of a SKU, such as its vCPU count or memory.
+ */
+export interface Attribute extends AdditionalDataHolder, Parsable {
+    /**
+     * Name of the attribute.
+     */
+    name?: string | null;
+    /**
+     * Unit of the value. Left out when the value has no unit.
+     */
+    unit?: string | null;
+    /**
+     * Value of the attribute.
+     */
+    value?: string | null;
+}
 export interface Autoscale_pool extends AdditionalDataHolder, Parsable {
     /**
      * The number of active Droplets in the autoscale pool.
@@ -12231,6 +12265,69 @@ export interface Cancel_session_turn_response extends AdditionalDataHolder, Pars
     runId?: string | null;
 }
 export type Cancel_session_turn_response_outcome = (typeof Cancel_session_turn_response_outcomeObject)[keyof typeof Cancel_session_turn_response_outcomeObject];
+/**
+ * Free usage that comes with a SKU.
+ */
+export interface Catalog_allowance extends AdditionalDataHolder, Parsable {
+    /**
+     * How much free usage is included, in `unit`.
+     */
+    quantity?: string | null;
+    /**
+     * Unit of `quantity`.
+     */
+    unit?: string | null;
+}
+/**
+ * One way a SKU is charged.
+ */
+export interface Catalog_price extends AdditionalDataHolder, Parsable {
+    /**
+     * Currency of the amounts.
+     */
+    currency?: string | null;
+    /**
+     * The most you are charged for this price in a month. Left out when there is no cap.
+     */
+    monthlyCap?: string | null;
+    /**
+     * Price per `unit`.
+     */
+    rate?: string | null;
+    /**
+     * What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`. Every unit is listed in the Product Catalog overview.
+     */
+    unit?: string | null;
+}
+/**
+ * A SKU with its attributes and current prices.
+ */
+export interface Catalog_sku extends AdditionalDataHolder, Parsable {
+    /**
+     * Free usage that comes with the SKU.
+     */
+    allowances?: Catalog_allowance[] | null;
+    /**
+     * Properties of the SKU, sorted by name.
+     */
+    attributes?: Attribute[] | null;
+    /**
+     * Name of the SKU.
+     */
+    displayName?: string | null;
+    /**
+     * The most specific product group the SKU belongs to.
+     */
+    group?: Product_group_ref | null;
+    /**
+     * How the SKU is charged.
+     */
+    prices?: Catalog_price[] | null;
+    /**
+     * The SKU's billing identifier.
+     */
+    sku?: string | null;
+}
 export interface Cdn_endpoint extends AdditionalDataHolder, Parsable {
     /**
      * The ID of a DigitalOcean managed TLS certificate used for SSL when a custom subdomain is provided.
@@ -13031,6 +13128,10 @@ export interface Cluster_read extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
+     * A boolean value indicating whether the managed Gateway API is disabled for the cluster. Set to `true` to opt out of the managed Gateway API. Once a cluster has opted out, DOKS stops reconciling the Gateway API CRDs, and you become responsible for installing, upgrading, and maintaining them. While you run your own versions of the Gateway API CRDs, using Gateway API with the `cilium` GatewayClass is not supported. This cannot be set back to `false`; attempting to do so returns a `422` error. When omitted, the current value is left unchanged.
+     */
+    disableManagedGatewayApi?: boolean | null;
+    /**
      * The base URL of the API server on the Kubernetes master node.
      */
     endpoint?: string | null;
@@ -13216,6 +13317,10 @@ export interface Cluster_update extends AdditionalDataHolder, Parsable {
      * An object specifying whether the Cluster Proportional Autoscaler (CPA) add-on for CoreDNS should be enabled for the Kubernetes cluster.
      */
     corednsAutoscaler?: Coredns_autoscaler | null;
+    /**
+     * A boolean value indicating whether the managed Gateway API is disabled for the cluster. Set to `true` to opt out of the managed Gateway API. Once a cluster has opted out, DOKS stops reconciling the Gateway API CRDs, and you become responsible for installing, upgrading, and maintaining them. While you run your own versions of the Gateway API CRDs, using Gateway API with the `cilium` GatewayClass is not supported. This cannot be set back to `false`. When omitted, the current value is left unchanged.
+     */
+    disableManagedGatewayApi?: boolean | null;
     /**
      * A boolean value indicating whether GPU nodes in the cluster are launched with images that do not include pre-installed GPU drivers, allowing GPU drivers to be managed by a GPU operator instead. Mutually exclusive with other GPU-related cluster options, such as `nvidia_gpu_dra_driver` and `amd_gpu_dra_driver`. When omitted, the current value is left unchanged.
      */
@@ -13420,7 +13525,7 @@ export interface Connection extends AdditionalDataHolder, Parsable {
      */
     id?: Guid | null;
     /**
-     * True for your oldest active connection for this provider and `user_id` (used when no specific connection is selected). Never true for team-shared connections.
+     * True for your default connection for this provider and `user_id`, which `single` endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with `update_mask` `is_default`. Deleting the default does not promote another connection. Never true for team-shared connections.
      */
     isDefault?: boolean | null;
     /**
@@ -13487,25 +13592,73 @@ export interface Connection extends AdditionalDataHolder, Parsable {
 export interface Connection_api_key extends AdditionalDataHolder, Parsable {
 }
 /**
- * Present only while a connection is pending. Send the user to `connect_url`, then read the connection until it becomes active or expired.
+ * The next step for the user. DigitalOcean-hosted consent returns a connect URL and verification code. A credential with its own callback URL returns a provider authorization URL and state.
  */
 export interface Connection_authorization extends AdditionalDataHolder, Parsable {
     /**
-     * Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.
+     * Provider consent URL to open in the user's browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.
+     */
+    authorizationUrl?: string | null;
+    /**
+     * DigitalOcean-hosted consent URL. Empty when your app hosts the callback.
      */
     connectUrl?: string | null;
     /**
-     * When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom `redirect_url` credentials) to get a new link.
+     * When the authorization expires. If the link expires, call `POST /v2/action-gateway/connections/{id}/reconnect` (or `POST /v2/action-gateway/connections/{id}/authorization/start` for custom `redirect_url` credentials) to get a new link.
      */
     expiresAt?: Date | null;
+    /**
+     * Store this value in the user's server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.
+     */
+    state?: string | null;
     /**
      * Currently always `requires_authorization`.
      */
     status?: Connection_authorization_status | null;
     /**
-     * Verification code issued with `connect_url`.
+     * Verification code issued with `connect_url`. Empty when your app hosts the callback.
      */
     verificationCode?: string | null;
+}
+/**
+ * The values returned to your OAuth callback. Send state and exactly one of code or error.
+ */
+export interface Connection_authorization_complete extends AdditionalDataHolder, Parsable {
+    /**
+     * Authorization code returned by the provider after the user approves access.
+     */
+    code?: string | null;
+    /**
+     * Provider's optional explanation of the error.
+     */
+    errorDescription?: string | null;
+    /**
+     * OAuth error returned by the provider if authorization failed.
+     */
+    errorEscaped?: string | null;
+    /**
+     * Comma-separated file IDs returned by Google's file picker, if used.
+     */
+    pickedFileIds?: string | null;
+    /**
+     * Provider-returned state that matches the value saved in the user's session.
+     */
+    state?: string | null;
+}
+/**
+ * The connection after processing the provider's callback.
+ */
+export interface Connection_authorization_complete_response extends AdditionalDataHolder, Parsable {
+    /**
+     * One connection of any kind. Everything every kind has stays on the envelope, so a reader takes an ID, a status or a provider without first asking what kind it is; only the members a kind alone has move into details.
+     */
+    connection?: Connection | null;
+}
+export interface Connection_authorization_complete_response503Error extends AdditionalDataHolder, ApiError, Parsable {
+    /**
+     * The reason authorization is unavailable.
+     */
+    messageEscaped?: string | null;
 }
 export type Connection_authorization_status = (typeof Connection_authorization_statusObject)[keyof typeof Connection_authorization_statusObject];
 /**
@@ -13868,13 +14021,19 @@ export interface Connection_provider_data extends AdditionalDataHolder, Parsable
  */
 export interface Connection_response extends AdditionalDataHolder, Parsable {
     /**
-     * Present only while the connection is pending.
+     * Present when the user needs to authorize access or choose additional files.
      */
     authorization?: Connection_authorization | null;
     /**
      * The connection.
      */
     connection?: Connection | null;
+}
+export interface Connection_response503Error extends AdditionalDataHolder, ApiError, Parsable {
+    /**
+     * The reason authorization is unavailable.
+     */
+    messageEscaped?: string | null;
 }
 export type Connection_status = (typeof Connection_statusObject)[keyof typeof Connection_statusObject];
 /**
@@ -13894,6 +14053,10 @@ export interface Connection_update extends AdditionalDataHolder, Parsable {
      */
     deletionProtected?: boolean | null;
     /**
+     * Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. Clearing the default is not supported. Requires a connection you own and multiple connections enabled for your account. Team-shared connections cannot be the default.
+     */
+    isDefault?: boolean | null;
+    /**
      * Replacement label. Requires `name` in `update_mask` and multiple connections enabled for your account (400 otherwise).
      */
     name?: string | null;
@@ -13902,7 +14065,7 @@ export interface Connection_update extends AdditionalDataHolder, Parsable {
      */
     network?: Connection_network | null;
     /**
-     * Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or `api_key` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check credential health.
+     * Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, `api_key`, or `is_default` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check credential health. Pass `is_default` alone.
      */
     updateMask?: Connection_update_update_maskMember1 | string[] | string | null;
 }
@@ -15276,6 +15439,15 @@ export function createAlertFromDiscriminatorValue(parseNode: ParseNode | undefin
 // @ts-ignore
 export function createAlertsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoAlerts;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Allowance}
+ */
+// @ts-ignore
+export function createAllowanceFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoAllowance;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -19636,6 +19808,15 @@ export function createAsync_invoke_responseFromDiscriminatorValue(parseNode: Par
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Attribute}
+ */
+// @ts-ignore
+export function createAttributeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoAttribute;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Autoscale_pool_dynamic_config | Autoscale_pool_static_config}
  */
 // @ts-ignore
@@ -19938,6 +20119,33 @@ export function createCancel_session_turn_requestFromDiscriminatorValue(parseNod
 // @ts-ignore
 export function createCancel_session_turn_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoCancel_session_turn_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Catalog_allowance}
+ */
+// @ts-ignore
+export function createCatalog_allowanceFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCatalog_allowance;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Catalog_price}
+ */
+// @ts-ignore
+export function createCatalog_priceFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCatalog_price;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Catalog_sku}
+ */
+// @ts-ignore
+export function createCatalog_skuFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCatalog_sku;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -20347,6 +20555,33 @@ export function createConnection_api_keyFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_authorization_complete_response503Error}
+ */
+// @ts-ignore
+export function createConnection_authorization_complete_response503ErrorFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_authorization_complete_response503Error;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_authorization_complete_response}
+ */
+// @ts-ignore
+export function createConnection_authorization_complete_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_authorization_complete_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_authorization_complete}
+ */
+// @ts-ignore
+export function createConnection_authorization_completeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_authorization_complete;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Connection_authorization}
  */
 // @ts-ignore
@@ -20550,6 +20785,15 @@ export function createConnection_poolsFromDiscriminatorValue(parseNode: ParseNod
 // @ts-ignore
 export function createConnection_provider_dataFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoConnection_provider_data;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Connection_response503Error}
+ */
+// @ts-ignore
+export function createConnection_response503ErrorFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoConnection_response503Error;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -25697,6 +25941,15 @@ export function createPrevious_outageFromDiscriminatorValue(parseNode: ParseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Price}
+ */
+// @ts-ignore
+export function createPriceFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPrice;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Product_charge_item}
  */
 // @ts-ignore
@@ -25706,11 +25959,38 @@ export function createProduct_charge_itemFromDiscriminatorValue(parseNode: Parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Product_group_ref}
+ */
+// @ts-ignore
+export function createProduct_group_refFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProduct_group_ref;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Product_group}
+ */
+// @ts-ignore
+export function createProduct_groupFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProduct_group;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Product_usage_charges}
  */
 // @ts-ignore
 export function createProduct_usage_chargesFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoProduct_usage_charges;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Product}
+ */
+// @ts-ignore
+export function createProductFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoProduct;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -26992,6 +27272,24 @@ export function createSchema_registry_connectionFromDiscriminatorValue(parseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Search_connection_provider_data}
+ */
+// @ts-ignore
+export function createSearch_connection_provider_dataFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSearch_connection_provider_data;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Search_connection}
+ */
+// @ts-ignore
+export function createSearch_connectionFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSearch_connection;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Search_providers_response}
  */
 // @ts-ignore
@@ -27357,6 +27655,24 @@ export function createSession_tools_referencesFromDiscriminatorValue(parseNode: 
 // @ts-ignore
 export function createSession_toolsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSession_tools;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Session_upgrade_response}
+ */
+// @ts-ignore
+export function createSession_upgrade_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSession_upgrade_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Session_upgrade}
+ */
+// @ts-ignore
+export function createSession_upgradeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSession_upgrade;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -27771,6 +28087,15 @@ export function createStart_provider_connect_requestFromDiscriminatorValue(parse
 // @ts-ignore
 export function createStart_provider_connect_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoStart_provider_connect_response;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Start_session_upgrade_request}
+ */
+// @ts-ignore
+export function createStart_session_upgrade_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoStart_session_upgrade_request;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -29759,7 +30084,7 @@ export interface Database_cluster extends AdditionalDataHolder, Parsable {
      */
     doSettings?: Do_settings | null;
     /**
-     * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.
+     * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
      */
     engine?: Database_cluster_engine | null;
     /**
@@ -29831,7 +30156,7 @@ export interface Database_cluster extends AdditionalDataHolder, Parsable {
      */
     storageAutoscale?: Database_storage_autoscale_params | null;
     /**
-     * Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the 'size' and any previously added additional storage.
+     * Total storage allocated to the cluster, in MiB, including the base amount provided by the 'size'. The value must fall within the storage range for the cluster's plan.
      */
     storageSizeMib?: number | null;
     /**
@@ -29878,7 +30203,7 @@ export interface Database_cluster_read extends AdditionalDataHolder, Parsable {
      */
     doSettings?: Do_settings | null;
     /**
-     * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.
+     * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
      */
     engine?: Database_cluster_read_engine | null;
     /**
@@ -29946,7 +30271,7 @@ export interface Database_cluster_read extends AdditionalDataHolder, Parsable {
      */
     status?: Database_cluster_read_status | null;
     /**
-     * Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the 'size' and any previously added additional storage.
+     * Total storage allocated to the cluster, in MiB, including the base amount provided by the 'size'. The value must fall within the storage range for the cluster's plan.
      */
     storageSizeMib?: number | null;
     /**
@@ -29986,7 +30311,7 @@ export interface Database_cluster_resize extends AdditionalDataHolder, Parsable 
      */
     size?: string | null;
     /**
-     * Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the 'size' and any previously added additional storage.
+     * Total storage allocated to the cluster, in MiB, including the base amount provided by the 'size'. The value must fall within the storage range for the cluster's plan.
      */
     storageSizeMib?: number | null;
 }
@@ -30228,7 +30553,7 @@ export interface Database_user extends AdditionalDataHolder, Parsable {
      */
     password?: string | null;
     /**
-     * A string representing the database user's role. The value will be either"primary" or "normal".
+     * A string representing the database user's role. For Valkey clusters, thevalue will be either "default" or "regular". For all other engines, thevalue will be either "primary" or "normal".
      */
     role?: Database_user_role | null;
     /**
@@ -31725,6 +32050,19 @@ export function deserializeIntoAlerts(alerts: Partial<Alerts> | undefined = {}) 
     return {
         "email": n => { alerts.email = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slack": n => { alerts.slack = n.getCollectionOfObjectValues<Slack_details>(createSlack_detailsFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Allowance The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoAllowance(allowance: Partial<Allowance> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allowance_id": n => { allowance.allowanceId = n.getStringValue(); },
+        "quantity": n => { allowance.quantity = n.getStringValue(); },
+        "unit": n => { allowance.unit = n.getStringValue(); },
     }
 }
 /**
@@ -38571,6 +38909,19 @@ export function deserializeIntoAsync_invoke_response_output(async_invoke_respons
 }
 /**
  * The deserialization information for the current model
+ * @param Attribute The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoAttribute(attribute: Partial<Attribute> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { attribute.name = n.getStringValue(); },
+        "unit": n => { attribute.unit = n.getStringValue(); },
+        "value": n => { attribute.value = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Autoscale_pool The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39047,6 +39398,48 @@ export function deserializeIntoCancel_session_turn_response(cancel_session_turn_
     return {
         "outcome": n => { cancel_session_turn_response.outcome = n.getEnumValue<Cancel_session_turn_response_outcome>(Cancel_session_turn_response_outcomeObject); },
         "run_id": n => { cancel_session_turn_response.runId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Catalog_allowance The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCatalog_allowance(catalog_allowance: Partial<Catalog_allowance> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "quantity": n => { catalog_allowance.quantity = n.getStringValue(); },
+        "unit": n => { catalog_allowance.unit = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Catalog_price The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCatalog_price(catalog_price: Partial<Catalog_price> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "currency": n => { catalog_price.currency = n.getStringValue(); },
+        "monthly_cap": n => { catalog_price.monthlyCap = n.getStringValue(); },
+        "rate": n => { catalog_price.rate = n.getStringValue(); },
+        "unit": n => { catalog_price.unit = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Catalog_sku The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCatalog_sku(catalog_sku: Partial<Catalog_sku> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allowances": n => { catalog_sku.allowances = n.getCollectionOfObjectValues<Catalog_allowance>(createCatalog_allowanceFromDiscriminatorValue); },
+        "attributes": n => { catalog_sku.attributes = n.getCollectionOfObjectValues<Attribute>(createAttributeFromDiscriminatorValue); },
+        "display_name": n => { catalog_sku.displayName = n.getStringValue(); },
+        "group": n => { catalog_sku.group = n.getObjectValue<Product_group_ref>(createProduct_group_refFromDiscriminatorValue); },
+        "prices": n => { catalog_sku.prices = n.getCollectionOfObjectValues<Catalog_price>(createCatalog_priceFromDiscriminatorValue); },
+        "sku": n => { catalog_sku.sku = n.getStringValue(); },
     }
 }
 /**
@@ -39552,6 +39945,7 @@ export function deserializeIntoCluster_read(cluster_read: Partial<Cluster_read> 
         "control_plane_firewall": n => { cluster_read.controlPlaneFirewall = n.getObjectValue<Control_plane_firewall>(createControl_plane_firewallFromDiscriminatorValue); },
         "coredns_autoscaler": n => { cluster_read.corednsAutoscaler = n.getObjectValue<Coredns_autoscaler>(createCoredns_autoscalerFromDiscriminatorValue); },
         "created_at": n => { cluster_read.createdAt = n.getDateValue(); },
+        "disable_managed_gateway_api": n => { cluster_read.disableManagedGatewayApi = n.getBooleanValue(); },
         "endpoint": n => { cluster_read.endpoint = n.getStringValue(); },
         "gpu_operator_ready": n => { cluster_read.gpuOperatorReady = n.getBooleanValue() ?? false; },
         "ha": n => { cluster_read.ha = n.getBooleanValue() ?? false; },
@@ -39644,6 +40038,7 @@ export function deserializeIntoCluster_update(cluster_update: Partial<Cluster_up
         "cluster_autoscaler_configuration": n => { cluster_update.clusterAutoscalerConfiguration = n.getObjectValue<Cluster_autoscaler_configuration>(createCluster_autoscaler_configurationFromDiscriminatorValue); },
         "control_plane_firewall": n => { cluster_update.controlPlaneFirewall = n.getObjectValue<Control_plane_firewall>(createControl_plane_firewallFromDiscriminatorValue); },
         "coredns_autoscaler": n => { cluster_update.corednsAutoscaler = n.getObjectValue<Coredns_autoscaler>(createCoredns_autoscalerFromDiscriminatorValue); },
+        "disable_managed_gateway_api": n => { cluster_update.disableManagedGatewayApi = n.getBooleanValue(); },
         "gpu_operator_ready": n => { cluster_update.gpuOperatorReady = n.getBooleanValue(); },
         "ha": n => { cluster_update.ha = n.getBooleanValue(); },
         "maintenance_policy": n => { cluster_update.maintenancePolicy = n.getObjectValue<Maintenance_policy>(createMaintenance_policyFromDiscriminatorValue); },
@@ -39793,10 +40188,49 @@ export function deserializeIntoConnection_api_key(connection_api_key: Partial<Co
 // @ts-ignore
 export function deserializeIntoConnection_authorization(connection_authorization: Partial<Connection_authorization> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "authorization_url": n => { connection_authorization.authorizationUrl = n.getStringValue(); },
         "connect_url": n => { connection_authorization.connectUrl = n.getStringValue(); },
         "expires_at": n => { connection_authorization.expiresAt = n.getDateValue(); },
+        "state": n => { connection_authorization.state = n.getStringValue(); },
         "status": n => { connection_authorization.status = n.getEnumValue<Connection_authorization_status>(Connection_authorization_statusObject); },
         "verification_code": n => { connection_authorization.verificationCode = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_authorization_complete The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_authorization_complete(connection_authorization_complete: Partial<Connection_authorization_complete> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "code": n => { connection_authorization_complete.code = n.getStringValue(); },
+        "error_description": n => { connection_authorization_complete.errorDescription = n.getStringValue(); },
+        "error": n => { connection_authorization_complete.errorEscaped = n.getStringValue(); },
+        "picked_file_ids": n => { connection_authorization_complete.pickedFileIds = n.getStringValue(); },
+        "state": n => { connection_authorization_complete.state = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_authorization_complete_response The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_authorization_complete_response(connection_authorization_complete_response: Partial<Connection_authorization_complete_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "connection": n => { connection_authorization_complete_response.connection = n.getObjectValue<Connection>(createConnectionFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Connection_authorization_complete_response503Error The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_authorization_complete_response503Error(connection_authorization_complete_response503Error: Partial<Connection_authorization_complete_response503Error> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "message": n => { connection_authorization_complete_response503Error.messageEscaped = n.getStringValue(); },
     }
 }
 /**
@@ -40098,6 +40532,17 @@ export function deserializeIntoConnection_response(connection_response: Partial<
 }
 /**
  * The deserialization information for the current model
+ * @param Connection_response503Error The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConnection_response503Error(connection_response503Error: Partial<Connection_response503Error> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "message": n => { connection_response503Error.messageEscaped = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Connection_update The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -40107,6 +40552,7 @@ export function deserializeIntoConnection_update(connection_update: Partial<Conn
         "api_key": n => { connection_update.apiKey = n.getStringValue(); },
         "connection_parameters": n => { connection_update.connectionParameters = n.getObjectValue<Connection_update_connection_parameters>(createConnection_update_connection_parametersFromDiscriminatorValue); },
         "deletion_protected": n => { connection_update.deletionProtected = n.getBooleanValue(); },
+        "is_default": n => { connection_update.isDefault = n.getBooleanValue(); },
         "name": n => { connection_update.name = n.getStringValue(); },
         "network": n => { connection_update.network = n.getObjectValue<Connection_network>(createConnection_networkFromDiscriminatorValue); },
         "update_mask": n => { connection_update.updateMask = n.getObjectValue<Connection_update_update_maskMember1>(createConnection_update_update_maskMember1FromDiscriminatorValue) ?? n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
@@ -42455,6 +42901,7 @@ export function deserializeIntoEndpoint_version(endpoint_version: Partial<Endpoi
         "network": n => { endpoint_version.network = n.getObjectValue<Endpoint_network_response>(createEndpoint_network_responseFromDiscriminatorValue); },
         "policy": n => { endpoint_version.policy = n.getObjectValue<Endpoint_policy>(createEndpoint_policyFromDiscriminatorValue); },
         "promoted_from_version_number": n => { endpoint_version.promotedFromVersionNumber = n.getNumberValue(); },
+        "selected_connection_ids": n => { endpoint_version.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "tools": n => { endpoint_version.tools = n.getObjectValue<Tools>(createToolsFromDiscriminatorValue); },
         "updated_at": n => { endpoint_version.updatedAt = n.getDateValue(); },
         "version_number": n => { endpoint_version.versionNumber = n.getNumberValue(); },
@@ -42497,6 +42944,7 @@ export function deserializeIntoEndpoint_version_spec(endpoint_version_spec: Part
         "insights": n => { endpoint_version_spec.insights = n.getObjectValue<Endpoint_version_spec_insights>(createEndpoint_version_spec_insightsFromDiscriminatorValue); },
         "network": n => { endpoint_version_spec.network = n.getObjectValue<Endpoint_network>(createEndpoint_networkFromDiscriminatorValue); },
         "policy": n => { endpoint_version_spec.policy = n.getObjectValue<Endpoint_policy>(createEndpoint_policyFromDiscriminatorValue); },
+        "selected_connection_ids": n => { endpoint_version_spec.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "tools": n => { endpoint_version_spec.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
@@ -47848,6 +48296,43 @@ export function deserializeIntoPrevious_outage(previous_outage: Partial<Previous
 }
 /**
  * The deserialization information for the current model
+ * @param Price The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPrice(price: Partial<Price> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "currency": n => { price.currency = n.getStringValue(); },
+        "max_amount": n => { price.maxAmount = n.getStringValue(); },
+        "max_usage": n => { price.maxUsage = n.getStringValue(); },
+        "min_amount": n => { price.minAmount = n.getStringValue(); },
+        "min_usage": n => { price.minUsage = n.getStringValue(); },
+        "price_attributes": n => { price.priceAttributes = n.getCollectionOfObjectValues<Attribute>(createAttributeFromDiscriminatorValue); },
+        "rate": n => { price.rate = n.getStringValue(); },
+        "scaled_max_amount": n => { price.scaledMaxAmount = n.getStringValue(); },
+        "scaled_rate": n => { price.scaledRate = n.getStringValue(); },
+        "unit": n => { price.unit = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Product The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProduct(product: Partial<Product> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allowances": n => { product.allowances = n.getCollectionOfObjectValues<Allowance>(createAllowanceFromDiscriminatorValue); },
+        "attributes": n => { product.attributes = n.getCollectionOfObjectValues<Attribute>(createAttributeFromDiscriminatorValue); },
+        "category": n => { product.category = n.getStringValue(); },
+        "display_name": n => { product.displayName = n.getStringValue(); },
+        "prices": n => { product.prices = n.getCollectionOfObjectValues<Price>(createPriceFromDiscriminatorValue); },
+        "product_group_id": n => { product.productGroupId = n.getStringValue(); },
+        "sku": n => { product.sku = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Product_charge_item The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -47857,6 +48342,32 @@ export function deserializeIntoProduct_charge_item(product_charge_item: Partial<
         "amount": n => { product_charge_item.amount = n.getStringValue(); },
         "count": n => { product_charge_item.count = n.getStringValue(); },
         "name": n => { product_charge_item.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Product_group The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProduct_group(product_group: Partial<Product_group> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "id": n => { product_group.id = n.getStringValue(); },
+        "name": n => { product_group.name = n.getStringValue(); },
+        "parent_id": n => { product_group.parentId = n.getStringValue(); },
+        "searchable_attributes": n => { product_group.searchableAttributes = n.getCollectionOfPrimitiveValues<string>("string"); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Product_group_ref The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoProduct_group_ref(product_group_ref: Partial<Product_group_ref> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "id": n => { product_group_ref.id = n.getStringValue(); },
+        "name": n => { product_group_ref.name = n.getStringValue(); },
     }
 }
 /**
@@ -49711,6 +50222,34 @@ export function deserializeIntoSchema_registry_connection(schema_registry_connec
 }
 /**
  * The deserialization information for the current model
+ * @param Search_connection The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSearch_connection(search_connection: Partial<Search_connection> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "actor_id": n => { search_connection.actorId = n.getStringValue(); },
+        "connection_id": n => { search_connection.connectionId = n.getStringValue(); },
+        "credential_kind": n => { search_connection.credentialKind = n.getEnumValue<Search_connection_credential_kind>(Search_connection_credential_kindObject); },
+        "default": n => { search_connection.defaultEscaped = n.getBooleanValue(); },
+        "name": n => { search_connection.name = n.getStringValue(); },
+        "provider_data": n => { search_connection.providerData = n.getObjectValue<Search_connection_provider_data>(createSearch_connection_provider_dataFromDiscriminatorValue); },
+        "reusable_by_team": n => { search_connection.reusableByTeam = n.getBooleanValue(); },
+        "status": n => { search_connection.status = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Search_connection_provider_data The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSearch_connection_provider_data(search_connection_provider_data: Partial<Search_connection_provider_data> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Search_providers_response The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -49729,6 +50268,7 @@ export function deserializeIntoSearch_providers_response(search_providers_respon
 // @ts-ignore
 export function deserializeIntoSearch_query(search_query: Partial<Search_query> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "connection_id": n => { search_query.connectionId = n.getStringValue(); },
         "known_fields": n => { search_query.knownFields = n.getStringValue(); },
         "use_case": n => { search_query.useCase = n.getStringValue(); },
     }
@@ -49806,6 +50346,7 @@ export function deserializeIntoSearch_tools_response(search_tools_response: Part
 export function deserializeIntoSearch_tools_result(search_tools_result: Partial<Search_tools_result> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "cache": n => { search_tools_result.cache = n.getObjectValue<Cache_advertisement>(createCache_advertisementFromDiscriminatorValue); },
+        "connections": n => { search_tools_result.connections = n.getCollectionOfObjectValues<Search_connection>(createSearch_connectionFromDiscriminatorValue); },
         "description": n => { search_tools_result.description = n.getStringValue(); },
         "inputSchema": n => { search_tools_result.inputSchema = n.getObjectValue<Search_tools_result_inputSchema>(createSearch_tools_result_inputSchemaFromDiscriminatorValue); },
         "name": n => { search_tools_result.name = n.getStringValue(); },
@@ -50280,6 +50821,38 @@ export function deserializeIntoSession_tools_references(session_tools_references
         "kind": n => { session_tools_references.kind = n.getEnumValue<Session_tools_references_kind>(Session_tools_references_kindObject); },
         "name": n => { session_tools_references.name = n.getStringValue(); },
         "version": n => { session_tools_references.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Session_upgrade The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSession_upgrade(session_upgrade: Partial<Session_upgrade> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { session_upgrade.createdAt = n.getDateValue(); },
+        "error_message": n => { session_upgrade.errorMessage = n.getStringValue(); },
+        "finished_at": n => { session_upgrade.finishedAt = n.getDateValue(); },
+        "from_config_id": n => { session_upgrade.fromConfigId = n.getStringValue(); },
+        "from_template": n => { session_upgrade.fromTemplate = n.getStringValue(); },
+        "session_id": n => { session_upgrade.sessionId = n.getStringValue(); },
+        "started_at": n => { session_upgrade.startedAt = n.getDateValue(); },
+        "state": n => { session_upgrade.state = n.getEnumValue<Session_upgrade_state>(Session_upgrade_stateObject); },
+        "to_config_id": n => { session_upgrade.toConfigId = n.getStringValue(); },
+        "to_template": n => { session_upgrade.toTemplate = n.getStringValue(); },
+        "upgrade_id": n => { session_upgrade.upgradeId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Session_upgrade_response The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSession_upgrade_response(session_upgrade_response: Partial<Session_upgrade_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "upgrade": n => { session_upgrade_response.upgrade = n.getObjectValue<Session_upgrade>(createSession_upgradeFromDiscriminatorValue); },
     }
 }
 /**
@@ -50859,6 +51432,17 @@ export function deserializeIntoStart_provider_connect_response(start_provider_co
 }
 /**
  * The deserialization information for the current model
+ * @param Start_session_upgrade_request The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoStart_session_upgrade_request(start_session_upgrade_request: Partial<Start_session_upgrade_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "to_config_id": n => { start_session_upgrade_request.toConfigId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param State The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -51305,6 +51889,7 @@ export function deserializeIntoTool_call(tool_call: Partial<Tool_call> | undefin
     return {
         "arguments": n => { tool_call.arguments = n.getObjectValue<Tool_call_arguments>(createTool_call_argumentsFromDiscriminatorValue); },
         "cache": n => { tool_call.cache = n.getObjectValue<Cache_controls>(createCache_controlsFromDiscriminatorValue); },
+        "connection_id": n => { tool_call.connectionId = n.getStringValue(); },
         "tool": n => { tool_call.tool = n.getStringValue(); },
         "version": n => { tool_call.version = n.getStringValue(); },
     }
@@ -52215,6 +52800,10 @@ export function deserializeIntoUser_settings(user_settings: Partial<User_setting
         "mongo_user_settings": n => { user_settings.mongoUserSettings = n.getObjectValue<User_settings_mongo_user_settings>(createUser_settings_mongo_user_settingsFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings.opensearchAcl = n.getCollectionOfObjectValues<User_settings_opensearch_acl>(createUser_settings_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings.pgAllowReplication = n.getBooleanValue(); },
+        "valkey_acl_categories": n => { user_settings.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -52265,6 +52854,10 @@ export function deserializeIntoUser_settings_update(user_settings_update: Partia
         "acl": n => { user_settings_update.acl = n.getCollectionOfObjectValues<User_settings_update_acl>(createUser_settings_update_aclFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings_update.opensearchAcl = n.getCollectionOfObjectValues<User_settings_update_opensearch_acl>(createUser_settings_update_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings_update.pgAllowReplication = n.getBooleanValue(); },
+        "valkey_acl_categories": n => { user_settings_update.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings_update.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings_update.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings_update.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -52873,7 +53466,7 @@ export function deserializeIntoVpc_nat_gateway_create_egresses_public_gateways(v
 // @ts-ignore
 export function deserializeIntoVpc_nat_gateway_create_vpcs(vpc_nat_gateway_create_vpcs: Partial<Vpc_nat_gateway_create_vpcs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "default_gateway": n => { vpc_nat_gateway_create_vpcs.defaultGateway = n.getBooleanValue(); },
+        "default_gateway": n => { vpc_nat_gateway_create_vpcs.defaultGateway = n.getBooleanValue() ?? false; },
         "subnet_uuid": n => { vpc_nat_gateway_create_vpcs.subnetUuid = n.getGuidValue(); },
         "vpc_uuid": n => { vpc_nat_gateway_create_vpcs.vpcUuid = n.getGuidValue(); },
     }
@@ -52931,6 +53524,7 @@ export function deserializeIntoVpc_nat_gateway_get_egresses_public_gateways(vpc_
 // @ts-ignore
 export function deserializeIntoVpc_nat_gateway_get_vpcs(vpc_nat_gateway_get_vpcs: Partial<Vpc_nat_gateway_get_vpcs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "default_gateway": n => { vpc_nat_gateway_get_vpcs.defaultGateway = n.getBooleanValue(); },
         "gateway_ip": n => { vpc_nat_gateway_get_vpcs.gatewayIp = n.getStringValue(); },
         "subnet_uuid": n => { vpc_nat_gateway_get_vpcs.subnetUuid = n.getGuidValue(); },
         "vpc_uuid": n => { vpc_nat_gateway_get_vpcs.vpcUuid = n.getGuidValue(); },
@@ -52960,7 +53554,7 @@ export function deserializeIntoVpc_nat_gateway_update(vpc_nat_gateway_update: Pa
 // @ts-ignore
 export function deserializeIntoVpc_nat_gateway_update_vpcs(vpc_nat_gateway_update_vpcs: Partial<Vpc_nat_gateway_update_vpcs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "default_gateway": n => { vpc_nat_gateway_update_vpcs.defaultGateway = n.getBooleanValue(); },
+        "default_gateway": n => { vpc_nat_gateway_update_vpcs.defaultGateway = n.getBooleanValue() ?? false; },
         "subnet_uuid": n => { vpc_nat_gateway_update_vpcs.subnetUuid = n.getGuidValue(); },
         "vpc_uuid": n => { vpc_nat_gateway_update_vpcs.vpcUuid = n.getGuidValue(); },
     }
@@ -54263,7 +54857,7 @@ export interface Endpoint_policy_rules extends AdditionalDataHolder, Parsable {
      */
     action?: Endpoint_policy_rules_action | null;
     /**
-     * Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`). `tool` may be `*` for all tools on that connection's provider. Requires multiple connections enabled.
+     * Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`, or be listed in `selected_connection_ids` on a `selected` version). `tool` may be `*` for all tools on that connection's provider. Requires multiple connections enabled.
      */
     connectionId?: string | null;
     /**
@@ -54358,7 +54952,7 @@ export interface Endpoint_version extends AdditionalDataHolder, Parsable {
      */
     connectionAccessContractVersion?: number | null;
     /**
-     * Account selection mode for this version (`single` or `multiple`).
+     * Account selection mode for this version (`single`, `multiple`, or `selected`).
      */
     connectionSelection?: Endpoint_version_connection_selection | null;
     /**
@@ -54399,6 +54993,10 @@ export interface Endpoint_version extends AdditionalDataHolder, Parsable {
      */
     promotedFromVersionNumber?: number | null;
     /**
+     * Complete list of connection IDs a `selected` version can use, including the actor's own.
+     */
+    selectedConnectionIds?: string[] | null;
+    /**
      * Canonical pinned selection; omitted means every tool, empty references means none.
      */
     tools?: Tools | null;
@@ -54436,7 +55034,7 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     actorId?: string | null;
     /**
-     * Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor's own connections. Requires `actor_id` and multiple connections enabled.
+     * Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor's own connections. Requires `actor_id` and multiple connections enabled. Cannot be combined with `selected` mode.
      */
     additionalConnectionIds?: string[] | null;
     /**
@@ -54444,7 +55042,7 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     config?: Endpoint_config | null;
     /**
-     * Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple connections enabled on your account.
+     * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint's current version uses `selected`, the request must set this field.
      */
     connectionSelection?: Endpoint_version_spec_connection_selection | null;
     /**
@@ -54460,6 +55058,10 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      * Tool-permission policy. Omission or an empty object asks before every call. Property names are camelCase, as in the session API.
      */
     policy?: Endpoint_policy | null;
+    /**
+     * Complete list of connection IDs a `selected` version can use, across all providers. Include the actor's own connections. Each ID must be a connection in your team that you hold or that is shared with your team. With one ID for a provider, calls for that provider run on it. With several, every call for that provider must name one with `connection_id`. An empty list blocks tools that need a connection. Allowed only with `selected` mode.
+     */
+    selectedConnectionIds?: string[] | null;
     /**
      * Omitted enables every tool; an explicit empty array enables no tools. Direct tools use provider-qualified slugs, optionally pinned as tool@version. Toolbelts must be pinned as toolbelt:name@version. Floating pins are rejected.
      */
@@ -54681,7 +55283,7 @@ export interface Exec_response extends AdditionalDataHolder, Parsable {
 export type Exec_response_output_encoding = (typeof Exec_response_output_encodingObject)[keyof typeof Exec_response_output_encodingObject];
 export interface Execute_code_request extends AdditionalDataHolder, Parsable {
     /**
-     * Python source to run. The sandbox provides `invoke_digitalocean_tool(name: str, arguments: dict) -> dict`, which calls a catalog tool under the session's policy and returns a tool result.
+     * Python source to run. The sandbox provides `invoke_digitalocean_tool(name: str, arguments: dict, *, connection_id: str | None = None) -> dict`, which calls a catalog tool under the session's policy and returns a tool result. Pass `connection_id` to run the call on a specific connection.
      */
     code?: string | null;
 }
@@ -61602,6 +62204,84 @@ export interface Previous_outage extends AdditionalDataHolder, Parsable {
      */
     startedAt?: string | null;
 }
+/**
+ * One way a product is charged.
+ */
+export interface Price extends AdditionalDataHolder, Parsable {
+    /**
+     * Currency of the amounts.
+     */
+    currency?: string | null;
+    /**
+     * The most you are charged for this price in a month.
+     */
+    maxAmount?: string | null;
+    /**
+     * The most usage that is charged in a month, in `unit`.
+     */
+    maxUsage?: string | null;
+    /**
+     * The least you are charged for this price in a month.
+     */
+    minAmount?: string | null;
+    /**
+     * The least usage that is charged, in `unit`.
+     */
+    minUsage?: string | null;
+    /**
+     * Properties that tell apart the prices of a product that has more than one.
+     */
+    priceAttributes?: Attribute[] | null;
+    /**
+     * Price per `unit`.
+     */
+    rate?: string | null;
+    /**
+     * The monthly maximum charged now. Usually the same as `max_amount`.
+     */
+    scaledMaxAmount?: string | null;
+    /**
+     * The rate charged now. Usually the same as `rate`.
+     */
+    scaledRate?: string | null;
+    /**
+     * What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`. Every unit is listed in the Product Catalog overview.
+     */
+    unit?: string | null;
+}
+/**
+ * A product as it is sold today.
+ */
+export interface Product extends AdditionalDataHolder, Parsable {
+    /**
+     * Free usage that comes with the product.
+     */
+    allowances?: Allowance[] | null;
+    /**
+     * Properties of the product.
+     */
+    attributes?: Attribute[] | null;
+    /**
+     * Type of product, such as `IAAS`, `PAAS` or `SAAS`.
+     */
+    category?: string | null;
+    /**
+     * Name of the product.
+     */
+    displayName?: string | null;
+    /**
+     * How the product is charged. A product can be charged in more than one way.
+     */
+    prices?: Price[] | null;
+    /**
+     * The `id` of the product group this product belongs to. Left out when it has no group.
+     */
+    productGroupId?: string | null;
+    /**
+     * The product's billing identifier.
+     */
+    sku?: string | null;
+}
 export interface Product_charge_item extends AdditionalDataHolder, Parsable {
     /**
      * Amount of the charge
@@ -61613,6 +62293,40 @@ export interface Product_charge_item extends AdditionalDataHolder, Parsable {
     count?: string | null;
     /**
      * Description of the charge
+     */
+    name?: string | null;
+}
+/**
+ * A group of related SKUs, such as Droplets or GPU Droplets.
+ */
+export interface Product_group extends AdditionalDataHolder, Parsable {
+    /**
+     * The group's identifier. Use it as `group_id` when searching SKUs.
+     */
+    id?: string | null;
+    /**
+     * Name of the group.
+     */
+    name?: string | null;
+    /**
+     * The `id` of the group this group belongs to. Left out for top-level groups.
+     */
+    parentId?: string | null;
+    /**
+     * Attribute names that can be used in `filter` when searching this group.
+     */
+    searchableAttributes?: string[] | null;
+}
+/**
+ * Identifies a product group.
+ */
+export interface Product_group_ref extends AdditionalDataHolder, Parsable {
+    /**
+     * The group's identifier, as returned by [List Product Groups](#operation/catalog_list_product_groups). Use it as `group_id` when searching SKUs.
+     */
+    id?: string | null;
+    /**
+     * Name of the group.
      */
     name?: string | null;
 }
@@ -63936,6 +64650,49 @@ export interface Schema_registry_connection extends AdditionalDataHolder, Parsab
     user?: string | null;
 }
 /**
+ * A connection a tool call can run on.
+ */
+export interface Search_connection extends AdditionalDataHolder, Parsable {
+    /**
+     * The actor that holds the connection, which can differ from the endpoint's actor.
+     */
+    actorId?: string | null;
+    /**
+     * Pass as `connection_id` on the call to run it on this connection.
+     */
+    connectionId?: string | null;
+    /**
+     * `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`. Absent on a query that sets `connection_id`.
+     */
+    credentialKind?: Search_connection_credential_kind | null;
+    /**
+     * True for the connection a call that names no connection runs on. No connection is marked when the call must name one.
+     */
+    defaultEscaped?: boolean | null;
+    /**
+     * The connection's label. Names can repeat.
+     */
+    name?: string | null;
+    /**
+     * Account or workspace details the provider returned when the account was connected, such as an account email or workspace name, to help the agent choose between accounts. Fields depend on the provider. Credentials are removed. Absent when the provider returned none.
+     */
+    providerData?: Search_connection_provider_data | null;
+    /**
+     * True when the connection is shared with your team. Absent on a query that sets `connection_id`.
+     */
+    reusableByTeam?: boolean | null;
+    /**
+     * The status property
+     */
+    status?: string | null;
+}
+export type Search_connection_credential_kind = (typeof Search_connection_credential_kindObject)[keyof typeof Search_connection_credential_kindObject];
+/**
+ * Account or workspace details the provider returned when the account was connected, such as an account email or workspace name, to help the agent choose between accounts. Fields depend on the provider. Credentials are removed. Absent when the provider returned none.
+ */
+export interface Search_connection_provider_data extends AdditionalDataHolder, Parsable {
+}
+/**
  * One page of matching providers.
  */
 export interface Search_providers_response extends AdditionalDataHolder, Parsable {
@@ -63949,6 +64706,10 @@ export interface Search_providers_response extends AdditionalDataHolder, Parsabl
     providers?: Provider_summary[] | null;
 }
 export interface Search_query extends AdditionalDataHolder, Parsable {
+    /**
+     * Limits the query to tools that run on this connection, which the endpoint version must be able to use. Excludes tools that need no connection. Endpoints only.
+     */
+    connectionId?: string | null;
     /**
      * Known workflow inputs as one string of comma-separated `key:value` pairs, such as identifiers or settings. Used as context, not for keyword matching.
      */
@@ -64044,6 +64805,10 @@ export interface Search_tools_result extends AdditionalDataHolder, Parsable {
      * Present when this tool accepts cache controls in the session. Unlike the catalog's cache.ttlSeconds, this describes the session's caching opt-in.
      */
     cache?: Cache_advertisement | null;
+    /**
+     * For a tool that needs a connection, the connections a call can run on. Present on endpoint versions that use `multiple` or `selected` mode or list `additional_connection_ids`, and on a query that sets `connection_id`. Empty before the actor connects an account. Omits connections the policy denies for the tool. Absent for tools that need no connection or when the lookup fails.
+     */
+    connections?: Search_connection[] | null;
     /**
      * The description property
      */
@@ -65295,6 +66060,20 @@ export function serializeAlerts(writer: SerializationWriter, alerts: Partial<Ale
     writer.writeCollectionOfPrimitiveValues<string>("email", alerts.email);
     writer.writeCollectionOfObjectValues<Slack_details>("slack", alerts.slack, serializeSlack_details);
     writer.writeAdditionalData(alerts.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Allowance The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeAllowance(writer: SerializationWriter, allowance: Partial<Allowance> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!allowance || isSerializingDerivedType) { return; }
+    writer.writeStringValue("allowance_id", allowance.allowanceId);
+    writer.writeStringValue("quantity", allowance.quantity);
+    writer.writeStringValue("unit", allowance.unit);
+    writer.writeAdditionalData(allowance.additionalData);
 }
 /**
  * Serializes information the current object
@@ -72670,6 +73449,20 @@ export function serializeAsync_invoke_response_output(writer: SerializationWrite
 }
 /**
  * Serializes information the current object
+ * @param Attribute The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeAttribute(writer: SerializationWriter, attribute: Partial<Attribute> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!attribute || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", attribute.name);
+    writer.writeStringValue("unit", attribute.unit);
+    writer.writeStringValue("value", attribute.value);
+    writer.writeAdditionalData(attribute.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Autoscale_pool The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -73175,6 +73968,51 @@ export function serializeCancel_session_turn_response(writer: SerializationWrite
     writer.writeEnumValue<Cancel_session_turn_response_outcome>("outcome", cancel_session_turn_response.outcome);
     writer.writeStringValue("run_id", cancel_session_turn_response.runId);
     writer.writeAdditionalData(cancel_session_turn_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Catalog_allowance The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCatalog_allowance(writer: SerializationWriter, catalog_allowance: Partial<Catalog_allowance> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!catalog_allowance || isSerializingDerivedType) { return; }
+    writer.writeStringValue("quantity", catalog_allowance.quantity);
+    writer.writeStringValue("unit", catalog_allowance.unit);
+    writer.writeAdditionalData(catalog_allowance.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Catalog_price The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCatalog_price(writer: SerializationWriter, catalog_price: Partial<Catalog_price> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!catalog_price || isSerializingDerivedType) { return; }
+    writer.writeStringValue("currency", catalog_price.currency);
+    writer.writeStringValue("monthly_cap", catalog_price.monthlyCap);
+    writer.writeStringValue("rate", catalog_price.rate);
+    writer.writeStringValue("unit", catalog_price.unit);
+    writer.writeAdditionalData(catalog_price.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Catalog_sku The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCatalog_sku(writer: SerializationWriter, catalog_sku: Partial<Catalog_sku> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!catalog_sku || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<Catalog_allowance>("allowances", catalog_sku.allowances, serializeCatalog_allowance);
+    writer.writeCollectionOfObjectValues<Attribute>("attributes", catalog_sku.attributes, serializeAttribute);
+    writer.writeStringValue("display_name", catalog_sku.displayName);
+    writer.writeObjectValue<Product_group_ref>("group", catalog_sku.group, serializeProduct_group_ref);
+    writer.writeCollectionOfObjectValues<Catalog_price>("prices", catalog_sku.prices, serializeCatalog_price);
+    writer.writeStringValue("sku", catalog_sku.sku);
+    writer.writeAdditionalData(catalog_sku.additionalData);
 }
 /**
  * Serializes information the current object
@@ -73699,6 +74537,7 @@ export function serializeCluster_read(writer: SerializationWriter, cluster_read:
     writer.writeStringValue("cluster_subnet", cluster_read.clusterSubnet);
     writer.writeObjectValue<Control_plane_firewall>("control_plane_firewall", cluster_read.controlPlaneFirewall, serializeControl_plane_firewall);
     writer.writeObjectValue<Coredns_autoscaler>("coredns_autoscaler", cluster_read.corednsAutoscaler, serializeCoredns_autoscaler);
+    writer.writeBooleanValue("disable_managed_gateway_api", cluster_read.disableManagedGatewayApi);
     writer.writeBooleanValue("gpu_operator_ready", cluster_read.gpuOperatorReady ?? false);
     writer.writeBooleanValue("ha", cluster_read.ha ?? false);
     writer.writeBooleanValue("isolated_workers", cluster_read.isolatedWorkers ?? false);
@@ -73790,6 +74629,7 @@ export function serializeCluster_update(writer: SerializationWriter, cluster_upd
     writer.writeObjectValue<Cluster_autoscaler_configuration>("cluster_autoscaler_configuration", cluster_update.clusterAutoscalerConfiguration, serializeCluster_autoscaler_configuration);
     writer.writeObjectValue<Control_plane_firewall>("control_plane_firewall", cluster_update.controlPlaneFirewall, serializeControl_plane_firewall);
     writer.writeObjectValue<Coredns_autoscaler>("coredns_autoscaler", cluster_update.corednsAutoscaler, serializeCoredns_autoscaler);
+    writer.writeBooleanValue("disable_managed_gateway_api", cluster_update.disableManagedGatewayApi);
     writer.writeBooleanValue("gpu_operator_ready", cluster_update.gpuOperatorReady);
     writer.writeBooleanValue("ha", cluster_update.ha);
     writer.writeObjectValue<Maintenance_policy>("maintenance_policy", cluster_update.maintenancePolicy, serializeMaintenance_policy);
@@ -73947,11 +74787,53 @@ export function serializeConnection_api_key(writer: SerializationWriter, connect
 // @ts-ignore
 export function serializeConnection_authorization(writer: SerializationWriter, connection_authorization: Partial<Connection_authorization> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!connection_authorization || isSerializingDerivedType) { return; }
+    writer.writeStringValue("authorization_url", connection_authorization.authorizationUrl);
     writer.writeStringValue("connect_url", connection_authorization.connectUrl);
     writer.writeDateValue("expires_at", connection_authorization.expiresAt);
+    writer.writeStringValue("state", connection_authorization.state);
     writer.writeEnumValue<Connection_authorization_status>("status", connection_authorization.status);
     writer.writeStringValue("verification_code", connection_authorization.verificationCode);
     writer.writeAdditionalData(connection_authorization.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_authorization_complete The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_authorization_complete(writer: SerializationWriter, connection_authorization_complete: Partial<Connection_authorization_complete> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_authorization_complete || isSerializingDerivedType) { return; }
+    writer.writeStringValue("code", connection_authorization_complete.code);
+    writer.writeStringValue("error_description", connection_authorization_complete.errorDescription);
+    writer.writeStringValue("error", connection_authorization_complete.errorEscaped);
+    writer.writeStringValue("picked_file_ids", connection_authorization_complete.pickedFileIds);
+    writer.writeStringValue("state", connection_authorization_complete.state);
+    writer.writeAdditionalData(connection_authorization_complete.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_authorization_complete_response The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_authorization_complete_response(writer: SerializationWriter, connection_authorization_complete_response: Partial<Connection_authorization_complete_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_authorization_complete_response || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Connection>("connection", connection_authorization_complete_response.connection, serializeConnection);
+    writer.writeAdditionalData(connection_authorization_complete_response.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Connection_authorization_complete_response503Error The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_authorization_complete_response503Error(writer: SerializationWriter, connection_authorization_complete_response503Error: Partial<Connection_authorization_complete_response503Error> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_authorization_complete_response503Error || isSerializingDerivedType) { return; }
+    writer.writeStringValue("message", connection_authorization_complete_response503Error.messageEscaped);
+    writer.writeAdditionalData(connection_authorization_complete_response503Error.additionalData);
 }
 /**
  * Serializes information the current object
@@ -74273,6 +75155,18 @@ export function serializeConnection_response(writer: SerializationWriter, connec
 }
 /**
  * Serializes information the current object
+ * @param Connection_response503Error The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConnection_response503Error(writer: SerializationWriter, connection_response503Error: Partial<Connection_response503Error> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!connection_response503Error || isSerializingDerivedType) { return; }
+    writer.writeStringValue("message", connection_response503Error.messageEscaped);
+    writer.writeAdditionalData(connection_response503Error.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Connection_update The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -74283,6 +75177,7 @@ export function serializeConnection_update(writer: SerializationWriter, connecti
     writer.writeStringValue("api_key", connection_update.apiKey);
     writer.writeObjectValue<Connection_update_connection_parameters>("connection_parameters", connection_update.connectionParameters, serializeConnection_update_connection_parameters);
     writer.writeBooleanValue("deletion_protected", connection_update.deletionProtected);
+    writer.writeBooleanValue("is_default", connection_update.isDefault);
     writer.writeStringValue("name", connection_update.name);
     writer.writeObjectValue<Connection_network>("network", connection_update.network, serializeConnection_network);
     if (Array.isArray(connection_update.updateMask) && (connection_update.updateMask).every(item => typeof item === "string")) {
@@ -76799,6 +77694,7 @@ export function serializeEndpoint_version(writer: SerializationWriter, endpoint_
     writer.writeObjectValue<Endpoint_network_response>("network", endpoint_version.network, serializeEndpoint_network_response);
     writer.writeObjectValue<Endpoint_policy>("policy", endpoint_version.policy, serializeEndpoint_policy);
     writer.writeNumberValue("promoted_from_version_number", endpoint_version.promotedFromVersionNumber);
+    writer.writeCollectionOfPrimitiveValues<string>("selected_connection_ids", endpoint_version.selectedConnectionIds);
     writer.writeObjectValue<Tools>("tools", endpoint_version.tools, serializeTools);
     writer.writeDateValue("updated_at", endpoint_version.updatedAt);
     writer.writeNumberValue("version_number", endpoint_version.versionNumber);
@@ -76843,6 +77739,7 @@ export function serializeEndpoint_version_spec(writer: SerializationWriter, endp
     writer.writeObjectValue<Endpoint_version_spec_insights>("insights", endpoint_version_spec.insights, serializeEndpoint_version_spec_insights);
     writer.writeObjectValue<Endpoint_network>("network", endpoint_version_spec.network, serializeEndpoint_network);
     writer.writeObjectValue<Endpoint_policy>("policy", endpoint_version_spec.policy, serializeEndpoint_policy);
+    writer.writeCollectionOfPrimitiveValues<string>("selected_connection_ids", endpoint_version_spec.selectedConnectionIds);
     writer.writeCollectionOfPrimitiveValues<string>("tools", endpoint_version_spec.tools);
     writer.writeAdditionalData(endpoint_version_spec.additionalData);
 }
@@ -82451,6 +83348,45 @@ export function serializePrevious_outage(writer: SerializationWriter, previous_o
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Price The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePrice(writer: SerializationWriter, price: Partial<Price> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!price || isSerializingDerivedType) { return; }
+    writer.writeStringValue("currency", price.currency);
+    writer.writeStringValue("max_amount", price.maxAmount);
+    writer.writeStringValue("max_usage", price.maxUsage);
+    writer.writeStringValue("min_amount", price.minAmount);
+    writer.writeStringValue("min_usage", price.minUsage);
+    writer.writeCollectionOfObjectValues<Attribute>("price_attributes", price.priceAttributes, serializeAttribute);
+    writer.writeStringValue("rate", price.rate);
+    writer.writeStringValue("scaled_max_amount", price.scaledMaxAmount);
+    writer.writeStringValue("scaled_rate", price.scaledRate);
+    writer.writeStringValue("unit", price.unit);
+    writer.writeAdditionalData(price.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Product The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProduct(writer: SerializationWriter, product: Partial<Product> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!product || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<Allowance>("allowances", product.allowances, serializeAllowance);
+    writer.writeCollectionOfObjectValues<Attribute>("attributes", product.attributes, serializeAttribute);
+    writer.writeStringValue("category", product.category);
+    writer.writeStringValue("display_name", product.displayName);
+    writer.writeCollectionOfObjectValues<Price>("prices", product.prices, serializePrice);
+    writer.writeStringValue("product_group_id", product.productGroupId);
+    writer.writeStringValue("sku", product.sku);
+    writer.writeAdditionalData(product.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Product_charge_item The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -82461,6 +83397,34 @@ export function serializeProduct_charge_item(writer: SerializationWriter, produc
     writer.writeStringValue("count", product_charge_item.count);
     writer.writeStringValue("name", product_charge_item.name);
     writer.writeAdditionalData(product_charge_item.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Product_group The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProduct_group(writer: SerializationWriter, product_group: Partial<Product_group> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!product_group || isSerializingDerivedType) { return; }
+    writer.writeStringValue("id", product_group.id);
+    writer.writeStringValue("name", product_group.name);
+    writer.writeStringValue("parent_id", product_group.parentId);
+    writer.writeCollectionOfPrimitiveValues<string>("searchable_attributes", product_group.searchableAttributes);
+    writer.writeAdditionalData(product_group.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Product_group_ref The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeProduct_group_ref(writer: SerializationWriter, product_group_ref: Partial<Product_group_ref> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!product_group_ref || isSerializingDerivedType) { return; }
+    writer.writeStringValue("id", product_group_ref.id);
+    writer.writeStringValue("name", product_group_ref.name);
+    writer.writeAdditionalData(product_group_ref.additionalData);
 }
 /**
  * Serializes information the current object
@@ -84423,6 +85387,36 @@ export function serializeSchema_registry_connection(writer: SerializationWriter,
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Search_connection The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSearch_connection(writer: SerializationWriter, search_connection: Partial<Search_connection> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!search_connection || isSerializingDerivedType) { return; }
+    writer.writeStringValue("actor_id", search_connection.actorId);
+    writer.writeStringValue("connection_id", search_connection.connectionId);
+    writer.writeEnumValue<Search_connection_credential_kind>("credential_kind", search_connection.credentialKind);
+    writer.writeBooleanValue("default", search_connection.defaultEscaped);
+    writer.writeStringValue("name", search_connection.name);
+    writer.writeObjectValue<Search_connection_provider_data>("provider_data", search_connection.providerData, serializeSearch_connection_provider_data);
+    writer.writeBooleanValue("reusable_by_team", search_connection.reusableByTeam);
+    writer.writeStringValue("status", search_connection.status);
+    writer.writeAdditionalData(search_connection.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Search_connection_provider_data The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSearch_connection_provider_data(writer: SerializationWriter, search_connection_provider_data: Partial<Search_connection_provider_data> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!search_connection_provider_data || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(search_connection_provider_data.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Search_providers_response The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -84442,6 +85436,7 @@ export function serializeSearch_providers_response(writer: SerializationWriter, 
 // @ts-ignore
 export function serializeSearch_query(writer: SerializationWriter, search_query: Partial<Search_query> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!search_query || isSerializingDerivedType) { return; }
+    writer.writeStringValue("connection_id", search_query.connectionId);
     writer.writeStringValue("known_fields", search_query.knownFields);
     writer.writeStringValue("use_case", search_query.useCase);
     writer.writeAdditionalData(search_query.additionalData);
@@ -84525,6 +85520,7 @@ export function serializeSearch_tools_response(writer: SerializationWriter, sear
 export function serializeSearch_tools_result(writer: SerializationWriter, search_tools_result: Partial<Search_tools_result> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!search_tools_result || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Cache_advertisement>("cache", search_tools_result.cache, serializeCache_advertisement);
+    writer.writeCollectionOfObjectValues<Search_connection>("connections", search_tools_result.connections, serializeSearch_connection);
     writer.writeStringValue("description", search_tools_result.description);
     writer.writeObjectValue<Search_tools_result_inputSchema>("inputSchema", search_tools_result.inputSchema, serializeSearch_tools_result_inputSchema);
     writer.writeStringValue("name", search_tools_result.name);
@@ -85031,6 +86027,40 @@ export function serializeSession_tools_references(writer: SerializationWriter, s
     writer.writeStringValue("name", session_tools_references.name);
     writer.writeStringValue("version", session_tools_references.version);
     writer.writeAdditionalData(session_tools_references.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Session_upgrade The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSession_upgrade(writer: SerializationWriter, session_upgrade: Partial<Session_upgrade> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!session_upgrade || isSerializingDerivedType) { return; }
+    writer.writeDateValue("created_at", session_upgrade.createdAt);
+    writer.writeStringValue("error_message", session_upgrade.errorMessage);
+    writer.writeDateValue("finished_at", session_upgrade.finishedAt);
+    writer.writeStringValue("from_config_id", session_upgrade.fromConfigId);
+    writer.writeStringValue("from_template", session_upgrade.fromTemplate);
+    writer.writeStringValue("session_id", session_upgrade.sessionId);
+    writer.writeDateValue("started_at", session_upgrade.startedAt);
+    writer.writeEnumValue<Session_upgrade_state>("state", session_upgrade.state);
+    writer.writeStringValue("to_config_id", session_upgrade.toConfigId);
+    writer.writeStringValue("to_template", session_upgrade.toTemplate);
+    writer.writeStringValue("upgrade_id", session_upgrade.upgradeId);
+    writer.writeAdditionalData(session_upgrade.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Session_upgrade_response The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSession_upgrade_response(writer: SerializationWriter, session_upgrade_response: Partial<Session_upgrade_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!session_upgrade_response || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Session_upgrade>("upgrade", session_upgrade_response.upgrade, serializeSession_upgrade);
+    writer.writeAdditionalData(session_upgrade_response.additionalData);
 }
 /**
  * Serializes information the current object
@@ -85643,6 +86673,18 @@ export function serializeStart_provider_connect_response(writer: SerializationWr
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Start_session_upgrade_request The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeStart_session_upgrade_request(writer: SerializationWriter, start_session_upgrade_request: Partial<Start_session_upgrade_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!start_session_upgrade_request || isSerializingDerivedType) { return; }
+    writer.writeStringValue("to_config_id", start_session_upgrade_request.toConfigId);
+    writer.writeAdditionalData(start_session_upgrade_request.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param State The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -86104,6 +87146,7 @@ export function serializeTool_call(writer: SerializationWriter, tool_call: Parti
     if (!tool_call || isSerializingDerivedType) { return; }
     writer.writeObjectValue<Tool_call_arguments>("arguments", tool_call.arguments, serializeTool_call_arguments);
     writer.writeObjectValue<Cache_controls>("cache", tool_call.cache, serializeCache_controls);
+    writer.writeStringValue("connection_id", tool_call.connectionId);
     writer.writeStringValue("tool", tool_call.tool);
     writer.writeStringValue("version", tool_call.version);
     writer.writeAdditionalData(tool_call.additionalData);
@@ -87072,6 +88115,10 @@ export function serializeUser_settings(writer: SerializationWriter, user_setting
     writer.writeObjectValue<User_settings_mongo_user_settings>("mongo_user_settings", user_settings.mongoUserSettings, serializeUser_settings_mongo_user_settings);
     writer.writeCollectionOfObjectValues<User_settings_opensearch_acl>("opensearch_acl", user_settings.opensearchAcl, serializeUser_settings_opensearch_acl);
     writer.writeBooleanValue("pg_allow_replication", user_settings.pgAllowReplication);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_categories", user_settings.valkeyAclCategories);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_channels", user_settings.valkeyAclChannels);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_commands", user_settings.valkeyAclCommands);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_keys", user_settings.valkeyAclKeys);
     writer.writeAdditionalData(user_settings.additionalData);
 }
 /**
@@ -87126,6 +88173,10 @@ export function serializeUser_settings_update(writer: SerializationWriter, user_
     writer.writeCollectionOfObjectValues<User_settings_update_acl>("acl", user_settings_update.acl, serializeUser_settings_update_acl);
     writer.writeCollectionOfObjectValues<User_settings_update_opensearch_acl>("opensearch_acl", user_settings_update.opensearchAcl, serializeUser_settings_update_opensearch_acl);
     writer.writeBooleanValue("pg_allow_replication", user_settings_update.pgAllowReplication);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_categories", user_settings_update.valkeyAclCategories);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_channels", user_settings_update.valkeyAclChannels);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_commands", user_settings_update.valkeyAclCommands);
+    writer.writeCollectionOfPrimitiveValues<string>("valkey_acl_keys", user_settings_update.valkeyAclKeys);
     writer.writeAdditionalData(user_settings_update.additionalData);
 }
 /**
@@ -87762,7 +88813,7 @@ export function serializeVpc_nat_gateway_create_egresses_public_gateways(writer:
 // @ts-ignore
 export function serializeVpc_nat_gateway_create_vpcs(writer: SerializationWriter, vpc_nat_gateway_create_vpcs: Partial<Vpc_nat_gateway_create_vpcs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!vpc_nat_gateway_create_vpcs || isSerializingDerivedType) { return; }
-    writer.writeBooleanValue("default_gateway", vpc_nat_gateway_create_vpcs.defaultGateway);
+    writer.writeBooleanValue("default_gateway", vpc_nat_gateway_create_vpcs.defaultGateway ?? false);
     writer.writeGuidValue("subnet_uuid", vpc_nat_gateway_create_vpcs.subnetUuid);
     writer.writeGuidValue("vpc_uuid", vpc_nat_gateway_create_vpcs.vpcUuid);
     writer.writeAdditionalData(vpc_nat_gateway_create_vpcs.additionalData);
@@ -87824,6 +88875,7 @@ export function serializeVpc_nat_gateway_get_egresses_public_gateways(writer: Se
 // @ts-ignore
 export function serializeVpc_nat_gateway_get_vpcs(writer: SerializationWriter, vpc_nat_gateway_get_vpcs: Partial<Vpc_nat_gateway_get_vpcs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!vpc_nat_gateway_get_vpcs || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("default_gateway", vpc_nat_gateway_get_vpcs.defaultGateway);
     writer.writeStringValue("gateway_ip", vpc_nat_gateway_get_vpcs.gatewayIp);
     writer.writeGuidValue("subnet_uuid", vpc_nat_gateway_get_vpcs.subnetUuid);
     writer.writeGuidValue("vpc_uuid", vpc_nat_gateway_get_vpcs.vpcUuid);
@@ -87855,7 +88907,7 @@ export function serializeVpc_nat_gateway_update(writer: SerializationWriter, vpc
 // @ts-ignore
 export function serializeVpc_nat_gateway_update_vpcs(writer: SerializationWriter, vpc_nat_gateway_update_vpcs: Partial<Vpc_nat_gateway_update_vpcs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!vpc_nat_gateway_update_vpcs || isSerializingDerivedType) { return; }
-    writer.writeBooleanValue("default_gateway", vpc_nat_gateway_update_vpcs.defaultGateway);
+    writer.writeBooleanValue("default_gateway", vpc_nat_gateway_update_vpcs.defaultGateway ?? false);
     writer.writeGuidValue("subnet_uuid", vpc_nat_gateway_update_vpcs.subnetUuid);
     writer.writeGuidValue("vpc_uuid", vpc_nat_gateway_update_vpcs.vpcUuid);
     writer.writeAdditionalData(vpc_nat_gateway_update_vpcs.additionalData);
@@ -88863,6 +89915,62 @@ export interface Session_tools_references extends AdditionalDataHolder, Parsable
 }
 export type Session_tools_references_kind = (typeof Session_tools_references_kindObject)[keyof typeof Session_tools_references_kindObject];
 /**
+ * One nest-swap upgrade of a session onto another Agent Config whose sandbox template differs from the running session. Same-template targets are rejected. On SUCCEEDED the session's config moves to to_config_id. Internal fields (team_id, nest-swap id) are never serialized.
+ */
+export interface Session_upgrade extends AdditionalDataHolder, Parsable {
+    /**
+     * The created_at property
+     */
+    createdAt?: Date | null;
+    /**
+     * The error_message property
+     */
+    errorMessage?: string | null;
+    /**
+     * The finished_at property
+     */
+    finishedAt?: Date | null;
+    /**
+     * The from_config_id property
+     */
+    fromConfigId?: string | null;
+    /**
+     * The from_template property
+     */
+    fromTemplate?: string | null;
+    /**
+     * The session_id property
+     */
+    sessionId?: string | null;
+    /**
+     * The started_at property
+     */
+    startedAt?: Date | null;
+    /**
+     * Harness-side nest-swap upgrade saga state.
+     */
+    state?: Session_upgrade_state | null;
+    /**
+     * The to_config_id property
+     */
+    toConfigId?: string | null;
+    /**
+     * The to_template property
+     */
+    toTemplate?: string | null;
+    /**
+     * Public upgrade id (UUIDv7).
+     */
+    upgradeId?: string | null;
+}
+export interface Session_upgrade_response extends AdditionalDataHolder, Parsable {
+    /**
+     * One nest-swap upgrade of a session onto another Agent Config whose sandbox template differs from the running session. Same-template targets are rejected. On SUCCEEDED the session's config moves to to_config_id. Internal fields (team_id, nest-swap id) are never serialized.
+     */
+    upgrade?: Session_upgrade | null;
+}
+export type Session_upgrade_state = (typeof Session_upgrade_stateObject)[keyof typeof Session_upgrade_stateObject];
+/**
  * A session represents a conversation monitored by Signals, such as a Harness Runtime environment session or a Serverless Inference chat completion.
  */
 export interface Session2 extends AdditionalDataHolder, Parsable {
@@ -89516,6 +90624,12 @@ export interface Start_provider_connect_response extends AdditionalDataHolder, P
     verificationCode?: string | null;
 }
 export type Start_provider_connect_response_status = (typeof Start_provider_connect_response_statusObject)[keyof typeof Start_provider_connect_response_statusObject];
+export interface Start_session_upgrade_request extends AdditionalDataHolder, Parsable {
+    /**
+     * Target Agent Config id.
+     */
+    toConfigId?: string | null;
+}
 export interface State extends AdditionalDataHolder, Parsable {
     /**
      * The previous_outage property
@@ -90085,6 +91199,10 @@ export interface Tool_call extends AdditionalDataHolder, Parsable {
      */
     cache?: Cache_controls | null;
     /**
+     * Runs the call on this connection, or fails if the endpoint version cannot use it. Omit or send `null` to use the version's selection for the provider. Required when the version can use several connections for the tool's provider in `multiple` or `selected` mode. Invalid for tools that need no connection. Endpoints only.
+     */
+    connectionId?: string | null;
+    /**
      * The tool name, as returned by `GET /tools` or `POST /tools/search`. Names are case-insensitive.
      */
     tool?: string | null;
@@ -90247,7 +91365,7 @@ export interface Tool_result extends AdditionalDataHolder, Parsable {
      */
     errorEscaped?: Error_envelope | null;
     /**
-     * Additional result metadata. Keys include:- `status`: `requires_approval`, `requires_authorization`, or  `requires_connection_configuration` when the call stopped before  running.- `approval_id`, `tool_name`, `expires_at`, and `decide`: present with  `requires_approval`. `decide` gives the `method`, `path`, and `body`  of the approval request to send. Approve the call, then repeat it  with the same arguments before `expires_at`.- `retry`: `{"attempt_count": N, "exhausted": bool}` when the gateway  retried the call.- `output_view`: the output view applied to the result.- `cache`: whether the result came from cache, with its age on a hit.
+     * Additional result metadata. Keys include:- `status`: `requires_approval`, `requires_authorization`, or  `requires_connection_configuration` when the call stopped before  running.- `approval_id`, `tool_name`, `expires_at`, and `decide`: present with  `requires_approval`. `decide` gives the `method`, `path`, and `body`  of the approval request to send. Approve the call, then repeat it  with the same arguments before `expires_at`.- `retry`: `{"attempt_count": N, "exhausted": bool}` when the gateway  retried the call.- `output_view`: the output view applied to the result.- `cache`: whether the result came from cache, with its age on a hit.- `connections`: when a call must name a connection and did not, the  connections the policy permits, each with `connection_id`, `name`,  `actor_id`, and `status`. Repeat the call with one as `connection_id`.
      */
     meta?: Tool_result_meta | null;
     /**
@@ -90278,7 +91396,7 @@ export interface Tool_result_error extends AdditionalDataHolder, ApiError, Parsa
 }
 export type Tool_result_error_status = (typeof Tool_result_error_statusObject)[keyof typeof Tool_result_error_statusObject];
 /**
- * Additional result metadata. Keys include:- `status`: `requires_approval`, `requires_authorization`, or  `requires_connection_configuration` when the call stopped before  running.- `approval_id`, `tool_name`, `expires_at`, and `decide`: present with  `requires_approval`. `decide` gives the `method`, `path`, and `body`  of the approval request to send. Approve the call, then repeat it  with the same arguments before `expires_at`.- `retry`: `{"attempt_count": N, "exhausted": bool}` when the gateway  retried the call.- `output_view`: the output view applied to the result.- `cache`: whether the result came from cache, with its age on a hit.
+ * Additional result metadata. Keys include:- `status`: `requires_approval`, `requires_authorization`, or  `requires_connection_configuration` when the call stopped before  running.- `approval_id`, `tool_name`, `expires_at`, and `decide`: present with  `requires_approval`. `decide` gives the `method`, `path`, and `body`  of the approval request to send. Approve the call, then repeat it  with the same arguments before `expires_at`.- `retry`: `{"attempt_count": N, "exhausted": bool}` when the gateway  retried the call.- `output_view`: the output view applied to the result.- `cache`: whether the result came from cache, with its age on a hit.- `connections`: when a call must name a connection and did not, the  connections the policy permits, each with `connection_id`, `name`,  `actor_id`, and `status`. Repeat the call with one as `connection_id`.
  */
 export interface Tool_result_meta extends AdditionalDataHolder, Parsable {
     /**
@@ -91379,6 +92497,22 @@ export interface User_settings extends AdditionalDataHolder, Parsable {
      * For PostgreSQL clusters, set to `true` to grant the user replicationprivileges. When omitted on create or update, the value defaults to`false` and replication privileges are not granted. This option is notcurrently supported for other database engines.
      */
     pgAllowReplication?: boolean | null;
+    /**
+     * For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, `+@read`). This option is not currently supported for other database engines.
+     */
+    valkeyAclCategories?: string[] | null;
+    /**
+     * For Valkey clusters, Pub/Sub channel patterns the user can access (for example, `*` or `news:*`). Write patterns without the `&` prefix used in Valkey ACL rules. Defaults to `*` when omitted. This option is not currently supported for other database engines.
+     */
+    valkeyAclChannels?: string[] | null;
+    /**
+     * For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, `+get`). This option is not currently supported for other database engines.
+     */
+    valkeyAclCommands?: string[] | null;
+    /**
+     * For Valkey clusters, key patterns the user can access (for example, `cache:*`). Write patterns without the `~` prefix used in Valkey ACL rules; a leading `~` is treated as part of the key name. This option is not currently supported for other database engines.
+     */
+    valkeyAclKeys?: string[] | null;
 }
 export interface User_settings_acl extends AdditionalDataHolder, Parsable {
     /**
@@ -91421,7 +92555,7 @@ export interface User_settings_opensearch_acl extends AdditionalDataHolder, Pars
 }
 export type User_settings_opensearch_acl_permission = (typeof User_settings_opensearch_acl_permissionObject)[keyof typeof User_settings_opensearch_acl_permissionObject];
 /**
- * User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, and OpenSearch clusters. For other engines,the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.
+ * User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For otherengines, the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.
  */
 export interface User_settings_update extends AdditionalDataHolder, Parsable {
     /**
@@ -91436,6 +92570,22 @@ export interface User_settings_update extends AdditionalDataHolder, Parsable {
      * For PostgreSQL clusters, set to `true` to grant the user replicationprivileges. When omitted on create or update, the value defaults to`false` and replication privileges are not granted. This option is notcurrently supported for other database engines.
      */
     pgAllowReplication?: boolean | null;
+    /**
+     * For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, `+@read`). At least one `valkey_acl_*` field must be set when updating a Valkey user. Each list that is set replaces the existing list; lists that are omitted keep their current values.
+     */
+    valkeyAclCategories?: string[] | null;
+    /**
+     * For Valkey clusters, Pub/Sub channel patterns the user can access (for example, `*` or `news:*`). Write patterns without the `&` prefix used in Valkey ACL rules.
+     */
+    valkeyAclChannels?: string[] | null;
+    /**
+     * For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, `+get`).
+     */
+    valkeyAclCommands?: string[] | null;
+    /**
+     * For Valkey clusters, key patterns the user can access (for example, `cache:*`). Write patterns without the `~` prefix used in Valkey ACL rules; a leading `~` is treated as part of the key name.
+     */
+    valkeyAclKeys?: string[] | null;
 }
 export interface User_settings_update_acl extends AdditionalDataHolder, Parsable {
     /**
@@ -92179,7 +93329,7 @@ export type Vpc_nat_gateway_create_region = (typeof Vpc_nat_gateway_create_regio
 export type Vpc_nat_gateway_create_type = (typeof Vpc_nat_gateway_create_typeObject)[keyof typeof Vpc_nat_gateway_create_typeObject];
 export interface Vpc_nat_gateway_create_vpcs extends AdditionalDataHolder, Parsable {
     /**
-     * The classification of the NAT gateway as the default egress route for the VPC traffic.
+     * Whether to make the VPC NAT gateway the default gateway for the VPC. When `true`, the VPC's default route (`0.0.0.0/0`) is set to send traffic through this NAT gateway, replacing a default route to another NAT gateway.
      */
     defaultGateway?: boolean | null;
     /**
@@ -92265,6 +93415,10 @@ export type Vpc_nat_gateway_get_state = (typeof Vpc_nat_gateway_get_stateObject)
 export type Vpc_nat_gateway_get_type = (typeof Vpc_nat_gateway_get_typeObject)[keyof typeof Vpc_nat_gateway_get_typeObject];
 export interface Vpc_nat_gateway_get_vpcs extends AdditionalDataHolder, Parsable {
     /**
+     * Whether the VPC NAT gateway is the default gateway for the VPC. When `true`, the VPC's default route (`0.0.0.0/0`) sends traffic through this NAT gateway.
+     */
+    defaultGateway?: boolean | null;
+    /**
      * The gateway IP address of the VPC NAT gateway.
      */
     gatewayIp?: string | null;
@@ -92299,13 +93453,13 @@ export interface Vpc_nat_gateway_update extends AdditionalDataHolder, Parsable {
      */
     udpTimeoutSeconds?: number | null;
     /**
-     * An array of VPCs associated with the VPC NAT gateway.
+     * An array of VPCs associated with the VPC NAT gateway. An update applies the default route setting to every VPC attached to the NAT gateway, not only the VPCs in this array. Any attached VPC that isn't sent with `default_gateway: true` loses its default route if that route points to this NAT gateway. This includes updates that omit `vpcs`, such as a rename. To keep this NAT gateway as a VPC's default gateway, include the VPC with `default_gateway: true` in every update.
      */
     vpcs?: Vpc_nat_gateway_update_vpcs[] | null;
 }
 export interface Vpc_nat_gateway_update_vpcs extends AdditionalDataHolder, Parsable {
     /**
-     * The classification of the NAT gateway as the default egress route for the VPC traffic.
+     * Whether to make the VPC NAT gateway the default gateway for the VPC. When `true`, the VPC's default route (`0.0.0.0/0`) is set to send traffic through this NAT gateway, replacing a default route to another NAT gateway. When `false` or omitted, the default route is removed if it points to this NAT gateway.
      */
     defaultGateway?: boolean | null;
     /**
@@ -94401,7 +95555,7 @@ export const CustomModelSourceTypeObject = {
     SOURCE_TYPE_FINE_TUNING: "SOURCE_TYPE_FINE_TUNING",
 } as const;
 /**
- * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.
+ * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
  */
 export const Database_cluster_engineObject = {
     Pg: "pg",
@@ -94415,7 +95569,7 @@ export const Database_cluster_engineObject = {
     Advanced_mysql: "advanced_mysql",
 } as const;
 /**
- * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.
+ * A slug representing the database engine used for the cluster. The possible values are: "pg" for PostgreSQL, "mysql" for MySQL, "redis" for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch" for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
  */
 export const Database_cluster_read_engineObject = {
     Pg: "pg",
@@ -94477,11 +95631,13 @@ export const Database_replica_statusObject = {
     Forking: "forking",
 } as const;
 /**
- * A string representing the database user's role. The value will be either"primary" or "normal".
+ * A string representing the database user's role. For Valkey clusters, thevalue will be either "default" or "regular". For all other engines, thevalue will be either "primary" or "normal".
  */
 export const Database_user_roleObject = {
     Primary: "primary",
     Normal: "normal",
+    DefaultEscaped: "default",
+    Regular: "regular",
 } as const;
 export const DbaasClusterStatusObject = {
     CREATING: "CREATING",
@@ -94665,19 +95821,21 @@ export const Endpoint_policy_rules_actionObject = {
     Deny: "deny",
 } as const;
 /**
- * Account selection mode for this version (`single` or `multiple`).
+ * Account selection mode for this version (`single`, `multiple`, or `selected`).
  */
 export const Endpoint_version_connection_selectionObject = {
     ConnectionSelectionUnspecified: "connectionSelectionUnspecified",
     Single: "single",
     Multiple: "multiple",
+    Selected: "selected",
 } as const;
 /**
- * Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple connections enabled on your account.
+ * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint's current version uses `selected`, the request must set this field.
  */
 export const Endpoint_version_spec_connection_selectionObject = {
     Single: "single",
     Multiple: "multiple",
+    Selected: "selected",
 } as const;
 /**
  * The failure class. Branch on this value rather than on `message`, which may change.
@@ -96116,6 +97274,15 @@ export const Scan_statusObject = {
     SCAN_NOT_RUN: "SCAN_NOT_RUN",
 } as const;
 /**
+ * `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`. Absent on a query that sets `connection_id`.
+ */
+export const Search_connection_credential_kindObject = {
+    Digitalocean_oauth: "digitalocean_oauth",
+    Private_oauth: "private_oauth",
+    Team_api_key: "team_api_key",
+    None: "none",
+} as const;
+/**
  * The new egress mode. Present only when the mode changed.
  */
 export const Session_config_egress_changes_modeObject = {
@@ -96182,6 +97349,16 @@ export const Session_statusObject = {
 export const Session_tools_references_kindObject = {
     SESSION_TOOL_REFERENCE_KIND_TOOL: "SESSION_TOOL_REFERENCE_KIND_TOOL",
     SESSION_TOOL_REFERENCE_KIND_TOOLBELT: "SESSION_TOOL_REFERENCE_KIND_TOOLBELT",
+} as const;
+/**
+ * Harness-side nest-swap upgrade saga state.
+ */
+export const Session_upgrade_stateObject = {
+    PENDING: "PENDING",
+    RUNNING: "RUNNING",
+    SUCCEEDED: "SUCCEEDED",
+    FAILED: "FAILED",
+    ROLLED_BACK: "ROLLED_BACK",
 } as const;
 /**
  * Where a snapshot is in its life.- `SNAPSHOT_STATE_CREATING`: The capture is in progress.- `SNAPSHOT_STATE_UPLOADING`: The capture finished and the artifacts are uploading to storage.- `SNAPSHOT_STATE_COMPLETE`: The snapshot is ready. You can start sandboxes from it.- `SNAPSHOT_STATE_FAILED`: The snapshot failed. See `error_message`.
