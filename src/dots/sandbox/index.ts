@@ -110,6 +110,7 @@ export {
 export type { ClientOptions, IdempotentCallOptions } from "./config.js";
 export {
     DEFAULT_INSIGHTS_REGION,
+    INSIGHTS_UNAVAILABLE,
     type GetMetricsOptions,
     type Metric,
 } from "./metrics.js";

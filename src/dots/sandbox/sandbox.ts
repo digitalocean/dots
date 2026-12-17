@@ -488,7 +488,9 @@ export class Sandbox {
 
     /**
      * Returns E2B-shaped host metrics from Insights PromQL.
-     * The token needs `insights:read` or `monitoring:read`.
+     * The token needs `insights:read` or `monitoring:read`. Insights is served on
+     * `https://api.digitalocean.com`; the sandbox preview host returns a non-JSON
+     * page and raises {@link SandboxError}.
      */
     async getMetrics(opts: GetMetricsOptions): Promise<Metric[]> {
         return getMetrics(this.client, this.sandboxId, opts);

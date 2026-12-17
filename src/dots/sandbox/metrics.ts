@@ -6,6 +6,15 @@ import { call, SandboxError } from "./errors.js";
 /** Insights cell GetMetrics queries. Guest hostmetrics for this fleet live in mem1. */
 export const DEFAULT_INSIGHTS_REGION = "mem1";
 
+/**
+ * Preview sandbox hosts (and other non-Insights edges) answer HTML for
+ * `/v2/insights/*`. Rewrite that into a concrete next step.
+ */
+export const INSIGHTS_UNAVAILABLE =
+    "host metrics require the Insights API on https://api.digitalocean.com " +
+    "(token scopes insights:read or monitoring:read); " +
+    "this API URL returned a non-JSON Insights response";
+
 /** One E2B-shaped sandbox metrics sample. */
 export interface Metric {
     timestampUnix: number;
@@ -55,17 +64,36 @@ export async function getMetrics(
     const entries = await Promise.all(
         METRICS.map(async ([key, name]) => {
             const query = `{__name__="${name}",sandbox_id="${sandboxId}"}`;
-            const body = await call(() =>
-                client.v2.insights.query
-                    .byRegion(DEFAULT_INSIGHTS_REGION)
-                    .prom.api.v1.query_range.get({
-                        queryParameters: { query, start, end, step: `${step}s` },
-                    }),
-            );
-            return [key, body as PromBody | undefined] as const;
+            try {
+                const body = await call(() =>
+                    client.v2.insights.query
+                        .byRegion(DEFAULT_INSIGHTS_REGION)
+                        .prom.api.v1.query_range.get({
+                            queryParameters: { query, start, end, step: `${step}s` },
+                        }),
+                );
+                return [key, body as PromBody | undefined] as const;
+            } catch (err) {
+                throw insightsError(err);
+            }
         }),
     );
     return assemble(Object.fromEntries(entries));
+}
+
+function insightsError(err: unknown): unknown {
+    if (!(err instanceof SandboxError)) return err;
+    const text = err.message.toLowerCase();
+    if (
+        text.includes("text/html") ||
+        text.includes("non-json") ||
+        text.includes("unexpected") ||
+        (text.includes("json") && text.includes("decode")) ||
+        text.includes("does not have a factory registered")
+    ) {
+        return new SandboxError(INSIGHTS_UNAVAILABLE, err.status, err.code, err.requestId, err.retryAfter);
+    }
+    return err;
 }
 
 type PromBody = {
