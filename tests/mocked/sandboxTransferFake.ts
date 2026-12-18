@@ -48,7 +48,7 @@ export function apiError(status: number, message: string): Response {
 export const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("hex");
 
 export class FakeTransfers {
-    sandboxId = "sb-1";
+    sandboxId = "11111111-1111-4111-8111-111111111111";
     uploadId = "up-1";
     downloadId = "dl-1";
     /** Bytes per part the start response asks for. */

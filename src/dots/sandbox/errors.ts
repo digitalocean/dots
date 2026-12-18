@@ -36,8 +36,11 @@ export class PermissionDeniedError extends SandboxError {}
 export class NotFoundError extends SandboxError {}
 /** 400 or 422: the request was malformed, or the sandbox cannot take it in its current state. */
 export class InvalidRequestError extends SandboxError {}
-/** 409: the sandbox state conflicts with the request. */
-export class ConflictError extends SandboxError {}
+/** 409: the sandbox state conflicts with the request, or the sandbox name is taken. */
+export class ConflictError extends SandboxError {
+    /** On a taken name (`code` is `name_conflict`): the id of the live sandbox that holds it. */
+    sandboxId?: string;
+}
 /** 413: a file transfer is over the 50 GiB limit. */
 export class TooLargeError extends SandboxError {}
 /** 429: see `retryAfter`. */
@@ -89,6 +92,7 @@ export function toSandboxError(err: unknown): unknown {
         message?: string;
         id?: string | null;
         requestId?: string | null;
+        additionalData?: Record<string, unknown>;
     };
     const status = api?.responseStatusCode;
     if (typeof status !== "number") return err;
@@ -103,7 +107,12 @@ export function toSandboxError(err: unknown): unknown {
     const Type = BY_STATUS[status] ?? (status >= 500 ? ServiceError : SandboxError);
     const message = api.messageEscaped || api.message || `HTTP ${status}`;
     // The body has no request ID; the API sends it in the x-request-id header.
-    return new Type(message, status, api.id ?? undefined, api.requestId ?? headerRequestId ?? undefined, retryAfter);
+    const typed = new Type(message, status, api.id ?? undefined, api.requestId ?? headerRequestId ?? undefined, retryAfter);
+    const holder = api.additionalData?.sandbox_id;
+    if (typed instanceof ConflictError && api.id === "name_conflict" && typeof holder === "string" && holder) {
+        typed.sandboxId = holder;
+    }
+    return typed;
 }
 
 const TIMEOUT_CODES = new Set([

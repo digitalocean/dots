@@ -22,7 +22,8 @@ import { Workspace, type WorkspaceCreateOptions, type WorkspaceListOptions } fro
 export class SandboxClient {
     readonly Sandbox: {
         create(opts?: SandboxCreateOptions): Promise<Sandbox>;
-        get(sandboxId: string, opts?: ClientOptions): Promise<Sandbox>;
+        getOrCreate(opts: SandboxCreateOptions): Promise<Sandbox>;
+        get(nameOrId: string, opts?: ClientOptions): Promise<Sandbox>;
         connect(sandboxId: string, opts?: ClientOptions): Promise<Sandbox>;
         list(opts?: SandboxListOptions): SandboxPaginator;
         kill(sandboxId: string, opts?: ClientOptions): Promise<boolean>;
@@ -54,7 +55,8 @@ export class SandboxClient {
     constructor(opts: ClientOptions = {}) {
         this.Sandbox = {
             create: (o) => Sandbox.create({ ...opts, ...o }),
-            get: (id, o) => Sandbox.get(id, { ...opts, ...o }),
+            getOrCreate: (o) => Sandbox.getOrCreate({ ...opts, ...o }),
+            get: (nameOrId, o) => Sandbox.get(nameOrId, { ...opts, ...o }),
             connect: (id, o) => Sandbox.connect(id, { ...opts, ...o }),
             list: (o) => Sandbox.list({ ...opts, ...o }),
             kill: (id, o) => Sandbox.kill(id, { ...opts, ...o }),
