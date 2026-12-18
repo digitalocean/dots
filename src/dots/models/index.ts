@@ -9985,6 +9985,24 @@ export interface App_ingress_spec_rule_string_match_prefix extends AdditionalDat
      */
     prefix?: string | null;
 }
+/**
+ * Selects which Insights logs a component emits. Omitted means logs are off. Existing apps are unchanged.
+ */
+export interface App_insights_spec extends AdditionalDataHolder, Parsable {
+    /**
+     * Runtime logs shipped to Insights.
+     */
+    logs?: App_insights_spec_logs | null;
+}
+/**
+ * Runtime logs shipped to Insights.
+ */
+export interface App_insights_spec_logs extends AdditionalDataHolder, Parsable {
+    /**
+     * Whether these logs are collected for the component.
+     */
+    enabled?: boolean | null;
+}
 export interface App_instance extends AdditionalDataHolder, Parsable {
     /**
      * Name of the component, from the app spec.
@@ -10148,6 +10166,10 @@ export interface App_job_spec extends AdditionalDataHolder, Parsable {
      * The image property
      */
     image?: Apps_image_source_spec | null;
+    /**
+     * Selects which Insights logs a component emits. Omitted means logs are off. Existing apps are unchanged.
+     */
+    insights?: App_insights_spec | null;
     /**
      * The amount of instances that this component should be scaled to. Default: 1. Must not be set if autoscaling is used.
      */
@@ -10452,6 +10474,10 @@ export interface App_service_spec extends AdditionalDataHolder, Parsable {
      */
     image?: Apps_image_source_spec | null;
     /**
+     * Selects which Insights logs a component emits. Omitted means logs are off. Existing apps are unchanged.
+     */
+    insights?: App_insights_spec | null;
+    /**
      * The amount of instances that this component should be scaled to. Default: 1. Must not be set if autoscaling is used.
      */
     instanceCount?: number | null;
@@ -10697,6 +10723,10 @@ export interface App_worker_spec extends AdditionalDataHolder, Parsable {
      * The image property
      */
     image?: Apps_image_source_spec | null;
+    /**
+     * Selects which Insights logs a component emits. Omitted means logs are off. Existing apps are unchanged.
+     */
+    insights?: App_insights_spec | null;
     /**
      * The amount of instances that this component should be scaled to. Default: 1. Must not be set if autoscaling is used.
      */
@@ -11780,6 +11810,35 @@ export interface Balance extends AdditionalDataHolder, Parsable {
     monthToDateUsage?: string | null;
 }
 /**
+ * Droplet bandwidth usage for one billing period.
+ */
+export interface Bandwidth_usage extends AdditionalDataHolder, Parsable {
+    /**
+     * When the usage was last measured.
+     */
+    asOf?: Date | null;
+    /**
+     * Billing period in `YYYY-MM` format.
+     */
+    billingPeriod?: string | null;
+    /**
+     * Bandwidth the pool is projected to include by the end of the period, in GB.
+     */
+    projectedQuotaGb?: string | null;
+    /**
+     * Bandwidth included in the account's pool for the period, in GB.
+     */
+    quotaGb?: string | null;
+    /**
+     * When the record was last updated.
+     */
+    updatedAt?: Date | null;
+    /**
+     * Bandwidth used so far in the period, in GB.
+     */
+    usageGb?: string | null;
+}
+/**
  * A Batch Inference job.
  */
 export interface Batch extends AdditionalDataHolder, Parsable {
@@ -12047,6 +12106,62 @@ export interface Billing_address extends AdditionalDataHolder, Parsable {
      */
     updatedAt?: string | null;
 }
+/**
+ * Costs for one period, broken down by the `group_by` dimension.
+ */
+export interface Billing_cost_period extends AdditionalDataHolder, Parsable {
+    /**
+     * Total before discounts and credits, in USD.
+     */
+    grossTotal?: string | null;
+    /**
+     * One item per `group_by` value with costs in the period.
+     */
+    items?: Billing_cost_period_items[] | null;
+    /**
+     * Total after discounts and credits, in USD.
+     */
+    netTotal?: string | null;
+    /**
+     * Last day of the period.
+     */
+    periodEnd?: DateOnly | null;
+    /**
+     * First day of the period.
+     */
+    periodStart?: DateOnly | null;
+    /**
+     * `final` once the period is invoiced. `estimated` while usage can still change.
+     */
+    status?: Billing_cost_period_status | null;
+}
+export interface Billing_cost_period_items extends AdditionalDataHolder, Parsable {
+    /**
+     * Credits applied, in USD.
+     */
+    credit?: string | null;
+    /**
+     * Discounts applied, in USD.
+     */
+    discount?: string | null;
+    /**
+     * Cost before discounts and credits, in USD.
+     */
+    gross?: string | null;
+    /**
+     * The `group_by` value. Costs with no value are grouped under `Untagged` (tags), `No project` (projects), or `Other usage` (models, token types, and model access keys).
+     */
+    name?: string | null;
+    /**
+     * Cost after discounts and credits, in USD.
+     */
+    net?: string | null;
+    /**
+     * Number of resources in the group. Only present when `group_by` is `tag` or `project`.
+     */
+    resourceCount?: number | null;
+}
+export type Billing_cost_period_status = (typeof Billing_cost_period_statusObject)[keyof typeof Billing_cost_period_statusObject];
 export interface Billing_data_point extends AdditionalDataHolder, Parsable {
     /**
      * Description of the billed resource or service as shown on an invoice item
@@ -12104,6 +12219,25 @@ export interface Billing_history extends AdditionalDataHolder, Parsable {
     type?: Billing_history_type | null;
 }
 export type Billing_history_type = (typeof Billing_history_typeObject)[keyof typeof Billing_history_typeObject];
+export interface Billing_standing extends AdditionalDataHolder, Parsable {
+    /**
+     * Whether the account has a payment method on file.
+     */
+    hasPaymentMethod?: boolean | null;
+    /**
+     * What the customer needs to do to return to good standing. Omitted when the account is in good standing.
+     */
+    message?: string | null;
+    /**
+     * Minimum payment, in USD, needed to return to good standing. `0.00` when no payment is needed.
+     */
+    minPaymentRequired?: string | null;
+    /**
+     * The account's billing standing.
+     */
+    status?: Billing_standing_status | null;
+}
+export type Billing_standing_status = (typeof Billing_standing_statusObject)[keyof typeof Billing_standing_statusObject];
 export interface Byoip_prefix extends AdditionalDataHolder, Parsable {
     /**
      * Whether the BYOIP prefix is being advertised
@@ -12872,7 +13006,7 @@ export interface Checkpoint2 extends AdditionalDataHolder, Parsable {
      */
     diskBytes?: number | null;
     /**
-     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
+     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image and any `image_mounts` are allowed automatically. A mount in the same registry as the workload adds no extra hosts. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
      */
     egressPolicy?: Microvm_egress_policy | null;
     /**
@@ -13687,7 +13821,7 @@ export interface Connection_create extends AdditionalDataHolder, Parsable {
      */
     deletionProtected?: boolean | null;
     /**
-     * Optional editable label (1-128 characters after trimming). Requires multiple connections to be enabled for your account (400 otherwise).
+     * Optional editable label (1-128 characters after trimming).
      */
     name?: string | null;
     /**
@@ -14053,11 +14187,11 @@ export interface Connection_update extends AdditionalDataHolder, Parsable {
      */
     deletionProtected?: boolean | null;
     /**
-     * Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. Clearing the default is not supported. Requires a connection you own and multiple connections enabled for your account. Team-shared connections cannot be the default.
+     * Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. You can only choose a private connection you own. You cannot clear the default.
      */
     isDefault?: boolean | null;
     /**
-     * Replacement label. Requires `name` in `update_mask` and multiple connections enabled for your account (400 otherwise).
+     * Replacement label. Include `name` in `update_mask`.
      */
     name?: string | null;
     /**
@@ -18971,6 +19105,24 @@ export function createApp_ingress_specFromDiscriminatorValue(parseNode: ParseNod
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {App_insights_spec_logs}
+ */
+// @ts-ignore
+export function createApp_insights_spec_logsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoApp_insights_spec_logs;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {App_insights_spec}
+ */
+// @ts-ignore
+export function createApp_insights_specFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoApp_insights_spec;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {App_instance}
  */
 // @ts-ignore
@@ -19907,6 +20059,15 @@ export function createBalanceFromDiscriminatorValue(parseNode: ParseNode | undef
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Bandwidth_usage}
+ */
+// @ts-ignore
+export function createBandwidth_usageFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBandwidth_usage;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Batch_create_request_metadata}
  */
 // @ts-ignore
@@ -20006,6 +20167,24 @@ export function createBilling_addressFromDiscriminatorValue(parseNode: ParseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_cost_period_items}
+ */
+// @ts-ignore
+export function createBilling_cost_period_itemsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_cost_period_items;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_cost_period}
+ */
+// @ts-ignore
+export function createBilling_cost_periodFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_cost_period;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Billing_data_point}
  */
 // @ts-ignore
@@ -20020,6 +20199,15 @@ export function createBilling_data_pointFromDiscriminatorValue(parseNode: ParseN
 // @ts-ignore
 export function createBilling_historyFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoBilling_history;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_standing}
+ */
+// @ts-ignore
+export function createBilling_standingFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_standing;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -23403,6 +23591,15 @@ export function createInvoice_itemFromDiscriminatorValue(parseNode: ParseNode | 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Invoice_month_to_date}
+ */
+// @ts-ignore
+export function createInvoice_month_to_dateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoInvoice_month_to_date;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Invoice_preview}
  */
 // @ts-ignore
@@ -24825,6 +25022,123 @@ export function createMicrovm_errorFromDiscriminatorValue(parseNode: ParseNode |
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_category}
+ */
+// @ts-ignore
+export function createMicrovm_image_categoryFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_category;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_create_defaults}
+ */
+// @ts-ignore
+export function createMicrovm_image_create_defaultsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_create_defaults;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_create_requirements_required_env}
+ */
+// @ts-ignore
+export function createMicrovm_image_create_requirements_required_envFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_create_requirements_required_env;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_create_requirements}
+ */
+// @ts-ignore
+export function createMicrovm_image_create_requirementsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_create_requirements;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_create}
+ */
+// @ts-ignore
+export function createMicrovm_image_createFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_create;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_details_env}
+ */
+// @ts-ignore
+export function createMicrovm_image_details_envFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_details_env;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_details_ports}
+ */
+// @ts-ignore
+export function createMicrovm_image_details_portsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_details_ports;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_details_upstream}
+ */
+// @ts-ignore
+export function createMicrovm_image_details_upstreamFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_details_upstream;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_details}
+ */
+// @ts-ignore
+export function createMicrovm_image_detailsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_details;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_mount}
+ */
+// @ts-ignore
+export function createMicrovm_image_mountFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_mount;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_version_changelog}
+ */
+// @ts-ignore
+export function createMicrovm_image_version_changelogFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_version_changelog;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image_version}
+ */
+// @ts-ignore
+export function createMicrovm_image_versionFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image_version;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Microvm_image}
+ */
+// @ts-ignore
+export function createMicrovm_imageFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoMicrovm_image;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Microvm_options_account_limits}
  */
 // @ts-ignore
@@ -25797,6 +26111,33 @@ export function createPatch_session_responseFromDiscriminatorValue(parseNode: Pa
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method_address}
+ */
+// @ts-ignore
+export function createPayment_method_addressFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method_address;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method_details}
+ */
+// @ts-ignore
+export function createPayment_method_detailsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method_details;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method}
+ */
+// @ts-ignore
+export function createPayment_methodFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Pending_deployment_spec_vpc}
  */
 // @ts-ignore
@@ -25892,42 +26233,6 @@ export function createPostgres_advanced_config_pgauditFromDiscriminatorValue(par
 // @ts-ignore
 export function createPostgres_advanced_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPostgres_advanced_config;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_config_response}
- */
-// @ts-ignore
-export function createPrepayment_config_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_config_response;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_config}
- */
-// @ts-ignore
-export function createPrepayment_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_config;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_status_response}
- */
-// @ts-ignore
-export function createPrepayment_status_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_status_response;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_status}
- */
-// @ts-ignore
-export function createPrepayment_statusFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_status;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -28055,6 +28360,42 @@ export function createSpeech_responseFromDiscriminatorValue(parseNode: ParseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_request_scope}
+ */
+// @ts-ignore
+export function createSpend_alert_request_scopeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_request_scope;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_request}
+ */
+// @ts-ignore
+export function createSpend_alert_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_request;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_scope}
+ */
+// @ts-ignore
+export function createSpend_alert_scopeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_scope;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert}
+ */
+// @ts-ignore
+export function createSpend_alertFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sql_mode}
  */
 // @ts-ignore
@@ -28847,6 +29188,15 @@ export function createTraces_trace_summaryFromDiscriminatorValue(parseNode: Pars
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Trial_credit}
+ */
+// @ts-ignore
+export function createTrial_creditFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoTrial_credit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Trigger_execution}
  */
 // @ts-ignore
@@ -29572,6 +29922,51 @@ export function createVpc_subnetFromDiscriminatorValue(parseNode: ParseNode | un
 // @ts-ignore
 export function createVpcFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoVpc;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_auto_reload}
+ */
+// @ts-ignore
+export function createWallet_auto_reloadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_auto_reload;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_deposit_preview}
+ */
+// @ts-ignore
+export function createWallet_deposit_previewFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_deposit_preview;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_deposit}
+ */
+// @ts-ignore
+export function createWallet_depositFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_deposit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet}
+ */
+// @ts-ignore
+export function createWalletFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallets}
+ */
+// @ts-ignore
+export function createWalletsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallets;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -37691,6 +38086,28 @@ export function deserializeIntoApp_ingress_spec_rule_string_match_prefix(app_ing
 }
 /**
  * The deserialization information for the current model
+ * @param App_insights_spec The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoApp_insights_spec(app_insights_spec: Partial<App_insights_spec> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "logs": n => { app_insights_spec.logs = n.getObjectValue<App_insights_spec_logs>(createApp_insights_spec_logsFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param App_insights_spec_logs The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoApp_insights_spec_logs(app_insights_spec_logs: Partial<App_insights_spec_logs> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "enabled": n => { app_insights_spec_logs.enabled = n.getBooleanValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param App_instance The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -37821,6 +38238,7 @@ export function deserializeIntoApp_job_spec(app_job_spec: Partial<App_job_spec> 
         "github": n => { app_job_spec.github = n.getObjectValue<Apps_github_source_spec>(createApps_github_source_specFromDiscriminatorValue); },
         "gitlab": n => { app_job_spec.gitlab = n.getObjectValue<Apps_gitlab_source_spec>(createApps_gitlab_source_specFromDiscriminatorValue); },
         "image": n => { app_job_spec.image = n.getObjectValue<Apps_image_source_spec>(createApps_image_source_specFromDiscriminatorValue); },
+        "insights": n => { app_job_spec.insights = n.getObjectValue<App_insights_spec>(createApp_insights_specFromDiscriminatorValue); },
         "instance_count": n => { app_job_spec.instanceCount = n.getNumberValue() ?? 1; },
         "instance_size_slug": n => { app_job_spec.instanceSizeSlug = n.getStringValue(); },
         "kind": n => { app_job_spec.kind = n.getEnumValue<App_job_spec_kind>(App_job_spec_kindObject) ?? App_job_spec_kindObject.UNSPECIFIED; },
@@ -38052,6 +38470,7 @@ export function deserializeIntoApp_service_spec(app_service_spec: Partial<App_se
         "health_check": n => { app_service_spec.healthCheck = n.getObjectValue<App_service_spec_health_check>(createApp_service_spec_health_checkFromDiscriminatorValue); },
         "http_port": n => { app_service_spec.httpPort = n.getNumberValue(); },
         "image": n => { app_service_spec.image = n.getObjectValue<Apps_image_source_spec>(createApps_image_source_specFromDiscriminatorValue); },
+        "insights": n => { app_service_spec.insights = n.getObjectValue<App_insights_spec>(createApp_insights_specFromDiscriminatorValue); },
         "instance_count": n => { app_service_spec.instanceCount = n.getNumberValue() ?? 1; },
         "instance_size_slug": n => { app_service_spec.instanceSizeSlug = n.getStringValue(); },
         "internal_ports": n => { app_service_spec.internalPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
@@ -38169,6 +38588,7 @@ export function deserializeIntoApp_worker_spec(app_worker_spec: Partial<App_work
         "github": n => { app_worker_spec.github = n.getObjectValue<Apps_github_source_spec>(createApps_github_source_specFromDiscriminatorValue); },
         "gitlab": n => { app_worker_spec.gitlab = n.getObjectValue<Apps_gitlab_source_spec>(createApps_gitlab_source_specFromDiscriminatorValue); },
         "image": n => { app_worker_spec.image = n.getObjectValue<Apps_image_source_spec>(createApps_image_source_specFromDiscriminatorValue); },
+        "insights": n => { app_worker_spec.insights = n.getObjectValue<App_insights_spec>(createApp_insights_specFromDiscriminatorValue); },
         "instance_count": n => { app_worker_spec.instanceCount = n.getNumberValue() ?? 1; },
         "instance_size_slug": n => { app_worker_spec.instanceSizeSlug = n.getStringValue(); },
         "liveness_health_check": n => { app_worker_spec.livenessHealthCheck = n.getObjectValue<App_health_check_spec>(createApp_health_check_specFromDiscriminatorValue); },
@@ -39074,6 +39494,22 @@ export function deserializeIntoBalance(balance: Partial<Balance> | undefined = {
 }
 /**
  * The deserialization information for the current model
+ * @param Bandwidth_usage The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBandwidth_usage(bandwidth_usage: Partial<Bandwidth_usage> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "as_of": n => { bandwidth_usage.asOf = n.getDateValue(); },
+        "billing_period": n => { bandwidth_usage.billingPeriod = n.getStringValue(); },
+        "projected_quota_gb": n => { bandwidth_usage.projectedQuotaGb = n.getStringValue(); },
+        "quota_gb": n => { bandwidth_usage.quotaGb = n.getStringValue(); },
+        "updated_at": n => { bandwidth_usage.updatedAt = n.getDateValue(); },
+        "usage_gb": n => { bandwidth_usage.usageGb = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Batch The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39237,6 +39673,38 @@ export function deserializeIntoBilling_address(billing_address: Partial<Billing_
 }
 /**
  * The deserialization information for the current model
+ * @param Billing_cost_period The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_cost_period(billing_cost_period: Partial<Billing_cost_period> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "gross_total": n => { billing_cost_period.grossTotal = n.getStringValue(); },
+        "items": n => { billing_cost_period.items = n.getCollectionOfObjectValues<Billing_cost_period_items>(createBilling_cost_period_itemsFromDiscriminatorValue); },
+        "net_total": n => { billing_cost_period.netTotal = n.getStringValue(); },
+        "period_end": n => { billing_cost_period.periodEnd = n.getDateOnlyValue(); },
+        "period_start": n => { billing_cost_period.periodStart = n.getDateOnlyValue(); },
+        "status": n => { billing_cost_period.status = n.getEnumValue<Billing_cost_period_status>(Billing_cost_period_statusObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Billing_cost_period_items The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_cost_period_items(billing_cost_period_items: Partial<Billing_cost_period_items> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "credit": n => { billing_cost_period_items.credit = n.getStringValue(); },
+        "discount": n => { billing_cost_period_items.discount = n.getStringValue(); },
+        "gross": n => { billing_cost_period_items.gross = n.getStringValue(); },
+        "name": n => { billing_cost_period_items.name = n.getStringValue(); },
+        "net": n => { billing_cost_period_items.net = n.getStringValue(); },
+        "resource_count": n => { billing_cost_period_items.resourceCount = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Billing_data_point The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39266,6 +39734,20 @@ export function deserializeIntoBilling_history(billing_history: Partial<Billing_
         "invoice_id": n => { billing_history.invoiceId = n.getStringValue(); },
         "invoice_uuid": n => { billing_history.invoiceUuid = n.getStringValue(); },
         "type": n => { billing_history.type = n.getEnumValue<Billing_history_type>(Billing_history_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Billing_standing The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_standing(billing_standing: Partial<Billing_standing> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "has_payment_method": n => { billing_standing.hasPaymentMethod = n.getBooleanValue(); },
+        "message": n => { billing_standing.message = n.getStringValue(); },
+        "min_payment_required": n => { billing_standing.minPaymentRequired = n.getStringValue(); },
+        "status": n => { billing_standing.status = n.getEnumValue<Billing_standing_status>(Billing_standing_statusObject); },
     }
 }
 /**
@@ -44341,6 +44823,33 @@ export function deserializeIntoInvoice_item(invoice_item: Partial<Invoice_item> 
 }
 /**
  * The deserialization information for the current model
+ * @param Invoice_month_to_date The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoInvoice_month_to_date(invoice_month_to_date: Partial<Invoice_month_to_date> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { invoice_month_to_date.amount = n.getStringValue(); },
+        "billing_period": n => { invoice_month_to_date.billingPeriod = n.getStringValue(); },
+        "credits": n => { invoice_month_to_date.credits = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "credits_and_adjustments": n => { invoice_month_to_date.creditsAndAdjustments = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "discounts": n => { invoice_month_to_date.discounts = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "due_date": n => { invoice_month_to_date.dueDate = n.getStringValue(); },
+        "invoice_generated_at": n => { invoice_month_to_date.invoiceGeneratedAt = n.getDateValue(); },
+        "invoice_uuid": n => { invoice_month_to_date.invoiceUuid = n.getStringValue(); },
+        "issue_date": n => { invoice_month_to_date.issueDate = n.getStringValue(); },
+        "overages": n => { invoice_month_to_date.overages = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "product_charges": n => { invoice_month_to_date.productCharges = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "taxes": n => { invoice_month_to_date.taxes = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "usage_total": n => { invoice_month_to_date.usageTotal = n.getStringValue(); },
+        "user_billing_address": n => { invoice_month_to_date.userBillingAddress = n.getObjectValue<Billing_address>(createBilling_addressFromDiscriminatorValue); },
+        "user_company": n => { invoice_month_to_date.userCompany = n.getStringValue(); },
+        "user_email": n => { invoice_month_to_date.userEmail = n.getStringValue(); },
+        "user_name": n => { invoice_month_to_date.userName = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Invoice_preview The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -46431,6 +46940,7 @@ export function deserializeIntoMicrovm_base(microvm_base: Partial<Microvm_base> 
         "failure_reason": n => { microvm_base.failureReason = n.getStringValue(); },
         "http_protocol": n => { microvm_base.httpProtocol = n.getEnumValue<Microvm_base_http_protocol>(Microvm_base_http_protocolObject); },
         "id": n => { microvm_base.id = n.getGuidValue(); },
+        "image_mounts": n => { microvm_base.imageMounts = n.getCollectionOfObjectValues<Microvm_image_mount>(createMicrovm_image_mountFromDiscriminatorValue); },
         "name": n => { microvm_base.name = n.getStringValue(); },
         "networking": n => { microvm_base.networking = n.getEnumValue<Microvm_base_networking>(Microvm_base_networkingObject) ?? Microvm_base_networkingObject.Public; },
         "ports": n => { microvm_base.ports = n.getCollectionOfPrimitiveValues<number>("number"); },
@@ -46458,6 +46968,7 @@ export function deserializeIntoMicrovm_create(microvm_create: Partial<Microvm_cr
         "environment": n => { microvm_create.environment = n.getObjectValue<Microvm_create_environment>(createMicrovm_create_environmentFromDiscriminatorValue); },
         "http_port": n => { microvm_create.httpPort = n.getNumberValue() ?? 8080; },
         "http_protocol": n => { microvm_create.httpProtocol = n.getEnumValue<Microvm_create_http_protocol>(Microvm_create_http_protocolObject); },
+        "image_mounts": n => { microvm_create.imageMounts = n.getCollectionOfObjectValues<Microvm_image_mount>(createMicrovm_image_mountFromDiscriminatorValue); },
         "ingress": n => { microvm_create.ingress = n.getBooleanValue() ?? true; },
         "name": n => { microvm_create.name = n.getStringValue(); },
         "networking": n => { microvm_create.networking = n.getEnumValue<Microvm_create_networking>(Microvm_create_networkingObject) ?? Microvm_create_networkingObject.Public; },
@@ -46530,6 +47041,181 @@ export function deserializeIntoMicrovm_error(microvm_error: Partial<Microvm_erro
     return {
         "code": n => { microvm_error.code = n.getStringValue(); },
         "message": n => { microvm_error.messageEscaped = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image(microvm_image: Partial<Microvm_image> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "arch": n => { microvm_image.arch = n.getStringValue(); },
+        "create": n => { microvm_image.create = n.getObjectValue<Microvm_image_create>(createMicrovm_image_createFromDiscriminatorValue); },
+        "details": n => { microvm_image.details = n.getObjectValue<Microvm_image_details>(createMicrovm_image_detailsFromDiscriminatorValue); },
+        "published_at": n => { microvm_image.publishedAt = n.getDateValue(); },
+        "slug": n => { microvm_image.slug = n.getStringValue(); },
+        "version": n => { microvm_image.version = n.getStringValue(); },
+        "versions": n => { microvm_image.versions = n.getCollectionOfObjectValues<Microvm_image_version>(createMicrovm_image_versionFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_category The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_category(microvm_image_category: Partial<Microvm_image_category> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "description": n => { microvm_image_category.description = n.getStringValue(); },
+        "name": n => { microvm_image_category.name = n.getStringValue(); },
+        "slug": n => { microvm_image_category.slug = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_create The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_create(microvm_image_create: Partial<Microvm_image_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "defaults": n => { microvm_image_create.defaults = n.getObjectValue<Microvm_image_create_defaults>(createMicrovm_image_create_defaultsFromDiscriminatorValue); },
+        "requirements": n => { microvm_image_create.requirements = n.getObjectValue<Microvm_image_create_requirements>(createMicrovm_image_create_requirementsFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_create_defaults The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_create_defaults(microvm_image_create_defaults: Partial<Microvm_image_create_defaults> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "egress_policy": n => { microvm_image_create_defaults.egressPolicy = n.getObjectValue<Microvm_egress_policy>(createMicrovm_egress_policyFromDiscriminatorValue); },
+        "http_port": n => { microvm_image_create_defaults.httpPort = n.getNumberValue(); },
+        "http_protocol": n => { microvm_image_create_defaults.httpProtocol = n.getEnumValue<Microvm_image_create_defaults_http_protocol>(Microvm_image_create_defaults_http_protocolObject); },
+        "ports": n => { microvm_image_create_defaults.ports = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "size": n => { microvm_image_create_defaults.size = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_create_requirements The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_create_requirements(microvm_image_create_requirements: Partial<Microvm_image_create_requirements> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "min_size": n => { microvm_image_create_requirements.minSize = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
+        "privileged": n => { microvm_image_create_requirements.privileged = n.getBooleanValue(); },
+        "regions": n => { microvm_image_create_requirements.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "required_env": n => { microvm_image_create_requirements.requiredEnv = n.getCollectionOfObjectValues<Microvm_image_create_requirements_required_env>(createMicrovm_image_create_requirements_required_envFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_create_requirements_required_env The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_create_requirements_required_env(microvm_image_create_requirements_required_env: Partial<Microvm_image_create_requirements_required_env> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "name": n => { microvm_image_create_requirements_required_env.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_details The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_details(microvm_image_details: Partial<Microvm_image_details> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "category": n => { microvm_image_details.category = n.getStringValue(); },
+        "default_command": n => { microvm_image_details.defaultCommand = n.getStringValue(); },
+        "description": n => { microvm_image_details.description = n.getStringValue(); },
+        "docs_url": n => { microvm_image_details.docsUrl = n.getStringValue(); },
+        "env": n => { microvm_image_details.env = n.getCollectionOfObjectValues<Microvm_image_details_env>(createMicrovm_image_details_envFromDiscriminatorValue); },
+        "icon_url": n => { microvm_image_details.iconUrl = n.getStringValue(); },
+        "name": n => { microvm_image_details.name = n.getStringValue(); },
+        "ports": n => { microvm_image_details.ports = n.getCollectionOfObjectValues<Microvm_image_details_ports>(createMicrovm_image_details_portsFromDiscriminatorValue); },
+        "tagline": n => { microvm_image_details.tagline = n.getStringValue(); },
+        "upstream": n => { microvm_image_details.upstream = n.getObjectValue<Microvm_image_details_upstream>(createMicrovm_image_details_upstreamFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_details_env The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_details_env(microvm_image_details_env: Partial<Microvm_image_details_env> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "description": n => { microvm_image_details_env.description = n.getStringValue(); },
+        "name": n => { microvm_image_details_env.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_details_ports The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_details_ports(microvm_image_details_ports: Partial<Microvm_image_details_ports> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "description": n => { microvm_image_details_ports.description = n.getStringValue(); },
+        "port": n => { microvm_image_details_ports.port = n.getNumberValue(); },
+        "protocol": n => { microvm_image_details_ports.protocol = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_details_upstream The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_details_upstream(microvm_image_details_upstream: Partial<Microvm_image_details_upstream> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "license": n => { microvm_image_details_upstream.license = n.getStringValue(); },
+        "project": n => { microvm_image_details_upstream.project = n.getStringValue(); },
+        "url": n => { microvm_image_details_upstream.url = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_mount The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_mount(microvm_image_mount: Partial<Microvm_image_mount> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "oci_ref": n => { microvm_image_mount.ociRef = n.getStringValue(); },
+        "target": n => { microvm_image_mount.target = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_version The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_version(microvm_image_version: Partial<Microvm_image_version> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "changelog": n => { microvm_image_version.changelog = n.getObjectValue<Microvm_image_version_changelog>(createMicrovm_image_version_changelogFromDiscriminatorValue); },
+        "published_at": n => { microvm_image_version.publishedAt = n.getDateValue(); },
+        "version": n => { microvm_image_version.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Microvm_image_version_changelog The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoMicrovm_image_version_changelog(microvm_image_version_changelog: Partial<Microvm_image_version_changelog> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
     }
 }
 /**
@@ -48036,6 +48722,52 @@ export function deserializeIntoPatch_session_response(patch_session_response: Pa
 }
 /**
  * The deserialization information for the current model
+ * @param Payment_method The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method(payment_method: Partial<Payment_method> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "address": n => { payment_method.address = n.getObjectValue<Payment_method_address>(createPayment_method_addressFromDiscriminatorValue); },
+        "currency": n => { payment_method.currency = n.getStringValue(); },
+        "description": n => { payment_method.description = n.getStringValue(); },
+        "details": n => { payment_method.details = n.getObjectValue<Payment_method_details>(createPayment_method_detailsFromDiscriminatorValue); },
+        "expiration_date": n => { payment_method.expirationDate = n.getStringValue(); },
+        "id": n => { payment_method.id = n.getStringValue(); },
+        "is_default": n => { payment_method.isDefault = n.getBooleanValue(); },
+        "supported_currencies": n => { payment_method.supportedCurrencies = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "type": n => { payment_method.type = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Payment_method_address The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method_address(payment_method_address: Partial<Payment_method_address> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "address_line_1": n => { payment_method_address.addressLine1 = n.getStringValue(); },
+        "address_line_2": n => { payment_method_address.addressLine2 = n.getStringValue(); },
+        "city": n => { payment_method_address.city = n.getStringValue(); },
+        "country": n => { payment_method_address.country = n.getStringValue(); },
+        "name": n => { payment_method_address.name = n.getStringValue(); },
+        "postal_code": n => { payment_method_address.postalCode = n.getStringValue(); },
+        "region": n => { payment_method_address.region = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Payment_method_details The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method_details(payment_method_details: Partial<Payment_method_details> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Pending_deployment_spec The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48235,60 +48967,6 @@ export function deserializeIntoPostgres_advanced_config_pgaudit(postgres_advance
     return {
         "feature_enabled": n => { postgres_advanced_config_pgaudit.featureEnabled = n.getBooleanValue(); },
         "log": n => { postgres_advanced_config_pgaudit.log = n.getCollectionOfEnumValues<Postgres_advanced_config_pgaudit_log>(Postgres_advanced_config_pgaudit_logObject); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_config The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_config(prepayment_config: Partial<Prepayment_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "created_at": n => { prepayment_config.createdAt = n.getDateValue(); },
-        "is_auto_prepay_enabled": n => { prepayment_config.isAutoPrepayEnabled = n.getBooleanValue(); },
-        "prepay_amount": n => { prepayment_config.prepayAmount = n.getStringValue(); },
-        "prepay_threshold": n => { prepayment_config.prepayThreshold = n.getStringValue(); },
-        "spend_limit": n => { prepayment_config.spendLimit = n.getStringValue(); },
-        "updated_at": n => { prepayment_config.updatedAt = n.getDateValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_config_response The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_config_response(prepayment_config_response: Partial<Prepayment_config_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "config": n => { prepayment_config_response.config = n.getObjectValue<Prepayment_config>(createPrepayment_configFromDiscriminatorValue); },
-        "status": n => { prepayment_config_response.status = n.getObjectValue<Prepayment_status>(createPrepayment_statusFromDiscriminatorValue); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_status The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_status(prepayment_status: Partial<Prepayment_status> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "balance": n => { prepayment_status.balance = n.getStringValue(); },
-        "blocked": n => { prepayment_status.blocked = n.getBooleanValue(); },
-        "eligible": n => { prepayment_status.eligible = n.getBooleanValue(); },
-        "is_auto_prepay_enabled": n => { prepayment_status.isAutoPrepayEnabled = n.getBooleanValue(); },
-        "month_to_date_balance": n => { prepayment_status.monthToDateBalance = n.getStringValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_status_response The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_status_response(prepayment_status_response: Partial<Prepayment_status_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "status": n => { prepayment_status_response.status = n.getObjectValue<Prepayment_status>(createPrepayment_statusFromDiscriminatorValue); },
     }
 }
 /**
@@ -51391,6 +52069,62 @@ export function deserializeIntoSpeech_response(speech_response: Partial<Speech_r
 }
 /**
  * The deserialization information for the current model
+ * @param Spend_alert The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert(spend_alert: Partial<Spend_alert> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { spend_alert.createdAt = n.getDateValue(); },
+        "id": n => { spend_alert.id = n.getStringValue(); },
+        "milestones_percentages": n => { spend_alert.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "name": n => { spend_alert.name = n.getStringValue(); },
+        "pause_requests_enabled": n => { spend_alert.pauseRequestsEnabled = n.getBooleanValue(); },
+        "scope": n => { spend_alert.scope = n.getObjectValue<Spend_alert_scope>(createSpend_alert_scopeFromDiscriminatorValue); },
+        "threshold_amount": n => { spend_alert.thresholdAmount = n.getStringValue(); },
+        "updated_at": n => { spend_alert.updatedAt = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_request The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_request(spend_alert_request: Partial<Spend_alert_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "milestones_percentages": n => { spend_alert_request.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "name": n => { spend_alert_request.name = n.getStringValue(); },
+        "scope": n => { spend_alert_request.scope = n.getObjectValue<Spend_alert_request_scope>(createSpend_alert_request_scopeFromDiscriminatorValue); },
+        "threshold_amount": n => { spend_alert_request.thresholdAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_request_scope The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_request_scope(spend_alert_request_scope: Partial<Spend_alert_request_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "type": n => { spend_alert_request_scope.type = n.getEnumValue<Spend_alert_request_scope_type>(Spend_alert_request_scope_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_scope The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_scope(spend_alert_scope: Partial<Spend_alert_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "model_access_key_name": n => { spend_alert_scope.modelAccessKeyName = n.getStringValue(); },
+        "model_access_key_uuid": n => { spend_alert_scope.modelAccessKeyUuid = n.getStringValue(); },
+        "type": n => { spend_alert_scope.type = n.getEnumValue<Spend_alert_scope_type>(Spend_alert_scope_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sql_mode The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -52559,6 +53293,18 @@ export function deserializeIntoTraces_trace_summary(traces_trace_summary: Partia
 }
 /**
  * The deserialization information for the current model
+ * @param Trial_credit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoTrial_credit(trial_credit: Partial<Trial_credit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "balance": n => { trial_credit.balance = n.getStringValue(); },
+        "expires_at": n => { trial_credit.expiresAt = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Trigger The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -53683,6 +54429,78 @@ export function deserializeIntoVpc_subnet_statistics_resources(vpc_subnet_statis
 export function deserializeIntoVpc_subnet_update(vpc_subnet_update: Partial<Vpc_subnet_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "name": n => { vpc_subnet_update.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet(wallet: Partial<Wallet> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "auto_reload": n => { wallet.autoReload = n.getObjectValue<Wallet_auto_reload>(createWallet_auto_reloadFromDiscriminatorValue); },
+        "balance": n => { wallet.balance = n.getStringValue(); },
+        "blocked_products": n => { wallet.blockedProducts = n.getCollectionOfEnumValues<Wallet_blocked_products>(Wallet_blocked_productsObject); },
+        "supported_deposit_amounts": n => { wallet.supportedDepositAmounts = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "type": n => { wallet.type = n.getEnumValue<Wallet_type>(Wallet_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_auto_reload The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_auto_reload(wallet_auto_reload: Partial<Wallet_auto_reload> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_auto_reload.amount = n.getStringValue(); },
+        "enabled": n => { wallet_auto_reload.enabled = n.getBooleanValue(); },
+        "threshold": n => { wallet_auto_reload.threshold = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_deposit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_deposit(wallet_deposit: Partial<Wallet_deposit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_deposit.amount = n.getStringValue(); },
+        "completed_at": n => { wallet_deposit.completedAt = n.getDateValue(); },
+        "created_at": n => { wallet_deposit.createdAt = n.getDateValue(); },
+        "id": n => { wallet_deposit.id = n.getStringValue(); },
+        "source": n => { wallet_deposit.source = n.getEnumValue<Wallet_deposit_source>(Wallet_deposit_sourceObject); },
+        "status": n => { wallet_deposit.status = n.getEnumValue<Wallet_deposit_status>(Wallet_deposit_statusObject); },
+        "tax_amount": n => { wallet_deposit.taxAmount = n.getStringValue(); },
+        "total_amount": n => { wallet_deposit.totalAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_deposit_preview The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_deposit_preview(wallet_deposit_preview: Partial<Wallet_deposit_preview> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_deposit_preview.amount = n.getStringValue(); },
+        "tax_amount": n => { wallet_deposit_preview.taxAmount = n.getStringValue(); },
+        "total_amount": n => { wallet_deposit_preview.totalAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallets The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallets(wallets: Partial<Wallets> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "account_prepaid_balance": n => { wallets.accountPrepaidBalance = n.getStringValue(); },
+        "trial_credit": n => { wallets.trialCredit = n.getObjectValue<Trial_credit>(createTrial_creditFromDiscriminatorValue); },
+        "wallets": n => { wallets.wallets = n.getCollectionOfObjectValues<Wallet>(createWalletFromDiscriminatorValue); },
     }
 }
 /**
@@ -54882,7 +55700,7 @@ export interface Endpoint_policy_rules extends AdditionalDataHolder, Parsable {
      */
     action?: Endpoint_policy_rules_action | null;
     /**
-     * Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`, or be listed in `selected_connection_ids` on a `selected` version). `tool` may be `*` for all tools on that connection's provider. Requires multiple connections enabled.
+     * Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`, or be listed in `selected_connection_ids` on a `selected` version). `tool` may be `*` for all tools on that connection's provider.
      */
     connectionId?: string | null;
     /**
@@ -55059,7 +55877,7 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     actorId?: string | null;
     /**
-     * Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor's own connections. Requires `actor_id` and multiple connections enabled. Cannot be combined with `selected` mode.
+     * Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor's own connections. Requires `actor_id`. Cannot be combined with `selected` mode.
      */
     additionalConnectionIds?: string[] | null;
     /**
@@ -55067,7 +55885,7 @@ export interface Endpoint_version_spec extends AdditionalDataHolder, Parsable {
      */
     config?: Endpoint_config | null;
     /**
-     * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint's current version uses `selected`, the request must set this field.
+     * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id`. When the endpoint's current version uses `selected`, the request must set this field.
      */
     connectionSelection?: Endpoint_version_spec_connection_selection | null;
     /**
@@ -56715,6 +57533,76 @@ export interface Invoice_item extends AdditionalDataHolder, Parsable {
      * Time the invoice item began to be billed for usage.
      */
     startTime?: string | null;
+}
+export interface Invoice_month_to_date extends AdditionalDataHolder, Parsable {
+    /**
+     * Total amount due so far this month, in USD.
+     */
+    amount?: string | null;
+    /**
+     * The billing period, in `YYYY-MM` format.
+     */
+    billingPeriod?: string | null;
+    /**
+     * The credits property
+     */
+    credits?: Product_usage_charges | null;
+    /**
+     * The credits_and_adjustments property
+     */
+    creditsAndAdjustments?: Product_usage_charges | null;
+    /**
+     * The discounts property
+     */
+    discounts?: Product_usage_charges | null;
+    /**
+     * Date the invoice is due, in `YYYY-MM-DD` format.
+     */
+    dueDate?: string | null;
+    /**
+     * When the preview was generated.
+     */
+    invoiceGeneratedAt?: Date | null;
+    /**
+     * UUID of the month-to-date invoice preview.
+     */
+    invoiceUuid?: string | null;
+    /**
+     * Date the preview was generated, in `YYYY-MM-DD` format.
+     */
+    issueDate?: string | null;
+    /**
+     * The overages property
+     */
+    overages?: Product_usage_charges | null;
+    /**
+     * The product_charges property
+     */
+    productCharges?: Product_usage_charges | null;
+    /**
+     * The taxes property
+     */
+    taxes?: Product_usage_charges | null;
+    /**
+     * Usage charges so far this month before credits, discounts, and taxes, in USD.
+     */
+    usageTotal?: string | null;
+    /**
+     * The user_billing_address property
+     */
+    userBillingAddress?: Billing_address | null;
+    /**
+     * Company name on the invoice.
+     */
+    userCompany?: string | null;
+    /**
+     * Email address on the invoice.
+     */
+    userEmail?: string | null;
+    /**
+     * Name on the invoice.
+     */
+    userName?: string | null;
 }
 /**
  * The invoice preview.
@@ -59466,7 +60354,7 @@ export interface Microvm_base extends AdditionalDataHolder, Parsable {
      */
     createdAt?: Date | null;
     /**
-     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
+     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image and any `image_mounts` are allowed automatically. A mount in the same registry as the workload adds no extra hosts. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
      */
     egressPolicy?: Microvm_egress_policy | null;
     /**
@@ -59481,6 +60369,10 @@ export interface Microvm_base extends AdditionalDataHolder, Parsable {
      * The unique ID of the MicroVM.
      */
     id?: Guid | null;
+    /**
+     * The read-only OCI images mounted into the workload container at create, in canonical form. Omitted when the MicroVM has no image mounts. Fixed at create. A checkpoint restore keeps the origin's mounts.
+     */
+    imageMounts?: Microvm_image_mount[] | null;
     /**
      * The name of the MicroVM. Must be unique in the region and contain 1 to 63 lowercase letters, digits, and hyphens.
      */
@@ -59538,7 +60430,7 @@ export interface Microvm_create extends AdditionalDataHolder, Parsable {
      */
     command?: string[] | null;
     /**
-     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
+     * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image and any `image_mounts` are allowed automatically. A mount in the same registry as the workload adds no extra hosts. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
      */
     egressPolicy?: Microvm_egress_policy | null;
     /**
@@ -59557,6 +60449,10 @@ export interface Microvm_create extends AdditionalDataHolder, Parsable {
      * The protocol the HTTP port serves.
      */
     httpProtocol?: Microvm_create_http_protocol | null;
+    /**
+     * Read-only OCI images mounted into the workload container before start. At most two. Only valid with `source.oci_ref`. A create from `source.checkpoint_id` that sets `image_mounts` at all, an empty list included, returns 400 `INVALID_IMAGE_MOUNTS`: a restore inherits the origin's mounts and cannot change or clear them. Requires the `image_mounts` feature.Each `oci_ref` is a public image or an image in your team's own DigitalOcean Container Registry. An image in another team's registry returns 403. Private images in other registries are not supported.When `egress_policy` is set, the registry hosts needed to pull each mounted image are allowed automatically, alongside the workload image's registry hosts. A mount in the same registry as the workload adds no extra hosts.
+     */
+    imageMounts?: Microvm_image_mount[] | null;
     /**
      * Whether to create the MicroVM with a default public URL. Defaults to `true`. Set to `false` to create the MicroVM without one; URLs can be added later with POST `/v2/microvms/{microvm_id}/urls`.
      */
@@ -59610,7 +60506,7 @@ export interface Microvm_create_environment extends AdditionalDataHolder, Parsab
 export type Microvm_create_http_protocol = (typeof Microvm_create_http_protocolObject)[keyof typeof Microvm_create_http_protocolObject];
 export type Microvm_create_networking = (typeof Microvm_create_networkingObject)[keyof typeof Microvm_create_networkingObject];
 /**
- * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
+ * An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image and any `image_mounts` are allowed automatically. A mount in the same registry as the workload adds no extra hosts. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.
  */
 export interface Microvm_egress_policy extends AdditionalDataHolder, Parsable {
     /**
@@ -59670,6 +60566,243 @@ export interface Microvm_error extends AdditionalDataHolder, ApiError, Parsable 
     messageEscaped?: string | null;
 }
 /**
+ * An image that DigitalOcean builds and maintains. `version` is the newest published version. The fields fall in three groups. `details` describes the image. `create.defaults` holds the values a create uses when the request leaves the field out; its keys are keys of the create request, so you can merge them into your request. `create.requirements` holds the rules a create must meet.
+ */
+export interface Microvm_image extends AdditionalDataHolder, Parsable {
+    /**
+     * The CPU architecture of the image.
+     */
+    arch?: string | null;
+    /**
+     * What a create from this image uses and must meet.
+     */
+    create?: Microvm_image_create | null;
+    /**
+     * What the image is. These fields are for display.
+     */
+    details?: Microvm_image_details | null;
+    /**
+     * When the newest version was published.
+     */
+    publishedAt?: Date | null;
+    /**
+     * The identifier of the image.
+     */
+    slug?: string | null;
+    /**
+     * The newest published version.
+     */
+    version?: string | null;
+    /**
+     * The versions that you can pin, newest first. Only the response of `GET /v2/microvms/microvm_images/{slug}` carries it.
+     */
+    versions?: Microvm_image_version[] | null;
+}
+/**
+ * A group of the MicroVM image catalog.
+ */
+export interface Microvm_image_category extends AdditionalDataHolder, Parsable {
+    /**
+     * What the category holds.
+     */
+    description?: string | null;
+    /**
+     * The display name of the category.
+     */
+    name?: string | null;
+    /**
+     * The identifier of the category. Use it as the `category` filter.
+     */
+    slug?: string | null;
+}
+/**
+ * What a create from this image uses and must meet.
+ */
+export interface Microvm_image_create extends AdditionalDataHolder, Parsable {
+    /**
+     * The values a create uses when the request leaves the field out. Each key is a key of the create request and has the same format.
+     */
+    defaults?: Microvm_image_create_defaults | null;
+    /**
+     * The rules that a create must meet. A create that breaks one is rejected with a 400.
+     */
+    requirements?: Microvm_image_create_requirements | null;
+}
+/**
+ * The values a create uses when the request leaves the field out. Each key is a key of the create request and has the same format.
+ */
+export interface Microvm_image_create_defaults extends AdditionalDataHolder, Parsable {
+    /**
+     * The outbound allow list that a create uses when it sends none. Omitted when the image has no default.
+     */
+    egressPolicy?: Microvm_egress_policy | null;
+    /**
+     * The port on which the workload speaks HTTP. Omitted when the image has no HTTP port.
+     */
+    httpPort?: number | null;
+    /**
+     * The protocol spoken on `http_port`. Omitted when the image has no HTTP port.
+     */
+    httpProtocol?: Microvm_image_create_defaults_http_protocol | null;
+    /**
+     * The guest ports that a create opens for ingress.
+     */
+    ports?: number[] | null;
+    /**
+     * The size that the image recommends.
+     */
+    size?: Microvm_size | null;
+}
+export type Microvm_image_create_defaults_http_protocol = (typeof Microvm_image_create_defaults_http_protocolObject)[keyof typeof Microvm_image_create_defaults_http_protocolObject];
+/**
+ * The rules that a create must meet. A create that breaks one is rejected with a 400.
+ */
+export interface Microvm_image_create_requirements extends AdditionalDataHolder, Parsable {
+    /**
+     * The smallest size that a create can use.
+     */
+    minSize?: Microvm_size | null;
+    /**
+     * True when the image needs the privileged profile. A create is rejected for a team that does not have it enabled.
+     */
+    privileged?: boolean | null;
+    /**
+     * The regions where a create from this version can run. A create in another region is rejected. The list is never empty.
+     */
+    regions?: string[] | null;
+    /**
+     * The environment variables that a create must send.
+     */
+    requiredEnv?: Microvm_image_create_requirements_required_env[] | null;
+}
+export interface Microvm_image_create_requirements_required_env extends AdditionalDataHolder, Parsable {
+    /**
+     * The name property
+     */
+    name?: string | null;
+}
+/**
+ * What the image is. These fields are for display.
+ */
+export interface Microvm_image_details extends AdditionalDataHolder, Parsable {
+    /**
+     * The slug of the category of the image.
+     */
+    category?: string | null;
+    /**
+     * What the image runs. It is for display only.
+     */
+    defaultCommand?: string | null;
+    /**
+     * A longer description of the image.
+     */
+    description?: string | null;
+    /**
+     * A link to the documentation of the image.
+     */
+    docsUrl?: string | null;
+    /**
+     * The environment variables that a create can set. The ones it must set are in `create.requirements.required_env`. Only names and descriptions are listed, never a value.
+     */
+    env?: Microvm_image_details_env[] | null;
+    /**
+     * A link to the icon of the image.
+     */
+    iconUrl?: string | null;
+    /**
+     * The display name of the image.
+     */
+    name?: string | null;
+    /**
+     * The ports that the workload listens on. The ports a create opens by default are in `create.defaults.ports`.
+     */
+    ports?: Microvm_image_details_ports[] | null;
+    /**
+     * A one-line summary of the image.
+     */
+    tagline?: string | null;
+    /**
+     * The upstream project of the image.
+     */
+    upstream?: Microvm_image_details_upstream | null;
+}
+export interface Microvm_image_details_env extends AdditionalDataHolder, Parsable {
+    /**
+     * The description property
+     */
+    description?: string | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+}
+export interface Microvm_image_details_ports extends AdditionalDataHolder, Parsable {
+    /**
+     * The description property
+     */
+    description?: string | null;
+    /**
+     * The port property
+     */
+    port?: number | null;
+    /**
+     * The protocol property
+     */
+    protocol?: string | null;
+}
+/**
+ * The upstream project of the image.
+ */
+export interface Microvm_image_details_upstream extends AdditionalDataHolder, Parsable {
+    /**
+     * The SPDX identifier of the upstream license.
+     */
+    license?: string | null;
+    /**
+     * The project property
+     */
+    project?: string | null;
+    /**
+     * The url property
+     */
+    url?: string | null;
+}
+/**
+ * One read-only OCI image mounted into the workload container before start. The image's `ENTRYPOINT` and `ENV` are ignored.
+ */
+export interface Microvm_image_mount extends AdditionalDataHolder, Parsable {
+    /**
+     * The OCI image to mount. It must be a public image, pulled anonymously, or an image in your team's own DigitalOcean Container Registry. An image in another team's registry returns 403. Private images in other registries are not supported: `source.registry_credential` covers only the workload image. A digest pin (`@sha256:...`) is recommended. Stored and returned in canonical form.
+     */
+    ociRef?: string | null;
+    /**
+     * The absolute path inside the workload container where the image's root filesystem is mounted read-only. It must not be `/`, must not overlap `/proc`, `/sys`, `/dev`, `/var/lib/docker`, `/etc/hosts`, `/etc/resolv.conf`, `/etc/mtab`, or platform CA trust paths, and must not equal or nest inside another mount's `target`. File ownership and permissions from the image are preserved.
+     */
+    target?: string | null;
+}
+/**
+ * A version of a MicroVM image that you can pin.
+ */
+export interface Microvm_image_version extends AdditionalDataHolder, Parsable {
+    /**
+     * What changed against the version before it. Omitted when the version has no changelog.
+     */
+    changelog?: Microvm_image_version_changelog | null;
+    /**
+     * When the version was published.
+     */
+    publishedAt?: Date | null;
+    /**
+     * The version of the image, for example `17.4-r3`: the upstream version and the build number. Treat it as opaque.
+     */
+    version?: string | null;
+}
+/**
+ * What changed against the version before it. Omitted when the version has no changelog.
+ */
+export interface Microvm_image_version_changelog extends AdditionalDataHolder, Parsable {
+}
+/**
  * The default region, sizes, prices, account limits, and features available to your team.
  */
 export interface Microvm_options extends AdditionalDataHolder, Parsable {
@@ -59682,7 +60815,7 @@ export interface Microvm_options extends AdditionalDataHolder, Parsable {
      */
     defaultRegion?: string | null;
     /**
-     * Features and whether they are enabled for your team. `exec_pty` gates `exec` and `console`; `port_forward` gates `port_forward`; `file_transfer` gates `files`; `egress_policy` gates `egress_policy` on create; `egress_credentials` gates `egress_policy.credentials` (requires `egress_policy`, and only in regions that support credential injection); `registry_credentials` gates `source.registry_credential` on create.
+     * Features and whether they are enabled for your team. `exec_pty` gates `exec` and `console`; `port_forward` gates `port_forward`; `file_transfer` gates `files`; `egress_policy` gates `egress_policy` on create; `egress_credentials` gates `egress_policy.credentials` (requires `egress_policy`, and only in regions that support credential injection); `registry_credentials` gates `source.registry_credential` on create; `image_mounts` gates `image_mounts` on create.
      */
     features?: Microvm_options_features[] | null;
     /**
@@ -61722,6 +62855,82 @@ export interface Patch_session_response extends AdditionalDataHolder, Parsable {
     warnings?: string[] | null;
 }
 export type Patch_session_response_outcome = (typeof Patch_session_response_outcomeObject)[keyof typeof Patch_session_response_outcomeObject];
+export interface Payment_method extends AdditionalDataHolder, Parsable {
+    /**
+     * Billing address on the payment method.
+     */
+    address?: Payment_method_address | null;
+    /**
+     * Currency of the payment method, when known.
+     */
+    currency?: string | null;
+    /**
+     * A description of the payment method.
+     */
+    description?: string | null;
+    /**
+     * Type-specific details, such as the card brand and last four digits, or the PayPal email address.
+     */
+    details?: Payment_method_details | null;
+    /**
+     * When the payment method expires, in `MM/YYYY` format, if it does.
+     */
+    expirationDate?: string | null;
+    /**
+     * The ID of the payment method, as a string.
+     */
+    id?: string | null;
+    /**
+     * Whether this is the account's default payment method. Omitted when `false`.
+     */
+    isDefault?: boolean | null;
+    /**
+     * Currencies the payment method can be charged in.
+     */
+    supportedCurrencies?: string[] | null;
+    /**
+     * The payment method type.
+     */
+    type?: string | null;
+}
+/**
+ * Billing address on the payment method.
+ */
+export interface Payment_method_address extends AdditionalDataHolder, Parsable {
+    /**
+     * The address_line_1 property
+     */
+    addressLine1?: string | null;
+    /**
+     * The address_line_2 property
+     */
+    addressLine2?: string | null;
+    /**
+     * The city property
+     */
+    city?: string | null;
+    /**
+     * The country property
+     */
+    country?: string | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+    /**
+     * The postal_code property
+     */
+    postalCode?: string | null;
+    /**
+     * The region property
+     */
+    region?: string | null;
+}
+/**
+ * Type-specific details, such as the card brand and last four digits, or the PayPal email address.
+ */
+export interface Payment_method_details extends AdditionalDataHolder, Parsable {
+}
 /**
  * Pending deployment when status is provisioning or updating.
  */
@@ -62155,70 +63364,6 @@ export type Postgres_advanced_config_synchronous_replication = (typeof Postgres_
 export type Postgres_advanced_config_track_commit_timestamp = (typeof Postgres_advanced_config_track_commit_timestampObject)[keyof typeof Postgres_advanced_config_track_commit_timestampObject];
 export type Postgres_advanced_config_track_functions = (typeof Postgres_advanced_config_track_functionsObject)[keyof typeof Postgres_advanced_config_track_functionsObject];
 export type Postgres_advanced_config_track_io_timing = (typeof Postgres_advanced_config_track_io_timingObject)[keyof typeof Postgres_advanced_config_track_io_timingObject];
-export interface Prepayment_config extends AdditionalDataHolder, Parsable {
-    /**
-     * Time at which the prepayment configuration was created.
-     */
-    createdAt?: Date | null;
-    /**
-     * Whether automatic prepayment top-up is enabled.
-     */
-    isAutoPrepayEnabled?: boolean | null;
-    /**
-     * Amount to charge when auto top-up triggers. Decimal dollars, e.g. `"50.00"`.
-     */
-    prepayAmount?: string | null;
-    /**
-     * Balance threshold that triggers auto top-up. Decimal dollars, e.g. `"10.00"`.
-     */
-    prepayThreshold?: string | null;
-    /**
-     * Maximum spend allowed before the prepayment gate blocks usage. Decimal dollars, e.g. `"100.00"`.
-     */
-    spendLimit?: string | null;
-    /**
-     * Time at which the prepayment configuration was last updated.
-     */
-    updatedAt?: Date | null;
-}
-export interface Prepayment_config_response extends AdditionalDataHolder, Parsable {
-    /**
-     * The config property
-     */
-    config?: Prepayment_config | null;
-    /**
-     * The status property
-     */
-    status?: Prepayment_status | null;
-}
-export interface Prepayment_status extends AdditionalDataHolder, Parsable {
-    /**
-     * Current prepayment balance. Decimal dollars, e.g. `"25.00"`.
-     */
-    balance?: string | null;
-    /**
-     * Whether the prepayment gate is currently blocking usage.
-     */
-    blocked?: boolean | null;
-    /**
-     * Whether the account is eligible for the prepayment gate experience.
-     */
-    eligible?: boolean | null;
-    /**
-     * Whether automatic prepayment top-up is enabled.
-     */
-    isAutoPrepayEnabled?: boolean | null;
-    /**
-     * Current account balance including month-to-date usage. Decimal dollars, e.g. `"75.00"`.
-     */
-    monthToDateBalance?: string | null;
-}
-export interface Prepayment_status_response extends AdditionalDataHolder, Parsable {
-    /**
-     * The status property
-     */
-    status?: Prepayment_status | null;
-}
 export interface Previous_outage extends AdditionalDataHolder, Parsable {
     /**
      * The duration_seconds property
@@ -64701,7 +65846,7 @@ export interface Schema_registry_connection extends AdditionalDataHolder, Parsab
     user?: string | null;
 }
 /**
- * A connection a tool call can run on.
+ * A connection for the tool's provider and its current status.
  */
 export interface Search_connection extends AdditionalDataHolder, Parsable {
     /**
@@ -64717,7 +65862,7 @@ export interface Search_connection extends AdditionalDataHolder, Parsable {
      */
     credentialKind?: Search_connection_credential_kind | null;
     /**
-     * True for the connection a call that names no connection runs on. No connection is marked when the call must name one.
+     * True for the connection a call that names no connection runs on. No connection is marked when the call must name one. Absent on a query that sets `connection_id`.
      */
     defaultEscaped?: boolean | null;
     /**
@@ -64758,7 +65903,7 @@ export interface Search_providers_response extends AdditionalDataHolder, Parsabl
 }
 export interface Search_query extends AdditionalDataHolder, Parsable {
     /**
-     * Limits the query to tools that run on this connection, which the endpoint version must be able to use. Excludes tools that need no connection. Endpoints only.
+     * Limits the query to tools that require this connection's provider. The endpoint version must include the connection. Search can return results for a revoked connection. Check its `status` before calling a tool. Endpoints only.
      */
     connectionId?: string | null;
     /**
@@ -64857,7 +66002,7 @@ export interface Search_tools_result extends AdditionalDataHolder, Parsable {
      */
     cache?: Cache_advertisement | null;
     /**
-     * For a tool that needs a connection, the connections a call can run on. Present on endpoint versions that use `multiple` or `selected` mode or list `additional_connection_ids`, and on a query that sets `connection_id`. Empty before the actor connects an account. Omits connections the policy denies for the tool. Absent for tools that need no connection or when the lookup fails.
+     * Connections for a tool that needs an account. Present on endpoint versions that use `multiple` or `selected` mode or list `additional_connection_ids`, and on a query that sets `connection_id`. A query with `connection_id` can return a revoked connection. Omits connections the policy denies for the tool. Absent for tools that need no connection or when the lookup fails.
      */
     connections?: Search_connection[] | null;
     /**
@@ -72151,6 +73296,30 @@ export function serializeApp_ingress_spec_rule_string_match_prefix(writer: Seria
 }
 /**
  * Serializes information the current object
+ * @param App_insights_spec The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeApp_insights_spec(writer: SerializationWriter, app_insights_spec: Partial<App_insights_spec> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!app_insights_spec || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<App_insights_spec_logs>("logs", app_insights_spec.logs, serializeApp_insights_spec_logs);
+    writer.writeAdditionalData(app_insights_spec.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param App_insights_spec_logs The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeApp_insights_spec_logs(writer: SerializationWriter, app_insights_spec_logs: Partial<App_insights_spec_logs> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!app_insights_spec_logs || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("enabled", app_insights_spec_logs.enabled);
+    writer.writeAdditionalData(app_insights_spec_logs.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param App_instance The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -72290,6 +73459,7 @@ export function serializeApp_job_spec(writer: SerializationWriter, app_job_spec:
     writer.writeObjectValue<Apps_github_source_spec>("github", app_job_spec.github, serializeApps_github_source_spec);
     writer.writeObjectValue<Apps_gitlab_source_spec>("gitlab", app_job_spec.gitlab, serializeApps_gitlab_source_spec);
     writer.writeObjectValue<Apps_image_source_spec>("image", app_job_spec.image, serializeApps_image_source_spec);
+    writer.writeObjectValue<App_insights_spec>("insights", app_job_spec.insights, serializeApp_insights_spec);
     writer.writeNumberValue("instance_count", app_job_spec.instanceCount ?? 1);
     if (typeof app_job_spec.instanceSizeSlug === "string" ) {
         writer.writeStringValue("instance_size_slug", app_job_spec.instanceSizeSlug as string);
@@ -72554,6 +73724,7 @@ export function serializeApp_service_spec(writer: SerializationWriter, app_servi
     writer.writeObjectValue<App_service_spec_health_check>("health_check", app_service_spec.healthCheck, serializeApp_service_spec_health_check);
     writer.writeNumberValue("http_port", app_service_spec.httpPort);
     writer.writeObjectValue<Apps_image_source_spec>("image", app_service_spec.image, serializeApps_image_source_spec);
+    writer.writeObjectValue<App_insights_spec>("insights", app_service_spec.insights, serializeApp_insights_spec);
     writer.writeNumberValue("instance_count", app_service_spec.instanceCount ?? 1);
     if (typeof app_service_spec.instanceSizeSlug === "string" ) {
         writer.writeStringValue("instance_size_slug", app_service_spec.instanceSizeSlug as string);
@@ -72691,6 +73862,7 @@ export function serializeApp_worker_spec(writer: SerializationWriter, app_worker
     writer.writeObjectValue<Apps_github_source_spec>("github", app_worker_spec.github, serializeApps_github_source_spec);
     writer.writeObjectValue<Apps_gitlab_source_spec>("gitlab", app_worker_spec.gitlab, serializeApps_gitlab_source_spec);
     writer.writeObjectValue<Apps_image_source_spec>("image", app_worker_spec.image, serializeApps_image_source_spec);
+    writer.writeObjectValue<App_insights_spec>("insights", app_worker_spec.insights, serializeApp_insights_spec);
     writer.writeNumberValue("instance_count", app_worker_spec.instanceCount ?? 1);
     if (typeof app_worker_spec.instanceSizeSlug === "string" ) {
         writer.writeStringValue("instance_size_slug", app_worker_spec.instanceSizeSlug as string);
@@ -73663,6 +74835,23 @@ export function serializeBalance(writer: SerializationWriter, balance: Partial<B
 }
 /**
  * Serializes information the current object
+ * @param Bandwidth_usage The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBandwidth_usage(writer: SerializationWriter, bandwidth_usage: Partial<Bandwidth_usage> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!bandwidth_usage || isSerializingDerivedType) { return; }
+    writer.writeDateValue("as_of", bandwidth_usage.asOf);
+    writer.writeStringValue("billing_period", bandwidth_usage.billingPeriod);
+    writer.writeStringValue("projected_quota_gb", bandwidth_usage.projectedQuotaGb);
+    writer.writeStringValue("quota_gb", bandwidth_usage.quotaGb);
+    writer.writeDateValue("updated_at", bandwidth_usage.updatedAt);
+    writer.writeStringValue("usage_gb", bandwidth_usage.usageGb);
+    writer.writeAdditionalData(bandwidth_usage.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Batch The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -73837,6 +75026,40 @@ export function serializeBilling_address(writer: SerializationWriter, billing_ad
 }
 /**
  * Serializes information the current object
+ * @param Billing_cost_period The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_cost_period(writer: SerializationWriter, billing_cost_period: Partial<Billing_cost_period> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_cost_period || isSerializingDerivedType) { return; }
+    writer.writeStringValue("gross_total", billing_cost_period.grossTotal);
+    writer.writeCollectionOfObjectValues<Billing_cost_period_items>("items", billing_cost_period.items, serializeBilling_cost_period_items);
+    writer.writeStringValue("net_total", billing_cost_period.netTotal);
+    writer.writeDateOnlyValue("period_end", billing_cost_period.periodEnd);
+    writer.writeDateOnlyValue("period_start", billing_cost_period.periodStart);
+    writer.writeEnumValue<Billing_cost_period_status>("status", billing_cost_period.status);
+    writer.writeAdditionalData(billing_cost_period.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Billing_cost_period_items The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_cost_period_items(writer: SerializationWriter, billing_cost_period_items: Partial<Billing_cost_period_items> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_cost_period_items || isSerializingDerivedType) { return; }
+    writer.writeStringValue("credit", billing_cost_period_items.credit);
+    writer.writeStringValue("discount", billing_cost_period_items.discount);
+    writer.writeStringValue("gross", billing_cost_period_items.gross);
+    writer.writeStringValue("name", billing_cost_period_items.name);
+    writer.writeStringValue("net", billing_cost_period_items.net);
+    writer.writeNumberValue("resource_count", billing_cost_period_items.resourceCount);
+    writer.writeAdditionalData(billing_cost_period_items.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Billing_data_point The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -73869,6 +75092,21 @@ export function serializeBilling_history(writer: SerializationWriter, billing_hi
     writer.writeStringValue("invoice_uuid", billing_history.invoiceUuid);
     writer.writeEnumValue<Billing_history_type>("type", billing_history.type);
     writer.writeAdditionalData(billing_history.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Billing_standing The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_standing(writer: SerializationWriter, billing_standing: Partial<Billing_standing> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_standing || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("has_payment_method", billing_standing.hasPaymentMethod);
+    writer.writeStringValue("message", billing_standing.message);
+    writer.writeStringValue("min_payment_required", billing_standing.minPaymentRequired);
+    writer.writeEnumValue<Billing_standing_status>("status", billing_standing.status);
+    writer.writeAdditionalData(billing_standing.additionalData);
 }
 /**
  * Serializes information the current object
@@ -79264,6 +80502,34 @@ export function serializeInvoice_item(writer: SerializationWriter, invoice_item:
 }
 /**
  * Serializes information the current object
+ * @param Invoice_month_to_date The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeInvoice_month_to_date(writer: SerializationWriter, invoice_month_to_date: Partial<Invoice_month_to_date> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!invoice_month_to_date || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", invoice_month_to_date.amount);
+    writer.writeStringValue("billing_period", invoice_month_to_date.billingPeriod);
+    writer.writeObjectValue<Product_usage_charges>("credits", invoice_month_to_date.credits, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("credits_and_adjustments", invoice_month_to_date.creditsAndAdjustments, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("discounts", invoice_month_to_date.discounts, serializeProduct_usage_charges);
+    writer.writeStringValue("due_date", invoice_month_to_date.dueDate);
+    writer.writeDateValue("invoice_generated_at", invoice_month_to_date.invoiceGeneratedAt);
+    writer.writeStringValue("invoice_uuid", invoice_month_to_date.invoiceUuid);
+    writer.writeStringValue("issue_date", invoice_month_to_date.issueDate);
+    writer.writeObjectValue<Product_usage_charges>("overages", invoice_month_to_date.overages, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("product_charges", invoice_month_to_date.productCharges, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("taxes", invoice_month_to_date.taxes, serializeProduct_usage_charges);
+    writer.writeStringValue("usage_total", invoice_month_to_date.usageTotal);
+    writer.writeObjectValue<Billing_address>("user_billing_address", invoice_month_to_date.userBillingAddress, serializeBilling_address);
+    writer.writeStringValue("user_company", invoice_month_to_date.userCompany);
+    writer.writeStringValue("user_email", invoice_month_to_date.userEmail);
+    writer.writeStringValue("user_name", invoice_month_to_date.userName);
+    writer.writeAdditionalData(invoice_month_to_date.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Invoice_preview The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -81458,6 +82724,7 @@ export function serializeMicrovm_base(writer: SerializationWriter, microvm_base:
     writer.writeBooleanValue("auto_resume", microvm_base.autoResume ?? true);
     writer.writeObjectValue<Microvm_egress_policy>("egress_policy", microvm_base.egressPolicy, serializeMicrovm_egress_policy);
     writer.writeEnumValue<Microvm_base_http_protocol>("http_protocol", microvm_base.httpProtocol);
+    writer.writeCollectionOfObjectValues<Microvm_image_mount>("image_mounts", microvm_base.imageMounts, serializeMicrovm_image_mount);
     writer.writeStringValue("name", microvm_base.name);
     writer.writeEnumValue<Microvm_base_networking>("networking", microvm_base.networking ?? Microvm_base_networkingObject.Public);
     writer.writeCollectionOfPrimitiveValues<number>("ports", microvm_base.ports);
@@ -81484,6 +82751,7 @@ export function serializeMicrovm_create(writer: SerializationWriter, microvm_cre
     writer.writeObjectValue<Microvm_create_environment>("environment", microvm_create.environment, serializeMicrovm_create_environment);
     writer.writeNumberValue("http_port", microvm_create.httpPort ?? 8080);
     writer.writeEnumValue<Microvm_create_http_protocol>("http_protocol", microvm_create.httpProtocol);
+    writer.writeCollectionOfObjectValues<Microvm_image_mount>("image_mounts", microvm_create.imageMounts, serializeMicrovm_image_mount);
     writer.writeBooleanValue("ingress", microvm_create.ingress ?? true);
     writer.writeStringValue("name", microvm_create.name);
     writer.writeEnumValue<Microvm_create_networking>("networking", microvm_create.networking ?? Microvm_create_networkingObject.Public);
@@ -81562,6 +82830,194 @@ export function serializeMicrovm_error(writer: SerializationWriter, microvm_erro
     writer.writeStringValue("code", microvm_error.code);
     writer.writeStringValue("message", microvm_error.messageEscaped);
     writer.writeAdditionalData(microvm_error.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image(writer: SerializationWriter, microvm_image: Partial<Microvm_image> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image || isSerializingDerivedType) { return; }
+    writer.writeStringValue("arch", microvm_image.arch);
+    writer.writeObjectValue<Microvm_image_create>("create", microvm_image.create, serializeMicrovm_image_create);
+    writer.writeObjectValue<Microvm_image_details>("details", microvm_image.details, serializeMicrovm_image_details);
+    writer.writeDateValue("published_at", microvm_image.publishedAt);
+    writer.writeStringValue("slug", microvm_image.slug);
+    writer.writeStringValue("version", microvm_image.version);
+    writer.writeCollectionOfObjectValues<Microvm_image_version>("versions", microvm_image.versions, serializeMicrovm_image_version);
+    writer.writeAdditionalData(microvm_image.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_category The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_category(writer: SerializationWriter, microvm_image_category: Partial<Microvm_image_category> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_category || isSerializingDerivedType) { return; }
+    writer.writeStringValue("description", microvm_image_category.description);
+    writer.writeStringValue("name", microvm_image_category.name);
+    writer.writeStringValue("slug", microvm_image_category.slug);
+    writer.writeAdditionalData(microvm_image_category.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_create The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_create(writer: SerializationWriter, microvm_image_create: Partial<Microvm_image_create> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_create || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_image_create_defaults>("defaults", microvm_image_create.defaults, serializeMicrovm_image_create_defaults);
+    writer.writeObjectValue<Microvm_image_create_requirements>("requirements", microvm_image_create.requirements, serializeMicrovm_image_create_requirements);
+    writer.writeAdditionalData(microvm_image_create.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_create_defaults The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_create_defaults(writer: SerializationWriter, microvm_image_create_defaults: Partial<Microvm_image_create_defaults> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_create_defaults || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_egress_policy>("egress_policy", microvm_image_create_defaults.egressPolicy, serializeMicrovm_egress_policy);
+    writer.writeNumberValue("http_port", microvm_image_create_defaults.httpPort);
+    writer.writeEnumValue<Microvm_image_create_defaults_http_protocol>("http_protocol", microvm_image_create_defaults.httpProtocol);
+    writer.writeCollectionOfPrimitiveValues<number>("ports", microvm_image_create_defaults.ports);
+    writer.writeObjectValue<Microvm_size>("size", microvm_image_create_defaults.size, serializeMicrovm_size);
+    writer.writeAdditionalData(microvm_image_create_defaults.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_create_requirements The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_create_requirements(writer: SerializationWriter, microvm_image_create_requirements: Partial<Microvm_image_create_requirements> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_create_requirements || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_size>("min_size", microvm_image_create_requirements.minSize, serializeMicrovm_size);
+    writer.writeBooleanValue("privileged", microvm_image_create_requirements.privileged);
+    writer.writeCollectionOfPrimitiveValues<string>("regions", microvm_image_create_requirements.regions);
+    writer.writeCollectionOfObjectValues<Microvm_image_create_requirements_required_env>("required_env", microvm_image_create_requirements.requiredEnv, serializeMicrovm_image_create_requirements_required_env);
+    writer.writeAdditionalData(microvm_image_create_requirements.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_create_requirements_required_env The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_create_requirements_required_env(writer: SerializationWriter, microvm_image_create_requirements_required_env: Partial<Microvm_image_create_requirements_required_env> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_create_requirements_required_env || isSerializingDerivedType) { return; }
+    writer.writeStringValue("name", microvm_image_create_requirements_required_env.name);
+    writer.writeAdditionalData(microvm_image_create_requirements_required_env.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_details The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_details(writer: SerializationWriter, microvm_image_details: Partial<Microvm_image_details> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_details || isSerializingDerivedType) { return; }
+    writer.writeStringValue("category", microvm_image_details.category);
+    writer.writeStringValue("default_command", microvm_image_details.defaultCommand);
+    writer.writeStringValue("description", microvm_image_details.description);
+    writer.writeStringValue("docs_url", microvm_image_details.docsUrl);
+    writer.writeCollectionOfObjectValues<Microvm_image_details_env>("env", microvm_image_details.env, serializeMicrovm_image_details_env);
+    writer.writeStringValue("icon_url", microvm_image_details.iconUrl);
+    writer.writeStringValue("name", microvm_image_details.name);
+    writer.writeCollectionOfObjectValues<Microvm_image_details_ports>("ports", microvm_image_details.ports, serializeMicrovm_image_details_ports);
+    writer.writeStringValue("tagline", microvm_image_details.tagline);
+    writer.writeObjectValue<Microvm_image_details_upstream>("upstream", microvm_image_details.upstream, serializeMicrovm_image_details_upstream);
+    writer.writeAdditionalData(microvm_image_details.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_details_env The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_details_env(writer: SerializationWriter, microvm_image_details_env: Partial<Microvm_image_details_env> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_details_env || isSerializingDerivedType) { return; }
+    writer.writeStringValue("description", microvm_image_details_env.description);
+    writer.writeStringValue("name", microvm_image_details_env.name);
+    writer.writeAdditionalData(microvm_image_details_env.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_details_ports The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_details_ports(writer: SerializationWriter, microvm_image_details_ports: Partial<Microvm_image_details_ports> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_details_ports || isSerializingDerivedType) { return; }
+    writer.writeStringValue("description", microvm_image_details_ports.description);
+    writer.writeNumberValue("port", microvm_image_details_ports.port);
+    writer.writeStringValue("protocol", microvm_image_details_ports.protocol);
+    writer.writeAdditionalData(microvm_image_details_ports.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_details_upstream The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_details_upstream(writer: SerializationWriter, microvm_image_details_upstream: Partial<Microvm_image_details_upstream> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_details_upstream || isSerializingDerivedType) { return; }
+    writer.writeStringValue("license", microvm_image_details_upstream.license);
+    writer.writeStringValue("project", microvm_image_details_upstream.project);
+    writer.writeStringValue("url", microvm_image_details_upstream.url);
+    writer.writeAdditionalData(microvm_image_details_upstream.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_mount The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_mount(writer: SerializationWriter, microvm_image_mount: Partial<Microvm_image_mount> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_mount || isSerializingDerivedType) { return; }
+    writer.writeStringValue("oci_ref", microvm_image_mount.ociRef);
+    writer.writeStringValue("target", microvm_image_mount.target);
+    writer.writeAdditionalData(microvm_image_mount.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_version The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_version(writer: SerializationWriter, microvm_image_version: Partial<Microvm_image_version> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_version || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Microvm_image_version_changelog>("changelog", microvm_image_version.changelog, serializeMicrovm_image_version_changelog);
+    writer.writeDateValue("published_at", microvm_image_version.publishedAt);
+    writer.writeStringValue("version", microvm_image_version.version);
+    writer.writeAdditionalData(microvm_image_version.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Microvm_image_version_changelog The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeMicrovm_image_version_changelog(writer: SerializationWriter, microvm_image_version_changelog: Partial<Microvm_image_version_changelog> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!microvm_image_version_changelog || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(microvm_image_version_changelog.additionalData);
 }
 /**
  * Serializes information the current object
@@ -83112,6 +84568,55 @@ export function serializePatch_session_response(writer: SerializationWriter, pat
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method(writer: SerializationWriter, payment_method: Partial<Payment_method> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Payment_method_address>("address", payment_method.address, serializePayment_method_address);
+    writer.writeStringValue("currency", payment_method.currency);
+    writer.writeStringValue("description", payment_method.description);
+    writer.writeObjectValue<Payment_method_details>("details", payment_method.details, serializePayment_method_details);
+    writer.writeStringValue("expiration_date", payment_method.expirationDate);
+    writer.writeStringValue("id", payment_method.id);
+    writer.writeBooleanValue("is_default", payment_method.isDefault);
+    writer.writeCollectionOfPrimitiveValues<string>("supported_currencies", payment_method.supportedCurrencies);
+    writer.writeStringValue("type", payment_method.type);
+    writer.writeAdditionalData(payment_method.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method_address The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method_address(writer: SerializationWriter, payment_method_address: Partial<Payment_method_address> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method_address || isSerializingDerivedType) { return; }
+    writer.writeStringValue("address_line_1", payment_method_address.addressLine1);
+    writer.writeStringValue("address_line_2", payment_method_address.addressLine2);
+    writer.writeStringValue("city", payment_method_address.city);
+    writer.writeStringValue("country", payment_method_address.country);
+    writer.writeStringValue("name", payment_method_address.name);
+    writer.writeStringValue("postal_code", payment_method_address.postalCode);
+    writer.writeStringValue("region", payment_method_address.region);
+    writer.writeAdditionalData(payment_method_address.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method_details The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method_details(writer: SerializationWriter, payment_method_details: Partial<Payment_method_details> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method_details || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(payment_method_details.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Pending_deployment_spec The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -83324,64 +84829,6 @@ export function serializePostgres_advanced_config_pgaudit(writer: SerializationW
     if(postgres_advanced_config_pgaudit.log)
     writer.writeCollectionOfEnumValues<Postgres_advanced_config_pgaudit_log>("log", postgres_advanced_config_pgaudit.log);
     writer.writeAdditionalData(postgres_advanced_config_pgaudit.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_config The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_config(writer: SerializationWriter, prepayment_config: Partial<Prepayment_config> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_config || isSerializingDerivedType) { return; }
-    writer.writeDateValue("created_at", prepayment_config.createdAt);
-    writer.writeBooleanValue("is_auto_prepay_enabled", prepayment_config.isAutoPrepayEnabled);
-    writer.writeStringValue("prepay_amount", prepayment_config.prepayAmount);
-    writer.writeStringValue("prepay_threshold", prepayment_config.prepayThreshold);
-    writer.writeStringValue("spend_limit", prepayment_config.spendLimit);
-    writer.writeDateValue("updated_at", prepayment_config.updatedAt);
-    writer.writeAdditionalData(prepayment_config.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_config_response The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_config_response(writer: SerializationWriter, prepayment_config_response: Partial<Prepayment_config_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_config_response || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Prepayment_config>("config", prepayment_config_response.config, serializePrepayment_config);
-    writer.writeObjectValue<Prepayment_status>("status", prepayment_config_response.status, serializePrepayment_status);
-    writer.writeAdditionalData(prepayment_config_response.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_status The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_status(writer: SerializationWriter, prepayment_status: Partial<Prepayment_status> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_status || isSerializingDerivedType) { return; }
-    writer.writeStringValue("balance", prepayment_status.balance);
-    writer.writeBooleanValue("blocked", prepayment_status.blocked);
-    writer.writeBooleanValue("eligible", prepayment_status.eligible);
-    writer.writeBooleanValue("is_auto_prepay_enabled", prepayment_status.isAutoPrepayEnabled);
-    writer.writeStringValue("month_to_date_balance", prepayment_status.monthToDateBalance);
-    writer.writeAdditionalData(prepayment_status.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_status_response The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_status_response(writer: SerializationWriter, prepayment_status_response: Partial<Prepayment_status_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_status_response || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Prepayment_status>("status", prepayment_status_response.status, serializePrepayment_status);
-    writer.writeAdditionalData(prepayment_status_response.additionalData);
 }
 /**
  * Serializes information the current object
@@ -86668,6 +88115,66 @@ export function serializeSpeech_response(writer: SerializationWriter, speech_res
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert(writer: SerializationWriter, spend_alert: Partial<Spend_alert> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert || isSerializingDerivedType) { return; }
+    writer.writeDateValue("created_at", spend_alert.createdAt);
+    writer.writeStringValue("id", spend_alert.id);
+    writer.writeCollectionOfPrimitiveValues<number>("milestones_percentages", spend_alert.milestonesPercentages);
+    writer.writeStringValue("name", spend_alert.name);
+    writer.writeBooleanValue("pause_requests_enabled", spend_alert.pauseRequestsEnabled);
+    writer.writeObjectValue<Spend_alert_scope>("scope", spend_alert.scope, serializeSpend_alert_scope);
+    writer.writeStringValue("threshold_amount", spend_alert.thresholdAmount);
+    writer.writeDateValue("updated_at", spend_alert.updatedAt);
+    writer.writeAdditionalData(spend_alert.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_request The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_request(writer: SerializationWriter, spend_alert_request: Partial<Spend_alert_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_request || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<number>("milestones_percentages", spend_alert_request.milestonesPercentages);
+    writer.writeStringValue("name", spend_alert_request.name);
+    writer.writeObjectValue<Spend_alert_request_scope>("scope", spend_alert_request.scope, serializeSpend_alert_request_scope);
+    writer.writeStringValue("threshold_amount", spend_alert_request.thresholdAmount);
+    writer.writeAdditionalData(spend_alert_request.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_request_scope The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_request_scope(writer: SerializationWriter, spend_alert_request_scope: Partial<Spend_alert_request_scope> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_request_scope || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Spend_alert_request_scope_type>("type", spend_alert_request_scope.type);
+    writer.writeAdditionalData(spend_alert_request_scope.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_scope The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_scope(writer: SerializationWriter, spend_alert_scope: Partial<Spend_alert_scope> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_scope || isSerializingDerivedType) { return; }
+    writer.writeStringValue("model_access_key_name", spend_alert_scope.modelAccessKeyName);
+    writer.writeStringValue("model_access_key_uuid", spend_alert_scope.modelAccessKeyUuid);
+    writer.writeEnumValue<Spend_alert_scope_type>("type", spend_alert_scope.type);
+    writer.writeAdditionalData(spend_alert_scope.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sql_mode The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -87896,6 +89403,19 @@ export function serializeTraces_trace_summary(writer: SerializationWriter, trace
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Trial_credit The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeTrial_credit(writer: SerializationWriter, trial_credit: Partial<Trial_credit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!trial_credit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("balance", trial_credit.balance);
+    writer.writeDateValue("expires_at", trial_credit.expiresAt);
+    writer.writeAdditionalData(trial_credit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Trigger The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -89074,6 +90594,84 @@ export function serializeVpc_subnet_update(writer: SerializationWriter, vpc_subn
     if (!vpc_subnet_update || isSerializingDerivedType) { return; }
     writer.writeStringValue("name", vpc_subnet_update.name);
     writer.writeAdditionalData(vpc_subnet_update.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet(writer: SerializationWriter, wallet: Partial<Wallet> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Wallet_auto_reload>("auto_reload", wallet.autoReload, serializeWallet_auto_reload);
+    writer.writeStringValue("balance", wallet.balance);
+    if(wallet.blockedProducts)
+    writer.writeCollectionOfEnumValues<Wallet_blocked_products>("blocked_products", wallet.blockedProducts);
+    writer.writeCollectionOfPrimitiveValues<string>("supported_deposit_amounts", wallet.supportedDepositAmounts);
+    writer.writeEnumValue<Wallet_type>("type", wallet.type);
+    writer.writeAdditionalData(wallet.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_auto_reload The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_auto_reload(writer: SerializationWriter, wallet_auto_reload: Partial<Wallet_auto_reload> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_auto_reload || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_auto_reload.amount);
+    writer.writeBooleanValue("enabled", wallet_auto_reload.enabled);
+    writer.writeStringValue("threshold", wallet_auto_reload.threshold);
+    writer.writeAdditionalData(wallet_auto_reload.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_deposit The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_deposit(writer: SerializationWriter, wallet_deposit: Partial<Wallet_deposit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_deposit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_deposit.amount);
+    writer.writeDateValue("completed_at", wallet_deposit.completedAt);
+    writer.writeDateValue("created_at", wallet_deposit.createdAt);
+    writer.writeStringValue("id", wallet_deposit.id);
+    writer.writeEnumValue<Wallet_deposit_source>("source", wallet_deposit.source);
+    writer.writeEnumValue<Wallet_deposit_status>("status", wallet_deposit.status);
+    writer.writeStringValue("tax_amount", wallet_deposit.taxAmount);
+    writer.writeStringValue("total_amount", wallet_deposit.totalAmount);
+    writer.writeAdditionalData(wallet_deposit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_deposit_preview The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_deposit_preview(writer: SerializationWriter, wallet_deposit_preview: Partial<Wallet_deposit_preview> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_deposit_preview || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_deposit_preview.amount);
+    writer.writeStringValue("tax_amount", wallet_deposit_preview.taxAmount);
+    writer.writeStringValue("total_amount", wallet_deposit_preview.totalAmount);
+    writer.writeAdditionalData(wallet_deposit_preview.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallets The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallets(writer: SerializationWriter, wallets: Partial<Wallets> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallets || isSerializingDerivedType) { return; }
+    writer.writeStringValue("account_prepaid_balance", wallets.accountPrepaidBalance);
+    writer.writeObjectValue<Trial_credit>("trial_credit", wallets.trialCredit, serializeTrial_credit);
+    writer.writeCollectionOfObjectValues<Wallet>("wallets", wallets.wallets, serializeWallet);
+    writer.writeAdditionalData(wallets.additionalData);
 }
 /**
  * Serializes information the current object
@@ -90610,6 +92208,86 @@ export interface Speech_response extends AdditionalDataHolder, Parsable {
      */
     data?: Speech_audio_item[] | null;
 }
+export interface Spend_alert extends AdditionalDataHolder, Parsable {
+    /**
+     * When the spend alert was created.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the spend alert, as a string.
+     */
+    id?: string | null;
+    /**
+     * Percentages of `threshold_amount` that send a notification, sorted in ascending order.
+     */
+    milestonesPercentages?: number[] | null;
+    /**
+     * The name of the spend alert.
+     */
+    name?: string | null;
+    /**
+     * Whether requests made with the model access key are paused when spend reaches the threshold. Only applies to `model_access_key` alerts. Omitted when `false`.
+     */
+    pauseRequestsEnabled?: boolean | null;
+    /**
+     * What spend the alert covers.
+     */
+    scope?: Spend_alert_scope | null;
+    /**
+     * Spend amount the milestones are measured against, in USD.
+     */
+    thresholdAmount?: string | null;
+    /**
+     * When the spend alert was last updated.
+     */
+    updatedAt?: Date | null;
+}
+export interface Spend_alert_request extends AdditionalDataHolder, Parsable {
+    /**
+     * Percentages of `threshold_amount` that send a notification. Between 1 and 10 unique values, each from 1 to 100.
+     */
+    milestonesPercentages?: number[] | null;
+    /**
+     * The name of the spend alert, up to 255 characters.
+     */
+    name?: string | null;
+    /**
+     * What spend the alert covers. Optional; defaults to `{"type": "account"}` when omitted. Only `account` is supported.
+     */
+    scope?: Spend_alert_request_scope | null;
+    /**
+     * Spend amount the milestones are measured against, in USD. Must be more than `0`, with at most 2 decimal places.
+     */
+    thresholdAmount?: string | null;
+}
+/**
+ * What spend the alert covers. Optional; defaults to `{"type": "account"}` when omitted. Only `account` is supported.
+ */
+export interface Spend_alert_request_scope extends AdditionalDataHolder, Parsable {
+    /**
+     * The type property
+     */
+    type?: Spend_alert_request_scope_type | null;
+}
+export type Spend_alert_request_scope_type = (typeof Spend_alert_request_scope_typeObject)[keyof typeof Spend_alert_request_scope_typeObject];
+/**
+ * What spend the alert covers.
+ */
+export interface Spend_alert_scope extends AdditionalDataHolder, Parsable {
+    /**
+     * Name of the model access key. Read-only, and only present when `type` is `model_access_key`.
+     */
+    modelAccessKeyName?: string | null;
+    /**
+     * UUID of the model access key. Only present when `type` is `model_access_key`.
+     */
+    modelAccessKeyUuid?: string | null;
+    /**
+     * `account` covers all spend on the account: one team, or the whole organization when the token belongs to an organization owner. `model_access_key` covers one model access key. It's returned for alerts created in the control panel and can't be created or updated through the API yet.
+     */
+    type?: Spend_alert_scope_type | null;
+}
+export type Spend_alert_scope_type = (typeof Spend_alert_scope_typeObject)[keyof typeof Spend_alert_scope_typeObject];
 export interface Sql_mode extends AdditionalDataHolder, Parsable {
     /**
      * A string specifying the configured SQL modes for the MySQL cluster.
@@ -92132,6 +93810,19 @@ export interface Traces_trace_summary extends AdditionalDataHolder, Parsable {
 }
 export type Traces_trace_summary_status = (typeof Traces_trace_summary_statusObject)[keyof typeof Traces_trace_summary_statusObject];
 /**
+ * Trial and promotional credit on the account.
+ */
+export interface Trial_credit extends AdditionalDataHolder, Parsable {
+    /**
+     * Spendable trial and promotional credit, in USD.
+     */
+    balance?: string | null;
+    /**
+     * When the earliest active trial or promotional credit expires. Omitted when there is no active credit.
+     */
+    expiresAt?: Date | null;
+}
+/**
  * A single automation bound to exactly one agent/session (agent == session in v1). The nested block present depends on `kind` (webhook xor cron) and `session_mode` (fresh => session_template; reuse => bound_session_id). `agent_kind` is read-only and derived; the webhook secret, the output email address / Slack webhook URL, and any env values inside session_template are write-only and never returned.
  */
 export interface Trigger extends AdditionalDataHolder, Parsable {
@@ -93645,6 +95336,117 @@ export interface Vpc_subnet_update extends AdditionalDataHolder, Parsable {
      * The new human-readable name of the VPC subnet.
      */
     name?: string | null;
+}
+/**
+ * A product wallet that holds prepaid credit for specific products.
+ */
+export interface Wallet extends AdditionalDataHolder, Parsable {
+    /**
+     * Automatic reload settings for a wallet.
+     */
+    autoReload?: Wallet_auto_reload | null;
+    /**
+     * Spendable balance in the wallet, in USD.
+     */
+    balance?: string | null;
+    /**
+     * Products currently blocked because the wallet ran out of credit. Empty or omitted when nothing is blocked.
+     */
+    blockedProducts?: Wallet_blocked_products[] | null;
+    /**
+     * Active deposit and automatic reload pack amounts supported for this wallet, in decimal USD.
+     */
+    supportedDepositAmounts?: string[] | null;
+    /**
+     * The wallet type.
+     */
+    type?: Wallet_type | null;
+}
+/**
+ * Automatic reload settings for a wallet.
+ */
+export interface Wallet_auto_reload extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount deposited when automatic reload triggers, in decimal USD. Matches one of the wallet's `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`.
+     */
+    amount?: string | null;
+    /**
+     * Whether automatic reload is turned on.
+     */
+    enabled?: boolean | null;
+    /**
+     * Wallet balance, in USD, at or below which automatic reload triggers.
+     */
+    threshold?: string | null;
+}
+export type Wallet_blocked_products = (typeof Wallet_blocked_productsObject)[keyof typeof Wallet_blocked_productsObject];
+/**
+ * A deposit into a wallet, made manually or by automatic reload.
+ */
+export interface Wallet_deposit extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount added to the wallet, in USD.
+     */
+    amount?: string | null;
+    /**
+     * When the deposit completed. Omitted until it completes.
+     */
+    completedAt?: Date | null;
+    /**
+     * When the deposit was created.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the deposit.
+     */
+    id?: string | null;
+    /**
+     * Whether the deposit was made manually or by automatic reload.
+     */
+    source?: Wallet_deposit_source | null;
+    /**
+     * The deposit status. `settling` means the payment, such as a bank transfer, hasn't cleared yet.
+     */
+    status?: Wallet_deposit_status | null;
+    /**
+     * Tax charged with the deposit, in USD. `0.00` when the deposit is taxed on the monthly invoice instead.
+     */
+    taxAmount?: string | null;
+    /**
+     * Total charged to the payment method, in USD.
+     */
+    totalAmount?: string | null;
+}
+export interface Wallet_deposit_preview extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount that would be added to the wallet, in USD.
+     */
+    amount?: string | null;
+    /**
+     * Tax that would be charged with the deposit, in USD. `0.00` when the deposit is taxed on the monthly invoice instead.
+     */
+    taxAmount?: string | null;
+    /**
+     * Total the default payment method would be charged, in USD. This is `amount` plus `tax_amount`.
+     */
+    totalAmount?: string | null;
+}
+export type Wallet_deposit_source = (typeof Wallet_deposit_sourceObject)[keyof typeof Wallet_deposit_sourceObject];
+export type Wallet_deposit_status = (typeof Wallet_deposit_statusObject)[keyof typeof Wallet_deposit_statusObject];
+export type Wallet_type = (typeof Wallet_typeObject)[keyof typeof Wallet_typeObject];
+export interface Wallets extends AdditionalDataHolder, Parsable {
+    /**
+     * Account-level prepaid balance left after month-to-date usage, in USD.
+     */
+    accountPrepaidBalance?: string | null;
+    /**
+     * Trial and promotional credit on the account.
+     */
+    trialCredit?: Trial_credit | null;
+    /**
+     * The account's product wallets.
+     */
+    wallets?: Wallet[] | null;
 }
 export interface Webhook_accepted_response extends AdditionalDataHolder, Parsable {
     /**
@@ -95300,6 +97102,13 @@ export const Batch_statusObject = {
     Cancelled: "cancelled",
 } as const;
 /**
+ * `final` once the period is invoiced. `estimated` while usage can still change.
+ */
+export const Billing_cost_period_statusObject = {
+    Final: "final",
+    Estimated: "estimated",
+} as const;
+/**
  * Type of billing history entry.
  */
 export const Billing_history_typeObject = {
@@ -95313,6 +97122,15 @@ export const Billing_history_typeObject = {
     Payment: "Payment",
     Refund: "Refund",
     Reversal: "Reversal",
+} as const;
+/**
+ * The account's billing standing.
+ */
+export const Billing_standing_statusObject = {
+    Good_standing: "good_standing",
+    Past_due: "past_due",
+    Restricted: "restricted",
+    Suspended: "suspended",
 } as const;
 /**
  * auto uses a sufficiently recent cached result or calls the provider and can store a successful result. bypass skips lookup and storage without clearing or refreshing existing entries.
@@ -95894,7 +97712,7 @@ export const Endpoint_version_connection_selectionObject = {
     Selected: "selected",
 } as const;
 /**
- * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint's current version uses `selected`, the request must set this field.
+ * Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor's default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id`. When the endpoint's current version uses `selected`, the request must set this field.
  */
 export const Endpoint_version_spec_connection_selectionObject = {
     Single: "single",
@@ -96699,6 +98517,13 @@ export const Microvm_egress_policy_default_actionObject = {
     Allow: "allow",
 } as const;
 /**
+ * The protocol spoken on `http_port`. Omitted when the image has no HTTP port.
+ */
+export const Microvm_image_create_defaults_http_protocolObject = {
+    Http: "http",
+    Http2: "http2",
+} as const;
+/**
  * `PENDING` until provisioning finishes, then `ACTIVE`.
  */
 export const Microvm_url_statusObject = {
@@ -97479,6 +99304,16 @@ export const Spans_order_by_directionObject = {
     Asc: "asc",
     Desc: "desc",
 } as const;
+export const Spend_alert_request_scope_typeObject = {
+    Account: "account",
+} as const;
+/**
+ * `account` covers all spend on the account: one team, or the whole organization when the token belongs to an organization owner. `model_access_key` covers one model access key. It's returned for alerts created in the control panel and can't be created or updated through the API yet.
+ */
+export const Spend_alert_scope_typeObject = {
+    Account: "account",
+    Model_access_key: "model_access_key",
+} as const;
 /**
  * success when a credential already exists. requires_authorization when the user must finish the interactive step at connect_url.
  */
@@ -97852,6 +99687,31 @@ export const Vpc_subnet_typeObject = {
     REGULAR: "REGULAR",
     MANAGED: "MANAGED",
     OVERLAY: "OVERLAY",
+} as const;
+export const Wallet_blocked_productsObject = {
+    Inference: "inference",
+    Agents: "agents",
+} as const;
+/**
+ * Whether the deposit was made manually or by automatic reload.
+ */
+export const Wallet_deposit_sourceObject = {
+    Manual: "manual",
+    Auto_reload: "auto_reload",
+} as const;
+/**
+ * The deposit status. `settling` means the payment, such as a bank transfer, hasn't cleared yet.
+ */
+export const Wallet_deposit_statusObject = {
+    Completed: "completed",
+    Settling: "settling",
+    Failed: "failed",
+} as const;
+/**
+ * The wallet type.
+ */
+export const Wallet_typeObject = {
+    Agents_and_inference: "agents_and_inference",
 } as const;
 /**
  * Signature-verification scheme applied to a delivery. Omitted on create defaults to custom.
