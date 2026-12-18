@@ -11780,6 +11780,35 @@ export interface Balance extends AdditionalDataHolder, Parsable {
     monthToDateUsage?: string | null;
 }
 /**
+ * Droplet bandwidth usage for one billing period.
+ */
+export interface Bandwidth_usage extends AdditionalDataHolder, Parsable {
+    /**
+     * When the usage was last measured.
+     */
+    asOf?: Date | null;
+    /**
+     * Billing period in `YYYY-MM` format.
+     */
+    billingPeriod?: string | null;
+    /**
+     * Bandwidth the pool is projected to include by the end of the period, in GB.
+     */
+    projectedQuotaGb?: string | null;
+    /**
+     * Bandwidth included in the account's pool for the period, in GB.
+     */
+    quotaGb?: string | null;
+    /**
+     * When the record was last updated.
+     */
+    updatedAt?: Date | null;
+    /**
+     * Bandwidth used so far in the period, in GB.
+     */
+    usageGb?: string | null;
+}
+/**
  * A Batch Inference job.
  */
 export interface Batch extends AdditionalDataHolder, Parsable {
@@ -12047,6 +12076,62 @@ export interface Billing_address extends AdditionalDataHolder, Parsable {
      */
     updatedAt?: string | null;
 }
+/**
+ * Costs for one period, broken down by the `group_by` dimension.
+ */
+export interface Billing_cost_period extends AdditionalDataHolder, Parsable {
+    /**
+     * Total before discounts and credits, in USD.
+     */
+    grossTotal?: string | null;
+    /**
+     * One item per `group_by` value with costs in the period.
+     */
+    items?: Billing_cost_period_items[] | null;
+    /**
+     * Total after discounts and credits, in USD.
+     */
+    netTotal?: string | null;
+    /**
+     * Last day of the period.
+     */
+    periodEnd?: DateOnly | null;
+    /**
+     * First day of the period.
+     */
+    periodStart?: DateOnly | null;
+    /**
+     * `final` once the period is invoiced. `estimated` while usage can still change.
+     */
+    status?: Billing_cost_period_status | null;
+}
+export interface Billing_cost_period_items extends AdditionalDataHolder, Parsable {
+    /**
+     * Credits applied, in USD.
+     */
+    credit?: string | null;
+    /**
+     * Discounts applied, in USD.
+     */
+    discount?: string | null;
+    /**
+     * Cost before discounts and credits, in USD.
+     */
+    gross?: string | null;
+    /**
+     * The `group_by` value. Costs with no value are grouped under `Untagged` (tags), `No project` (projects), or `Other usage` (models, token types, and model access keys).
+     */
+    name?: string | null;
+    /**
+     * Cost after discounts and credits, in USD.
+     */
+    net?: string | null;
+    /**
+     * Number of resources in the group. Only present when `group_by` is `tag` or `project`.
+     */
+    resourceCount?: number | null;
+}
+export type Billing_cost_period_status = (typeof Billing_cost_period_statusObject)[keyof typeof Billing_cost_period_statusObject];
 export interface Billing_data_point extends AdditionalDataHolder, Parsable {
     /**
      * Description of the billed resource or service as shown on an invoice item
@@ -12104,6 +12189,25 @@ export interface Billing_history extends AdditionalDataHolder, Parsable {
     type?: Billing_history_type | null;
 }
 export type Billing_history_type = (typeof Billing_history_typeObject)[keyof typeof Billing_history_typeObject];
+export interface Billing_standing extends AdditionalDataHolder, Parsable {
+    /**
+     * Whether the account has a payment method on file.
+     */
+    hasPaymentMethod?: boolean | null;
+    /**
+     * What the customer needs to do to return to good standing. Omitted when the account is in good standing.
+     */
+    message?: string | null;
+    /**
+     * Minimum payment, in USD, needed to return to good standing. `0.00` when no payment is needed.
+     */
+    minPaymentRequired?: string | null;
+    /**
+     * The account's billing standing.
+     */
+    status?: Billing_standing_status | null;
+}
+export type Billing_standing_status = (typeof Billing_standing_statusObject)[keyof typeof Billing_standing_statusObject];
 export interface Byoip_prefix extends AdditionalDataHolder, Parsable {
     /**
      * Whether the BYOIP prefix is being advertised
@@ -19907,6 +20011,15 @@ export function createBalanceFromDiscriminatorValue(parseNode: ParseNode | undef
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Bandwidth_usage}
+ */
+// @ts-ignore
+export function createBandwidth_usageFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBandwidth_usage;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Batch_create_request_metadata}
  */
 // @ts-ignore
@@ -20006,6 +20119,24 @@ export function createBilling_addressFromDiscriminatorValue(parseNode: ParseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_cost_period_items}
+ */
+// @ts-ignore
+export function createBilling_cost_period_itemsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_cost_period_items;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_cost_period}
+ */
+// @ts-ignore
+export function createBilling_cost_periodFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_cost_period;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Billing_data_point}
  */
 // @ts-ignore
@@ -20020,6 +20151,15 @@ export function createBilling_data_pointFromDiscriminatorValue(parseNode: ParseN
 // @ts-ignore
 export function createBilling_historyFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoBilling_history;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Billing_standing}
+ */
+// @ts-ignore
+export function createBilling_standingFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoBilling_standing;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -23403,6 +23543,15 @@ export function createInvoice_itemFromDiscriminatorValue(parseNode: ParseNode | 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Invoice_month_to_date}
+ */
+// @ts-ignore
+export function createInvoice_month_to_dateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoInvoice_month_to_date;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Invoice_preview}
  */
 // @ts-ignore
@@ -25797,6 +25946,33 @@ export function createPatch_session_responseFromDiscriminatorValue(parseNode: Pa
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method_address}
+ */
+// @ts-ignore
+export function createPayment_method_addressFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method_address;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method_details}
+ */
+// @ts-ignore
+export function createPayment_method_detailsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method_details;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Payment_method}
+ */
+// @ts-ignore
+export function createPayment_methodFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPayment_method;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Pending_deployment_spec_vpc}
  */
 // @ts-ignore
@@ -25892,42 +26068,6 @@ export function createPostgres_advanced_config_pgauditFromDiscriminatorValue(par
 // @ts-ignore
 export function createPostgres_advanced_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPostgres_advanced_config;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_config_response}
- */
-// @ts-ignore
-export function createPrepayment_config_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_config_response;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_config}
- */
-// @ts-ignore
-export function createPrepayment_configFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_config;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_status_response}
- */
-// @ts-ignore
-export function createPrepayment_status_responseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_status_response;
-}
-/**
- * Creates a new instance of the appropriate class based on discriminator value
- * @param parseNode The parse node to use to read the discriminator value and create the object
- * @returns {Prepayment_status}
- */
-// @ts-ignore
-export function createPrepayment_statusFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
-    return deserializeIntoPrepayment_status;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -28055,6 +28195,42 @@ export function createSpeech_responseFromDiscriminatorValue(parseNode: ParseNode
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_request_scope}
+ */
+// @ts-ignore
+export function createSpend_alert_request_scopeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_request_scope;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_request}
+ */
+// @ts-ignore
+export function createSpend_alert_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_request;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert_scope}
+ */
+// @ts-ignore
+export function createSpend_alert_scopeFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert_scope;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Spend_alert}
+ */
+// @ts-ignore
+export function createSpend_alertFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSpend_alert;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sql_mode}
  */
 // @ts-ignore
@@ -28847,6 +29023,15 @@ export function createTraces_trace_summaryFromDiscriminatorValue(parseNode: Pars
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Trial_credit}
+ */
+// @ts-ignore
+export function createTrial_creditFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoTrial_credit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Trigger_execution}
  */
 // @ts-ignore
@@ -29572,6 +29757,51 @@ export function createVpc_subnetFromDiscriminatorValue(parseNode: ParseNode | un
 // @ts-ignore
 export function createVpcFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoVpc;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_auto_reload}
+ */
+// @ts-ignore
+export function createWallet_auto_reloadFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_auto_reload;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_deposit_preview}
+ */
+// @ts-ignore
+export function createWallet_deposit_previewFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_deposit_preview;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet_deposit}
+ */
+// @ts-ignore
+export function createWallet_depositFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet_deposit;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallet}
+ */
+// @ts-ignore
+export function createWalletFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallet;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Wallets}
+ */
+// @ts-ignore
+export function createWalletsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoWallets;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -39074,6 +39304,22 @@ export function deserializeIntoBalance(balance: Partial<Balance> | undefined = {
 }
 /**
  * The deserialization information for the current model
+ * @param Bandwidth_usage The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBandwidth_usage(bandwidth_usage: Partial<Bandwidth_usage> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "as_of": n => { bandwidth_usage.asOf = n.getDateValue(); },
+        "billing_period": n => { bandwidth_usage.billingPeriod = n.getStringValue(); },
+        "projected_quota_gb": n => { bandwidth_usage.projectedQuotaGb = n.getStringValue(); },
+        "quota_gb": n => { bandwidth_usage.quotaGb = n.getStringValue(); },
+        "updated_at": n => { bandwidth_usage.updatedAt = n.getDateValue(); },
+        "usage_gb": n => { bandwidth_usage.usageGb = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Batch The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39237,6 +39483,38 @@ export function deserializeIntoBilling_address(billing_address: Partial<Billing_
 }
 /**
  * The deserialization information for the current model
+ * @param Billing_cost_period The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_cost_period(billing_cost_period: Partial<Billing_cost_period> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "gross_total": n => { billing_cost_period.grossTotal = n.getStringValue(); },
+        "items": n => { billing_cost_period.items = n.getCollectionOfObjectValues<Billing_cost_period_items>(createBilling_cost_period_itemsFromDiscriminatorValue); },
+        "net_total": n => { billing_cost_period.netTotal = n.getStringValue(); },
+        "period_end": n => { billing_cost_period.periodEnd = n.getDateOnlyValue(); },
+        "period_start": n => { billing_cost_period.periodStart = n.getDateOnlyValue(); },
+        "status": n => { billing_cost_period.status = n.getEnumValue<Billing_cost_period_status>(Billing_cost_period_statusObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Billing_cost_period_items The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_cost_period_items(billing_cost_period_items: Partial<Billing_cost_period_items> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "credit": n => { billing_cost_period_items.credit = n.getStringValue(); },
+        "discount": n => { billing_cost_period_items.discount = n.getStringValue(); },
+        "gross": n => { billing_cost_period_items.gross = n.getStringValue(); },
+        "name": n => { billing_cost_period_items.name = n.getStringValue(); },
+        "net": n => { billing_cost_period_items.net = n.getStringValue(); },
+        "resource_count": n => { billing_cost_period_items.resourceCount = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Billing_data_point The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -39266,6 +39544,20 @@ export function deserializeIntoBilling_history(billing_history: Partial<Billing_
         "invoice_id": n => { billing_history.invoiceId = n.getStringValue(); },
         "invoice_uuid": n => { billing_history.invoiceUuid = n.getStringValue(); },
         "type": n => { billing_history.type = n.getEnumValue<Billing_history_type>(Billing_history_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Billing_standing The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoBilling_standing(billing_standing: Partial<Billing_standing> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "has_payment_method": n => { billing_standing.hasPaymentMethod = n.getBooleanValue(); },
+        "message": n => { billing_standing.message = n.getStringValue(); },
+        "min_payment_required": n => { billing_standing.minPaymentRequired = n.getStringValue(); },
+        "status": n => { billing_standing.status = n.getEnumValue<Billing_standing_status>(Billing_standing_statusObject); },
     }
 }
 /**
@@ -44341,6 +44633,33 @@ export function deserializeIntoInvoice_item(invoice_item: Partial<Invoice_item> 
 }
 /**
  * The deserialization information for the current model
+ * @param Invoice_month_to_date The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoInvoice_month_to_date(invoice_month_to_date: Partial<Invoice_month_to_date> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { invoice_month_to_date.amount = n.getStringValue(); },
+        "billing_period": n => { invoice_month_to_date.billingPeriod = n.getStringValue(); },
+        "credits": n => { invoice_month_to_date.credits = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "credits_and_adjustments": n => { invoice_month_to_date.creditsAndAdjustments = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "discounts": n => { invoice_month_to_date.discounts = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "due_date": n => { invoice_month_to_date.dueDate = n.getStringValue(); },
+        "invoice_generated_at": n => { invoice_month_to_date.invoiceGeneratedAt = n.getDateValue(); },
+        "invoice_uuid": n => { invoice_month_to_date.invoiceUuid = n.getStringValue(); },
+        "issue_date": n => { invoice_month_to_date.issueDate = n.getStringValue(); },
+        "overages": n => { invoice_month_to_date.overages = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "product_charges": n => { invoice_month_to_date.productCharges = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "taxes": n => { invoice_month_to_date.taxes = n.getObjectValue<Product_usage_charges>(createProduct_usage_chargesFromDiscriminatorValue); },
+        "usage_total": n => { invoice_month_to_date.usageTotal = n.getStringValue(); },
+        "user_billing_address": n => { invoice_month_to_date.userBillingAddress = n.getObjectValue<Billing_address>(createBilling_addressFromDiscriminatorValue); },
+        "user_company": n => { invoice_month_to_date.userCompany = n.getStringValue(); },
+        "user_email": n => { invoice_month_to_date.userEmail = n.getStringValue(); },
+        "user_name": n => { invoice_month_to_date.userName = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Invoice_preview The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48036,6 +48355,52 @@ export function deserializeIntoPatch_session_response(patch_session_response: Pa
 }
 /**
  * The deserialization information for the current model
+ * @param Payment_method The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method(payment_method: Partial<Payment_method> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "address": n => { payment_method.address = n.getObjectValue<Payment_method_address>(createPayment_method_addressFromDiscriminatorValue); },
+        "currency": n => { payment_method.currency = n.getStringValue(); },
+        "description": n => { payment_method.description = n.getStringValue(); },
+        "details": n => { payment_method.details = n.getObjectValue<Payment_method_details>(createPayment_method_detailsFromDiscriminatorValue); },
+        "expiration_date": n => { payment_method.expirationDate = n.getStringValue(); },
+        "id": n => { payment_method.id = n.getStringValue(); },
+        "is_default": n => { payment_method.isDefault = n.getBooleanValue(); },
+        "supported_currencies": n => { payment_method.supportedCurrencies = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "type": n => { payment_method.type = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Payment_method_address The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method_address(payment_method_address: Partial<Payment_method_address> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "address_line_1": n => { payment_method_address.addressLine1 = n.getStringValue(); },
+        "address_line_2": n => { payment_method_address.addressLine2 = n.getStringValue(); },
+        "city": n => { payment_method_address.city = n.getStringValue(); },
+        "country": n => { payment_method_address.country = n.getStringValue(); },
+        "name": n => { payment_method_address.name = n.getStringValue(); },
+        "postal_code": n => { payment_method_address.postalCode = n.getStringValue(); },
+        "region": n => { payment_method_address.region = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Payment_method_details The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPayment_method_details(payment_method_details: Partial<Payment_method_details> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Pending_deployment_spec The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -48235,60 +48600,6 @@ export function deserializeIntoPostgres_advanced_config_pgaudit(postgres_advance
     return {
         "feature_enabled": n => { postgres_advanced_config_pgaudit.featureEnabled = n.getBooleanValue(); },
         "log": n => { postgres_advanced_config_pgaudit.log = n.getCollectionOfEnumValues<Postgres_advanced_config_pgaudit_log>(Postgres_advanced_config_pgaudit_logObject); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_config The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_config(prepayment_config: Partial<Prepayment_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "created_at": n => { prepayment_config.createdAt = n.getDateValue(); },
-        "is_auto_prepay_enabled": n => { prepayment_config.isAutoPrepayEnabled = n.getBooleanValue(); },
-        "prepay_amount": n => { prepayment_config.prepayAmount = n.getStringValue(); },
-        "prepay_threshold": n => { prepayment_config.prepayThreshold = n.getStringValue(); },
-        "spend_limit": n => { prepayment_config.spendLimit = n.getStringValue(); },
-        "updated_at": n => { prepayment_config.updatedAt = n.getDateValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_config_response The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_config_response(prepayment_config_response: Partial<Prepayment_config_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "config": n => { prepayment_config_response.config = n.getObjectValue<Prepayment_config>(createPrepayment_configFromDiscriminatorValue); },
-        "status": n => { prepayment_config_response.status = n.getObjectValue<Prepayment_status>(createPrepayment_statusFromDiscriminatorValue); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_status The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_status(prepayment_status: Partial<Prepayment_status> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "balance": n => { prepayment_status.balance = n.getStringValue(); },
-        "blocked": n => { prepayment_status.blocked = n.getBooleanValue(); },
-        "eligible": n => { prepayment_status.eligible = n.getBooleanValue(); },
-        "is_auto_prepay_enabled": n => { prepayment_status.isAutoPrepayEnabled = n.getBooleanValue(); },
-        "month_to_date_balance": n => { prepayment_status.monthToDateBalance = n.getStringValue(); },
-    }
-}
-/**
- * The deserialization information for the current model
- * @param Prepayment_status_response The instance to deserialize into.
- * @returns {Record<string, (node: ParseNode) => void>}
- */
-// @ts-ignore
-export function deserializeIntoPrepayment_status_response(prepayment_status_response: Partial<Prepayment_status_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
-    return {
-        "status": n => { prepayment_status_response.status = n.getObjectValue<Prepayment_status>(createPrepayment_statusFromDiscriminatorValue); },
     }
 }
 /**
@@ -51391,6 +51702,62 @@ export function deserializeIntoSpeech_response(speech_response: Partial<Speech_r
 }
 /**
  * The deserialization information for the current model
+ * @param Spend_alert The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert(spend_alert: Partial<Spend_alert> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "created_at": n => { spend_alert.createdAt = n.getDateValue(); },
+        "id": n => { spend_alert.id = n.getStringValue(); },
+        "milestones_percentages": n => { spend_alert.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "name": n => { spend_alert.name = n.getStringValue(); },
+        "pause_requests_enabled": n => { spend_alert.pauseRequestsEnabled = n.getBooleanValue(); },
+        "scope": n => { spend_alert.scope = n.getObjectValue<Spend_alert_scope>(createSpend_alert_scopeFromDiscriminatorValue); },
+        "threshold_amount": n => { spend_alert.thresholdAmount = n.getStringValue(); },
+        "updated_at": n => { spend_alert.updatedAt = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_request The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_request(spend_alert_request: Partial<Spend_alert_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "milestones_percentages": n => { spend_alert_request.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "name": n => { spend_alert_request.name = n.getStringValue(); },
+        "scope": n => { spend_alert_request.scope = n.getObjectValue<Spend_alert_request_scope>(createSpend_alert_request_scopeFromDiscriminatorValue); },
+        "threshold_amount": n => { spend_alert_request.thresholdAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_request_scope The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_request_scope(spend_alert_request_scope: Partial<Spend_alert_request_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "type": n => { spend_alert_request_scope.type = n.getEnumValue<Spend_alert_request_scope_type>(Spend_alert_request_scope_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Spend_alert_scope The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSpend_alert_scope(spend_alert_scope: Partial<Spend_alert_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "model_access_key_name": n => { spend_alert_scope.modelAccessKeyName = n.getStringValue(); },
+        "model_access_key_uuid": n => { spend_alert_scope.modelAccessKeyUuid = n.getStringValue(); },
+        "type": n => { spend_alert_scope.type = n.getEnumValue<Spend_alert_scope_type>(Spend_alert_scope_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sql_mode The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -52559,6 +52926,18 @@ export function deserializeIntoTraces_trace_summary(traces_trace_summary: Partia
 }
 /**
  * The deserialization information for the current model
+ * @param Trial_credit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoTrial_credit(trial_credit: Partial<Trial_credit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "balance": n => { trial_credit.balance = n.getStringValue(); },
+        "expires_at": n => { trial_credit.expiresAt = n.getDateValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Trigger The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -53683,6 +54062,78 @@ export function deserializeIntoVpc_subnet_statistics_resources(vpc_subnet_statis
 export function deserializeIntoVpc_subnet_update(vpc_subnet_update: Partial<Vpc_subnet_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "name": n => { vpc_subnet_update.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet(wallet: Partial<Wallet> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "auto_reload": n => { wallet.autoReload = n.getObjectValue<Wallet_auto_reload>(createWallet_auto_reloadFromDiscriminatorValue); },
+        "balance": n => { wallet.balance = n.getStringValue(); },
+        "blocked_products": n => { wallet.blockedProducts = n.getCollectionOfEnumValues<Wallet_blocked_products>(Wallet_blocked_productsObject); },
+        "supported_deposit_amounts": n => { wallet.supportedDepositAmounts = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "type": n => { wallet.type = n.getEnumValue<Wallet_type>(Wallet_typeObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_auto_reload The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_auto_reload(wallet_auto_reload: Partial<Wallet_auto_reload> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_auto_reload.amount = n.getStringValue(); },
+        "enabled": n => { wallet_auto_reload.enabled = n.getBooleanValue(); },
+        "threshold": n => { wallet_auto_reload.threshold = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_deposit The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_deposit(wallet_deposit: Partial<Wallet_deposit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_deposit.amount = n.getStringValue(); },
+        "completed_at": n => { wallet_deposit.completedAt = n.getDateValue(); },
+        "created_at": n => { wallet_deposit.createdAt = n.getDateValue(); },
+        "id": n => { wallet_deposit.id = n.getStringValue(); },
+        "source": n => { wallet_deposit.source = n.getEnumValue<Wallet_deposit_source>(Wallet_deposit_sourceObject); },
+        "status": n => { wallet_deposit.status = n.getEnumValue<Wallet_deposit_status>(Wallet_deposit_statusObject); },
+        "tax_amount": n => { wallet_deposit.taxAmount = n.getStringValue(); },
+        "total_amount": n => { wallet_deposit.totalAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallet_deposit_preview The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallet_deposit_preview(wallet_deposit_preview: Partial<Wallet_deposit_preview> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { wallet_deposit_preview.amount = n.getStringValue(); },
+        "tax_amount": n => { wallet_deposit_preview.taxAmount = n.getStringValue(); },
+        "total_amount": n => { wallet_deposit_preview.totalAmount = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Wallets The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoWallets(wallets: Partial<Wallets> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "account_prepaid_balance": n => { wallets.accountPrepaidBalance = n.getStringValue(); },
+        "trial_credit": n => { wallets.trialCredit = n.getObjectValue<Trial_credit>(createTrial_creditFromDiscriminatorValue); },
+        "wallets": n => { wallets.wallets = n.getCollectionOfObjectValues<Wallet>(createWalletFromDiscriminatorValue); },
     }
 }
 /**
@@ -56715,6 +57166,76 @@ export interface Invoice_item extends AdditionalDataHolder, Parsable {
      * Time the invoice item began to be billed for usage.
      */
     startTime?: string | null;
+}
+export interface Invoice_month_to_date extends AdditionalDataHolder, Parsable {
+    /**
+     * Total amount due so far this month, in USD.
+     */
+    amount?: string | null;
+    /**
+     * The billing period, in `YYYY-MM` format.
+     */
+    billingPeriod?: string | null;
+    /**
+     * The credits property
+     */
+    credits?: Product_usage_charges | null;
+    /**
+     * The credits_and_adjustments property
+     */
+    creditsAndAdjustments?: Product_usage_charges | null;
+    /**
+     * The discounts property
+     */
+    discounts?: Product_usage_charges | null;
+    /**
+     * Date the invoice is due, in `YYYY-MM-DD` format.
+     */
+    dueDate?: string | null;
+    /**
+     * When the preview was generated.
+     */
+    invoiceGeneratedAt?: Date | null;
+    /**
+     * UUID of the month-to-date invoice preview.
+     */
+    invoiceUuid?: string | null;
+    /**
+     * Date the preview was generated, in `YYYY-MM-DD` format.
+     */
+    issueDate?: string | null;
+    /**
+     * The overages property
+     */
+    overages?: Product_usage_charges | null;
+    /**
+     * The product_charges property
+     */
+    productCharges?: Product_usage_charges | null;
+    /**
+     * The taxes property
+     */
+    taxes?: Product_usage_charges | null;
+    /**
+     * Usage charges so far this month before credits, discounts, and taxes, in USD.
+     */
+    usageTotal?: string | null;
+    /**
+     * The user_billing_address property
+     */
+    userBillingAddress?: Billing_address | null;
+    /**
+     * Company name on the invoice.
+     */
+    userCompany?: string | null;
+    /**
+     * Email address on the invoice.
+     */
+    userEmail?: string | null;
+    /**
+     * Name on the invoice.
+     */
+    userName?: string | null;
 }
 /**
  * The invoice preview.
@@ -61722,6 +62243,82 @@ export interface Patch_session_response extends AdditionalDataHolder, Parsable {
     warnings?: string[] | null;
 }
 export type Patch_session_response_outcome = (typeof Patch_session_response_outcomeObject)[keyof typeof Patch_session_response_outcomeObject];
+export interface Payment_method extends AdditionalDataHolder, Parsable {
+    /**
+     * Billing address on the payment method.
+     */
+    address?: Payment_method_address | null;
+    /**
+     * Currency of the payment method, when known.
+     */
+    currency?: string | null;
+    /**
+     * A description of the payment method.
+     */
+    description?: string | null;
+    /**
+     * Type-specific details, such as the card brand and last four digits, or the PayPal email address.
+     */
+    details?: Payment_method_details | null;
+    /**
+     * When the payment method expires, in `MM/YYYY` format, if it does.
+     */
+    expirationDate?: string | null;
+    /**
+     * The ID of the payment method, as a string.
+     */
+    id?: string | null;
+    /**
+     * Whether this is the account's default payment method. Omitted when `false`.
+     */
+    isDefault?: boolean | null;
+    /**
+     * Currencies the payment method can be charged in.
+     */
+    supportedCurrencies?: string[] | null;
+    /**
+     * The payment method type.
+     */
+    type?: string | null;
+}
+/**
+ * Billing address on the payment method.
+ */
+export interface Payment_method_address extends AdditionalDataHolder, Parsable {
+    /**
+     * The address_line_1 property
+     */
+    addressLine1?: string | null;
+    /**
+     * The address_line_2 property
+     */
+    addressLine2?: string | null;
+    /**
+     * The city property
+     */
+    city?: string | null;
+    /**
+     * The country property
+     */
+    country?: string | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+    /**
+     * The postal_code property
+     */
+    postalCode?: string | null;
+    /**
+     * The region property
+     */
+    region?: string | null;
+}
+/**
+ * Type-specific details, such as the card brand and last four digits, or the PayPal email address.
+ */
+export interface Payment_method_details extends AdditionalDataHolder, Parsable {
+}
 /**
  * Pending deployment when status is provisioning or updating.
  */
@@ -62155,70 +62752,6 @@ export type Postgres_advanced_config_synchronous_replication = (typeof Postgres_
 export type Postgres_advanced_config_track_commit_timestamp = (typeof Postgres_advanced_config_track_commit_timestampObject)[keyof typeof Postgres_advanced_config_track_commit_timestampObject];
 export type Postgres_advanced_config_track_functions = (typeof Postgres_advanced_config_track_functionsObject)[keyof typeof Postgres_advanced_config_track_functionsObject];
 export type Postgres_advanced_config_track_io_timing = (typeof Postgres_advanced_config_track_io_timingObject)[keyof typeof Postgres_advanced_config_track_io_timingObject];
-export interface Prepayment_config extends AdditionalDataHolder, Parsable {
-    /**
-     * Time at which the prepayment configuration was created.
-     */
-    createdAt?: Date | null;
-    /**
-     * Whether automatic prepayment top-up is enabled.
-     */
-    isAutoPrepayEnabled?: boolean | null;
-    /**
-     * Amount to charge when auto top-up triggers. Decimal dollars, e.g. `"50.00"`.
-     */
-    prepayAmount?: string | null;
-    /**
-     * Balance threshold that triggers auto top-up. Decimal dollars, e.g. `"10.00"`.
-     */
-    prepayThreshold?: string | null;
-    /**
-     * Maximum spend allowed before the prepayment gate blocks usage. Decimal dollars, e.g. `"100.00"`.
-     */
-    spendLimit?: string | null;
-    /**
-     * Time at which the prepayment configuration was last updated.
-     */
-    updatedAt?: Date | null;
-}
-export interface Prepayment_config_response extends AdditionalDataHolder, Parsable {
-    /**
-     * The config property
-     */
-    config?: Prepayment_config | null;
-    /**
-     * The status property
-     */
-    status?: Prepayment_status | null;
-}
-export interface Prepayment_status extends AdditionalDataHolder, Parsable {
-    /**
-     * Current prepayment balance. Decimal dollars, e.g. `"25.00"`.
-     */
-    balance?: string | null;
-    /**
-     * Whether the prepayment gate is currently blocking usage.
-     */
-    blocked?: boolean | null;
-    /**
-     * Whether the account is eligible for the prepayment gate experience.
-     */
-    eligible?: boolean | null;
-    /**
-     * Whether automatic prepayment top-up is enabled.
-     */
-    isAutoPrepayEnabled?: boolean | null;
-    /**
-     * Current account balance including month-to-date usage. Decimal dollars, e.g. `"75.00"`.
-     */
-    monthToDateBalance?: string | null;
-}
-export interface Prepayment_status_response extends AdditionalDataHolder, Parsable {
-    /**
-     * The status property
-     */
-    status?: Prepayment_status | null;
-}
 export interface Previous_outage extends AdditionalDataHolder, Parsable {
     /**
      * The duration_seconds property
@@ -73663,6 +74196,23 @@ export function serializeBalance(writer: SerializationWriter, balance: Partial<B
 }
 /**
  * Serializes information the current object
+ * @param Bandwidth_usage The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBandwidth_usage(writer: SerializationWriter, bandwidth_usage: Partial<Bandwidth_usage> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!bandwidth_usage || isSerializingDerivedType) { return; }
+    writer.writeDateValue("as_of", bandwidth_usage.asOf);
+    writer.writeStringValue("billing_period", bandwidth_usage.billingPeriod);
+    writer.writeStringValue("projected_quota_gb", bandwidth_usage.projectedQuotaGb);
+    writer.writeStringValue("quota_gb", bandwidth_usage.quotaGb);
+    writer.writeDateValue("updated_at", bandwidth_usage.updatedAt);
+    writer.writeStringValue("usage_gb", bandwidth_usage.usageGb);
+    writer.writeAdditionalData(bandwidth_usage.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Batch The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -73837,6 +74387,40 @@ export function serializeBilling_address(writer: SerializationWriter, billing_ad
 }
 /**
  * Serializes information the current object
+ * @param Billing_cost_period The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_cost_period(writer: SerializationWriter, billing_cost_period: Partial<Billing_cost_period> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_cost_period || isSerializingDerivedType) { return; }
+    writer.writeStringValue("gross_total", billing_cost_period.grossTotal);
+    writer.writeCollectionOfObjectValues<Billing_cost_period_items>("items", billing_cost_period.items, serializeBilling_cost_period_items);
+    writer.writeStringValue("net_total", billing_cost_period.netTotal);
+    writer.writeDateOnlyValue("period_end", billing_cost_period.periodEnd);
+    writer.writeDateOnlyValue("period_start", billing_cost_period.periodStart);
+    writer.writeEnumValue<Billing_cost_period_status>("status", billing_cost_period.status);
+    writer.writeAdditionalData(billing_cost_period.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Billing_cost_period_items The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_cost_period_items(writer: SerializationWriter, billing_cost_period_items: Partial<Billing_cost_period_items> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_cost_period_items || isSerializingDerivedType) { return; }
+    writer.writeStringValue("credit", billing_cost_period_items.credit);
+    writer.writeStringValue("discount", billing_cost_period_items.discount);
+    writer.writeStringValue("gross", billing_cost_period_items.gross);
+    writer.writeStringValue("name", billing_cost_period_items.name);
+    writer.writeStringValue("net", billing_cost_period_items.net);
+    writer.writeNumberValue("resource_count", billing_cost_period_items.resourceCount);
+    writer.writeAdditionalData(billing_cost_period_items.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Billing_data_point The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -73869,6 +74453,21 @@ export function serializeBilling_history(writer: SerializationWriter, billing_hi
     writer.writeStringValue("invoice_uuid", billing_history.invoiceUuid);
     writer.writeEnumValue<Billing_history_type>("type", billing_history.type);
     writer.writeAdditionalData(billing_history.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param Billing_standing The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeBilling_standing(writer: SerializationWriter, billing_standing: Partial<Billing_standing> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!billing_standing || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("has_payment_method", billing_standing.hasPaymentMethod);
+    writer.writeStringValue("message", billing_standing.message);
+    writer.writeStringValue("min_payment_required", billing_standing.minPaymentRequired);
+    writer.writeEnumValue<Billing_standing_status>("status", billing_standing.status);
+    writer.writeAdditionalData(billing_standing.additionalData);
 }
 /**
  * Serializes information the current object
@@ -79264,6 +79863,34 @@ export function serializeInvoice_item(writer: SerializationWriter, invoice_item:
 }
 /**
  * Serializes information the current object
+ * @param Invoice_month_to_date The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeInvoice_month_to_date(writer: SerializationWriter, invoice_month_to_date: Partial<Invoice_month_to_date> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!invoice_month_to_date || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", invoice_month_to_date.amount);
+    writer.writeStringValue("billing_period", invoice_month_to_date.billingPeriod);
+    writer.writeObjectValue<Product_usage_charges>("credits", invoice_month_to_date.credits, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("credits_and_adjustments", invoice_month_to_date.creditsAndAdjustments, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("discounts", invoice_month_to_date.discounts, serializeProduct_usage_charges);
+    writer.writeStringValue("due_date", invoice_month_to_date.dueDate);
+    writer.writeDateValue("invoice_generated_at", invoice_month_to_date.invoiceGeneratedAt);
+    writer.writeStringValue("invoice_uuid", invoice_month_to_date.invoiceUuid);
+    writer.writeStringValue("issue_date", invoice_month_to_date.issueDate);
+    writer.writeObjectValue<Product_usage_charges>("overages", invoice_month_to_date.overages, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("product_charges", invoice_month_to_date.productCharges, serializeProduct_usage_charges);
+    writer.writeObjectValue<Product_usage_charges>("taxes", invoice_month_to_date.taxes, serializeProduct_usage_charges);
+    writer.writeStringValue("usage_total", invoice_month_to_date.usageTotal);
+    writer.writeObjectValue<Billing_address>("user_billing_address", invoice_month_to_date.userBillingAddress, serializeBilling_address);
+    writer.writeStringValue("user_company", invoice_month_to_date.userCompany);
+    writer.writeStringValue("user_email", invoice_month_to_date.userEmail);
+    writer.writeStringValue("user_name", invoice_month_to_date.userName);
+    writer.writeAdditionalData(invoice_month_to_date.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param Invoice_preview The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -83112,6 +83739,55 @@ export function serializePatch_session_response(writer: SerializationWriter, pat
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method(writer: SerializationWriter, payment_method: Partial<Payment_method> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Payment_method_address>("address", payment_method.address, serializePayment_method_address);
+    writer.writeStringValue("currency", payment_method.currency);
+    writer.writeStringValue("description", payment_method.description);
+    writer.writeObjectValue<Payment_method_details>("details", payment_method.details, serializePayment_method_details);
+    writer.writeStringValue("expiration_date", payment_method.expirationDate);
+    writer.writeStringValue("id", payment_method.id);
+    writer.writeBooleanValue("is_default", payment_method.isDefault);
+    writer.writeCollectionOfPrimitiveValues<string>("supported_currencies", payment_method.supportedCurrencies);
+    writer.writeStringValue("type", payment_method.type);
+    writer.writeAdditionalData(payment_method.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method_address The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method_address(writer: SerializationWriter, payment_method_address: Partial<Payment_method_address> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method_address || isSerializingDerivedType) { return; }
+    writer.writeStringValue("address_line_1", payment_method_address.addressLine1);
+    writer.writeStringValue("address_line_2", payment_method_address.addressLine2);
+    writer.writeStringValue("city", payment_method_address.city);
+    writer.writeStringValue("country", payment_method_address.country);
+    writer.writeStringValue("name", payment_method_address.name);
+    writer.writeStringValue("postal_code", payment_method_address.postalCode);
+    writer.writeStringValue("region", payment_method_address.region);
+    writer.writeAdditionalData(payment_method_address.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Payment_method_details The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePayment_method_details(writer: SerializationWriter, payment_method_details: Partial<Payment_method_details> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!payment_method_details || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(payment_method_details.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Pending_deployment_spec The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -83324,64 +84000,6 @@ export function serializePostgres_advanced_config_pgaudit(writer: SerializationW
     if(postgres_advanced_config_pgaudit.log)
     writer.writeCollectionOfEnumValues<Postgres_advanced_config_pgaudit_log>("log", postgres_advanced_config_pgaudit.log);
     writer.writeAdditionalData(postgres_advanced_config_pgaudit.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_config The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_config(writer: SerializationWriter, prepayment_config: Partial<Prepayment_config> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_config || isSerializingDerivedType) { return; }
-    writer.writeDateValue("created_at", prepayment_config.createdAt);
-    writer.writeBooleanValue("is_auto_prepay_enabled", prepayment_config.isAutoPrepayEnabled);
-    writer.writeStringValue("prepay_amount", prepayment_config.prepayAmount);
-    writer.writeStringValue("prepay_threshold", prepayment_config.prepayThreshold);
-    writer.writeStringValue("spend_limit", prepayment_config.spendLimit);
-    writer.writeDateValue("updated_at", prepayment_config.updatedAt);
-    writer.writeAdditionalData(prepayment_config.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_config_response The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_config_response(writer: SerializationWriter, prepayment_config_response: Partial<Prepayment_config_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_config_response || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Prepayment_config>("config", prepayment_config_response.config, serializePrepayment_config);
-    writer.writeObjectValue<Prepayment_status>("status", prepayment_config_response.status, serializePrepayment_status);
-    writer.writeAdditionalData(prepayment_config_response.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_status The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_status(writer: SerializationWriter, prepayment_status: Partial<Prepayment_status> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_status || isSerializingDerivedType) { return; }
-    writer.writeStringValue("balance", prepayment_status.balance);
-    writer.writeBooleanValue("blocked", prepayment_status.blocked);
-    writer.writeBooleanValue("eligible", prepayment_status.eligible);
-    writer.writeBooleanValue("is_auto_prepay_enabled", prepayment_status.isAutoPrepayEnabled);
-    writer.writeStringValue("month_to_date_balance", prepayment_status.monthToDateBalance);
-    writer.writeAdditionalData(prepayment_status.additionalData);
-}
-/**
- * Serializes information the current object
- * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
- * @param Prepayment_status_response The instance to serialize from.
- * @param writer Serialization writer to use to serialize this model
- */
-// @ts-ignore
-export function serializePrepayment_status_response(writer: SerializationWriter, prepayment_status_response: Partial<Prepayment_status_response> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
-    if (!prepayment_status_response || isSerializingDerivedType) { return; }
-    writer.writeObjectValue<Prepayment_status>("status", prepayment_status_response.status, serializePrepayment_status);
-    writer.writeAdditionalData(prepayment_status_response.additionalData);
 }
 /**
  * Serializes information the current object
@@ -86668,6 +87286,66 @@ export function serializeSpeech_response(writer: SerializationWriter, speech_res
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert(writer: SerializationWriter, spend_alert: Partial<Spend_alert> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert || isSerializingDerivedType) { return; }
+    writer.writeDateValue("created_at", spend_alert.createdAt);
+    writer.writeStringValue("id", spend_alert.id);
+    writer.writeCollectionOfPrimitiveValues<number>("milestones_percentages", spend_alert.milestonesPercentages);
+    writer.writeStringValue("name", spend_alert.name);
+    writer.writeBooleanValue("pause_requests_enabled", spend_alert.pauseRequestsEnabled);
+    writer.writeObjectValue<Spend_alert_scope>("scope", spend_alert.scope, serializeSpend_alert_scope);
+    writer.writeStringValue("threshold_amount", spend_alert.thresholdAmount);
+    writer.writeDateValue("updated_at", spend_alert.updatedAt);
+    writer.writeAdditionalData(spend_alert.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_request The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_request(writer: SerializationWriter, spend_alert_request: Partial<Spend_alert_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_request || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfPrimitiveValues<number>("milestones_percentages", spend_alert_request.milestonesPercentages);
+    writer.writeStringValue("name", spend_alert_request.name);
+    writer.writeObjectValue<Spend_alert_request_scope>("scope", spend_alert_request.scope, serializeSpend_alert_request_scope);
+    writer.writeStringValue("threshold_amount", spend_alert_request.thresholdAmount);
+    writer.writeAdditionalData(spend_alert_request.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_request_scope The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_request_scope(writer: SerializationWriter, spend_alert_request_scope: Partial<Spend_alert_request_scope> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_request_scope || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<Spend_alert_request_scope_type>("type", spend_alert_request_scope.type);
+    writer.writeAdditionalData(spend_alert_request_scope.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Spend_alert_scope The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSpend_alert_scope(writer: SerializationWriter, spend_alert_scope: Partial<Spend_alert_scope> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!spend_alert_scope || isSerializingDerivedType) { return; }
+    writer.writeStringValue("model_access_key_name", spend_alert_scope.modelAccessKeyName);
+    writer.writeStringValue("model_access_key_uuid", spend_alert_scope.modelAccessKeyUuid);
+    writer.writeEnumValue<Spend_alert_scope_type>("type", spend_alert_scope.type);
+    writer.writeAdditionalData(spend_alert_scope.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sql_mode The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -87896,6 +88574,19 @@ export function serializeTraces_trace_summary(writer: SerializationWriter, trace
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Trial_credit The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeTrial_credit(writer: SerializationWriter, trial_credit: Partial<Trial_credit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!trial_credit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("balance", trial_credit.balance);
+    writer.writeDateValue("expires_at", trial_credit.expiresAt);
+    writer.writeAdditionalData(trial_credit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Trigger The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -89074,6 +89765,84 @@ export function serializeVpc_subnet_update(writer: SerializationWriter, vpc_subn
     if (!vpc_subnet_update || isSerializingDerivedType) { return; }
     writer.writeStringValue("name", vpc_subnet_update.name);
     writer.writeAdditionalData(vpc_subnet_update.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet(writer: SerializationWriter, wallet: Partial<Wallet> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Wallet_auto_reload>("auto_reload", wallet.autoReload, serializeWallet_auto_reload);
+    writer.writeStringValue("balance", wallet.balance);
+    if(wallet.blockedProducts)
+    writer.writeCollectionOfEnumValues<Wallet_blocked_products>("blocked_products", wallet.blockedProducts);
+    writer.writeCollectionOfPrimitiveValues<string>("supported_deposit_amounts", wallet.supportedDepositAmounts);
+    writer.writeEnumValue<Wallet_type>("type", wallet.type);
+    writer.writeAdditionalData(wallet.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_auto_reload The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_auto_reload(writer: SerializationWriter, wallet_auto_reload: Partial<Wallet_auto_reload> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_auto_reload || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_auto_reload.amount);
+    writer.writeBooleanValue("enabled", wallet_auto_reload.enabled);
+    writer.writeStringValue("threshold", wallet_auto_reload.threshold);
+    writer.writeAdditionalData(wallet_auto_reload.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_deposit The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_deposit(writer: SerializationWriter, wallet_deposit: Partial<Wallet_deposit> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_deposit || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_deposit.amount);
+    writer.writeDateValue("completed_at", wallet_deposit.completedAt);
+    writer.writeDateValue("created_at", wallet_deposit.createdAt);
+    writer.writeStringValue("id", wallet_deposit.id);
+    writer.writeEnumValue<Wallet_deposit_source>("source", wallet_deposit.source);
+    writer.writeEnumValue<Wallet_deposit_status>("status", wallet_deposit.status);
+    writer.writeStringValue("tax_amount", wallet_deposit.taxAmount);
+    writer.writeStringValue("total_amount", wallet_deposit.totalAmount);
+    writer.writeAdditionalData(wallet_deposit.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallet_deposit_preview The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallet_deposit_preview(writer: SerializationWriter, wallet_deposit_preview: Partial<Wallet_deposit_preview> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallet_deposit_preview || isSerializingDerivedType) { return; }
+    writer.writeStringValue("amount", wallet_deposit_preview.amount);
+    writer.writeStringValue("tax_amount", wallet_deposit_preview.taxAmount);
+    writer.writeStringValue("total_amount", wallet_deposit_preview.totalAmount);
+    writer.writeAdditionalData(wallet_deposit_preview.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Wallets The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeWallets(writer: SerializationWriter, wallets: Partial<Wallets> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!wallets || isSerializingDerivedType) { return; }
+    writer.writeStringValue("account_prepaid_balance", wallets.accountPrepaidBalance);
+    writer.writeObjectValue<Trial_credit>("trial_credit", wallets.trialCredit, serializeTrial_credit);
+    writer.writeCollectionOfObjectValues<Wallet>("wallets", wallets.wallets, serializeWallet);
+    writer.writeAdditionalData(wallets.additionalData);
 }
 /**
  * Serializes information the current object
@@ -90610,6 +91379,86 @@ export interface Speech_response extends AdditionalDataHolder, Parsable {
      */
     data?: Speech_audio_item[] | null;
 }
+export interface Spend_alert extends AdditionalDataHolder, Parsable {
+    /**
+     * When the spend alert was created.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the spend alert, as a string.
+     */
+    id?: string | null;
+    /**
+     * Percentages of `threshold_amount` that send a notification, sorted in ascending order.
+     */
+    milestonesPercentages?: number[] | null;
+    /**
+     * The name of the spend alert.
+     */
+    name?: string | null;
+    /**
+     * Whether requests made with the model access key are paused when spend reaches the threshold. Only applies to `model_access_key` alerts. Omitted when `false`.
+     */
+    pauseRequestsEnabled?: boolean | null;
+    /**
+     * What spend the alert covers.
+     */
+    scope?: Spend_alert_scope | null;
+    /**
+     * Spend amount the milestones are measured against, in USD.
+     */
+    thresholdAmount?: string | null;
+    /**
+     * When the spend alert was last updated.
+     */
+    updatedAt?: Date | null;
+}
+export interface Spend_alert_request extends AdditionalDataHolder, Parsable {
+    /**
+     * Percentages of `threshold_amount` that send a notification. Between 1 and 10 unique values, each from 1 to 100.
+     */
+    milestonesPercentages?: number[] | null;
+    /**
+     * The name of the spend alert, up to 255 characters.
+     */
+    name?: string | null;
+    /**
+     * What spend the alert covers. Optional; defaults to `{"type": "account"}` when omitted. Only `account` is supported.
+     */
+    scope?: Spend_alert_request_scope | null;
+    /**
+     * Spend amount the milestones are measured against, in USD. Must be more than `0`, with at most 2 decimal places.
+     */
+    thresholdAmount?: string | null;
+}
+/**
+ * What spend the alert covers. Optional; defaults to `{"type": "account"}` when omitted. Only `account` is supported.
+ */
+export interface Spend_alert_request_scope extends AdditionalDataHolder, Parsable {
+    /**
+     * The type property
+     */
+    type?: Spend_alert_request_scope_type | null;
+}
+export type Spend_alert_request_scope_type = (typeof Spend_alert_request_scope_typeObject)[keyof typeof Spend_alert_request_scope_typeObject];
+/**
+ * What spend the alert covers.
+ */
+export interface Spend_alert_scope extends AdditionalDataHolder, Parsable {
+    /**
+     * Name of the model access key. Read-only, and only present when `type` is `model_access_key`.
+     */
+    modelAccessKeyName?: string | null;
+    /**
+     * UUID of the model access key. Only present when `type` is `model_access_key`.
+     */
+    modelAccessKeyUuid?: string | null;
+    /**
+     * `account` covers all spend on the account: one team, or the whole organization when the token belongs to an organization owner. `model_access_key` covers one model access key. It's returned for alerts created in the control panel and can't be created or updated through the API yet.
+     */
+    type?: Spend_alert_scope_type | null;
+}
+export type Spend_alert_scope_type = (typeof Spend_alert_scope_typeObject)[keyof typeof Spend_alert_scope_typeObject];
 export interface Sql_mode extends AdditionalDataHolder, Parsable {
     /**
      * A string specifying the configured SQL modes for the MySQL cluster.
@@ -92132,6 +92981,19 @@ export interface Traces_trace_summary extends AdditionalDataHolder, Parsable {
 }
 export type Traces_trace_summary_status = (typeof Traces_trace_summary_statusObject)[keyof typeof Traces_trace_summary_statusObject];
 /**
+ * Trial and promotional credit on the account.
+ */
+export interface Trial_credit extends AdditionalDataHolder, Parsable {
+    /**
+     * Spendable trial and promotional credit, in USD.
+     */
+    balance?: string | null;
+    /**
+     * When the earliest active trial or promotional credit expires. Omitted when there is no active credit.
+     */
+    expiresAt?: Date | null;
+}
+/**
  * A single automation bound to exactly one agent/session (agent == session in v1). The nested block present depends on `kind` (webhook xor cron) and `session_mode` (fresh => session_template; reuse => bound_session_id). `agent_kind` is read-only and derived; the webhook secret, the output email address / Slack webhook URL, and any env values inside session_template are write-only and never returned.
  */
 export interface Trigger extends AdditionalDataHolder, Parsable {
@@ -93645,6 +94507,117 @@ export interface Vpc_subnet_update extends AdditionalDataHolder, Parsable {
      * The new human-readable name of the VPC subnet.
      */
     name?: string | null;
+}
+/**
+ * A product wallet that holds prepaid credit for specific products.
+ */
+export interface Wallet extends AdditionalDataHolder, Parsable {
+    /**
+     * Automatic reload settings for a wallet.
+     */
+    autoReload?: Wallet_auto_reload | null;
+    /**
+     * Spendable balance in the wallet, in USD.
+     */
+    balance?: string | null;
+    /**
+     * Products currently blocked because the wallet ran out of credit. Empty or omitted when nothing is blocked.
+     */
+    blockedProducts?: Wallet_blocked_products[] | null;
+    /**
+     * Active deposit and automatic reload pack amounts supported for this wallet, in decimal USD.
+     */
+    supportedDepositAmounts?: string[] | null;
+    /**
+     * The wallet type.
+     */
+    type?: Wallet_type | null;
+}
+/**
+ * Automatic reload settings for a wallet.
+ */
+export interface Wallet_auto_reload extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount deposited when automatic reload triggers, in decimal USD. Matches one of the wallet's `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`.
+     */
+    amount?: string | null;
+    /**
+     * Whether automatic reload is turned on.
+     */
+    enabled?: boolean | null;
+    /**
+     * Wallet balance, in USD, at or below which automatic reload triggers.
+     */
+    threshold?: string | null;
+}
+export type Wallet_blocked_products = (typeof Wallet_blocked_productsObject)[keyof typeof Wallet_blocked_productsObject];
+/**
+ * A deposit into a wallet, made manually or by automatic reload.
+ */
+export interface Wallet_deposit extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount added to the wallet, in USD.
+     */
+    amount?: string | null;
+    /**
+     * When the deposit completed. Omitted until it completes.
+     */
+    completedAt?: Date | null;
+    /**
+     * When the deposit was created.
+     */
+    createdAt?: Date | null;
+    /**
+     * The ID of the deposit.
+     */
+    id?: string | null;
+    /**
+     * Whether the deposit was made manually or by automatic reload.
+     */
+    source?: Wallet_deposit_source | null;
+    /**
+     * The deposit status. `settling` means the payment, such as a bank transfer, hasn't cleared yet.
+     */
+    status?: Wallet_deposit_status | null;
+    /**
+     * Tax charged with the deposit, in USD. `0.00` when the deposit is taxed on the monthly invoice instead.
+     */
+    taxAmount?: string | null;
+    /**
+     * Total charged to the payment method, in USD.
+     */
+    totalAmount?: string | null;
+}
+export interface Wallet_deposit_preview extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount that would be added to the wallet, in USD.
+     */
+    amount?: string | null;
+    /**
+     * Tax that would be charged with the deposit, in USD. `0.00` when the deposit is taxed on the monthly invoice instead.
+     */
+    taxAmount?: string | null;
+    /**
+     * Total the default payment method would be charged, in USD. This is `amount` plus `tax_amount`.
+     */
+    totalAmount?: string | null;
+}
+export type Wallet_deposit_source = (typeof Wallet_deposit_sourceObject)[keyof typeof Wallet_deposit_sourceObject];
+export type Wallet_deposit_status = (typeof Wallet_deposit_statusObject)[keyof typeof Wallet_deposit_statusObject];
+export type Wallet_type = (typeof Wallet_typeObject)[keyof typeof Wallet_typeObject];
+export interface Wallets extends AdditionalDataHolder, Parsable {
+    /**
+     * Account-level prepaid balance left after month-to-date usage, in USD.
+     */
+    accountPrepaidBalance?: string | null;
+    /**
+     * Trial and promotional credit on the account.
+     */
+    trialCredit?: Trial_credit | null;
+    /**
+     * The account's product wallets.
+     */
+    wallets?: Wallet[] | null;
 }
 export interface Webhook_accepted_response extends AdditionalDataHolder, Parsable {
     /**
@@ -95300,6 +96273,13 @@ export const Batch_statusObject = {
     Cancelled: "cancelled",
 } as const;
 /**
+ * `final` once the period is invoiced. `estimated` while usage can still change.
+ */
+export const Billing_cost_period_statusObject = {
+    Final: "final",
+    Estimated: "estimated",
+} as const;
+/**
  * Type of billing history entry.
  */
 export const Billing_history_typeObject = {
@@ -95313,6 +96293,15 @@ export const Billing_history_typeObject = {
     Payment: "Payment",
     Refund: "Refund",
     Reversal: "Reversal",
+} as const;
+/**
+ * The account's billing standing.
+ */
+export const Billing_standing_statusObject = {
+    Good_standing: "good_standing",
+    Past_due: "past_due",
+    Restricted: "restricted",
+    Suspended: "suspended",
 } as const;
 /**
  * auto uses a sufficiently recent cached result or calls the provider and can store a successful result. bypass skips lookup and storage without clearing or refreshing existing entries.
@@ -97479,6 +98468,16 @@ export const Spans_order_by_directionObject = {
     Asc: "asc",
     Desc: "desc",
 } as const;
+export const Spend_alert_request_scope_typeObject = {
+    Account: "account",
+} as const;
+/**
+ * `account` covers all spend on the account: one team, or the whole organization when the token belongs to an organization owner. `model_access_key` covers one model access key. It's returned for alerts created in the control panel and can't be created or updated through the API yet.
+ */
+export const Spend_alert_scope_typeObject = {
+    Account: "account",
+    Model_access_key: "model_access_key",
+} as const;
 /**
  * success when a credential already exists. requires_authorization when the user must finish the interactive step at connect_url.
  */
@@ -97852,6 +98851,31 @@ export const Vpc_subnet_typeObject = {
     REGULAR: "REGULAR",
     MANAGED: "MANAGED",
     OVERLAY: "OVERLAY",
+} as const;
+export const Wallet_blocked_productsObject = {
+    Inference: "inference",
+    Agents: "agents",
+} as const;
+/**
+ * Whether the deposit was made manually or by automatic reload.
+ */
+export const Wallet_deposit_sourceObject = {
+    Manual: "manual",
+    Auto_reload: "auto_reload",
+} as const;
+/**
+ * The deposit status. `settling` means the payment, such as a bank transfer, hasn't cleared yet.
+ */
+export const Wallet_deposit_statusObject = {
+    Completed: "completed",
+    Settling: "settling",
+    Failed: "failed",
+} as const;
+/**
+ * The wallet type.
+ */
+export const Wallet_typeObject = {
+    Agents_and_inference: "agents_and_inference",
 } as const;
 /**
  * Signature-verification scheme applied to a delivery. Omitted on create defaults to custom.
