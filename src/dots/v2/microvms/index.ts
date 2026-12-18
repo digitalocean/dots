@@ -8,6 +8,10 @@ import { CheckpointsRequestBuilderNavigationMetadata, CheckpointsRequestBuilderR
 // @ts-ignore
 import { type WithMicrovm_ItemRequestBuilder, WithMicrovm_ItemRequestBuilderNavigationMetadata, WithMicrovm_ItemRequestBuilderRequestsMetadata } from './item/index.js';
 // @ts-ignore
+import { Microvm_image_categoriesRequestBuilderRequestsMetadata, type Microvm_image_categoriesRequestBuilder } from './microvm_image_categories/index.js';
+// @ts-ignore
+import { Microvm_imagesRequestBuilderNavigationMetadata, Microvm_imagesRequestBuilderRequestsMetadata, type Microvm_imagesRequestBuilder } from './microvm_images/index.js';
+// @ts-ignore
 import { OptionsRequestBuilderRequestsMetadata, type OptionsRequestBuilder } from './options/index.js';
 // @ts-ignore
 import { type AdditionalDataHolder, type BaseRequestBuilder, type Guid, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
@@ -82,6 +86,14 @@ export interface MicrovmsRequestBuilder extends BaseRequestBuilder<MicrovmsReque
      * The checkpoints property
      */
     get checkpoints(): CheckpointsRequestBuilder;
+    /**
+     * The microvm_image_categories property
+     */
+    get microvm_image_categories(): Microvm_image_categoriesRequestBuilder;
+    /**
+     * The microvm_images property
+     */
+    get microvm_images(): Microvm_imagesRequestBuilder;
     /**
      * The optionsPath property
      */
@@ -203,6 +215,13 @@ export const MicrovmsRequestBuilderNavigationMetadata: Record<Exclude<keyof Micr
     checkpoints: {
         requestsMetadata: CheckpointsRequestBuilderRequestsMetadata,
         navigationMetadata: CheckpointsRequestBuilderNavigationMetadata,
+    },
+    microvm_images: {
+        requestsMetadata: Microvm_imagesRequestBuilderRequestsMetadata,
+        navigationMetadata: Microvm_imagesRequestBuilderNavigationMetadata,
+    },
+    microvm_image_categories: {
+        requestsMetadata: Microvm_image_categoriesRequestBuilderRequestsMetadata,
     },
     optionsPath: {
         requestsMetadata: OptionsRequestBuilderRequestsMetadata,
