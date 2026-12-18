@@ -6,6 +6,8 @@ import { createAccountFromDiscriminatorValue, createErrorEscapedFromDiscriminato
 // @ts-ignore
 import { KeysRequestBuilderNavigationMetadata, KeysRequestBuilderRequestsMetadata, type KeysRequestBuilder } from './keys/index.js';
 // @ts-ignore
+import { Resource_limitsRequestBuilderRequestsMetadata, type Resource_limitsRequestBuilder } from './resource_limits/index.js';
+// @ts-ignore
 import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
 
 export interface AccountGetResponse extends AdditionalDataHolder, Parsable {
@@ -22,6 +24,10 @@ export interface AccountRequestBuilder extends BaseRequestBuilder<AccountRequest
      * The keys property
      */
     get keys(): KeysRequestBuilder;
+    /**
+     * The resource_limits property
+     */
+    get resource_limits(): Resource_limitsRequestBuilder;
     /**
      * To show information about the current user account, send a GET request to `/v2/account`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -82,6 +88,9 @@ export const AccountRequestBuilderNavigationMetadata: Record<Exclude<keyof Accou
     keys: {
         requestsMetadata: KeysRequestBuilderRequestsMetadata,
         navigationMetadata: KeysRequestBuilderNavigationMetadata,
+    },
+    resource_limits: {
+        requestsMetadata: Resource_limitsRequestBuilderRequestsMetadata,
     },
 };
 /**
