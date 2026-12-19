@@ -23,7 +23,7 @@ export interface ConnectionsItemRequestBuilder extends BaseRequestBuilder<Connec
      */
     get reconnect(): ReconnectRequestBuilder;
     /**
-     * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+     * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Delete_connection_response>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -59,7 +59,7 @@ export interface ConnectionsItemRequestBuilder extends BaseRequestBuilder<Connec
      */
      patch(body: Connection_update, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Update_connection_response | undefined>;
     /**
-     * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+     * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
@@ -79,7 +79,7 @@ export interface ConnectionsItemRequestBuilder extends BaseRequestBuilder<Connec
      toPatchRequestInformation(body: Connection_update, requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
 }
 /**
- * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+ * Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
  */
 export interface ConnectionsItemRequestBuilderDeleteQueryParameters {
     /**
