@@ -19,12 +19,12 @@ import { Commands } from "./commands.js";
 import { createExec, type ExecCallable } from "./exec.js";
 import { Files } from "./files.js";
 import { connect, rejectUnknownOptions, type ClientOptions, type Connection } from "./config.js";
-import { call, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
+import { call, ConflictError, NotFoundError, required, SandboxError, SandboxTimeoutError } from "./errors.js";
 import { checkIngressPorts, expose, type ExposeOptions, type PreviewUrl } from "./ingress.js";
 import { getMetrics, type GetMetricsOptions, type Metric } from "./metrics.js";
 import { attachShell, type ShellOptions } from "./shell.js";
 import { createSnapshot, type Snapshot, type SnapshotCreateOptions } from "./snapshots.js";
-import { toInfo, type SandboxInfo, type SandboxState } from "./types.js";
+import { nameAndLabels, toInfo, type SandboxInfo, type SandboxState } from "./types.js";
 
 /** The private `Sandbox` constructor, for the paginator in this module. */
 type SandboxConstructor = new (conn: Connection, info: SandboxInfo) => Sandbox;
@@ -69,6 +69,18 @@ export interface SandboxCreateOptions extends ClientOptions {
      * them. Fixed for the life of the sandbox. The `openhands` template publishes none.
      */
     ingressPorts?: number[];
+    /**
+     * A name for the sandbox, unique in your team among live (creating, running or paused) sandboxes, compared
+     * case-insensitively. 1 to 64 letters, digits, `-`, `.` or `_`, starting and ending with a letter or digit, and
+     * not in UUID form. A taken name throws a {@link ConflictError} whose `sandboxId` is the sandbox that holds it.
+     */
+    name?: string;
+    /**
+     * Key-value labels, at most 50. Keys are 1 to 63 letters, digits, `-`, `.` or `_`, starting and ending with a
+     * letter or digit; values are at most 255 characters with no control characters. Filter on them with
+     * `Sandbox.list({ labels })`.
+     */
+    labels?: Record<string, string>;
 }
 
 /** One Spaces or S3 FUSE mount. */
@@ -110,8 +122,15 @@ export interface SandboxNetwork {
 }
 
 export interface SandboxListOptions extends ClientOptions {
+    // TODO(MSANDBOX-934): the ticket's examples filter on `state=running`; the API takes the enum value today.
     /** Return only sandboxes in this state. */
     state?: SandboxState;
+    /** Return only the sandbox with this name (case-insensitive). */
+    name?: string;
+    /** Return only sandboxes that carry every one of these labels (exact, case-sensitive). */
+    labels?: Record<string, string>;
+    /** Return only sandboxes created from this template. */
+    template?: string;
     /** Page size. */
     limit?: number;
     /** Resume after the `nextToken` of an earlier page. */
@@ -125,8 +144,17 @@ export interface WaitOptions {
     pollIntervalMs?: number;
 }
 
-const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts"];
-const LIST_KEYS = ["state", "limit", "nextToken"];
+/**
+ * How long `Sandbox.getOrCreate` waits for a sandbox that holds the name to leave `CREATING`, and how often it
+ * checks. The timeout matches the default of {@link Sandbox.waitUntilRunning}.
+ */
+export const getOrCreateWait = { timeoutMs: 120_000, pollIntervalMs: 1_000 };
+
+/** Create attempts `Sandbox.getOrCreate` makes when the sandbox that holds the name keeps disappearing. */
+const GET_OR_CREATE_ATTEMPTS = 3;
+
+const CREATE_KEYS = ["template", "size", "allowInternetAccess", "envVars", "restoreFromSnapshotId", "network", "mounts", "workspaceId", "ingressPorts", "name", "labels"];
+const LIST_KEYS = ["state", "name", "labels", "template", "limit", "nextToken"];
 const GET_METRICS_KEYS = ["start", "end", "step"];
 
 export class Sandbox {
@@ -141,6 +169,12 @@ export class Sandbox {
 
     /** Run processes with their output streamed on the same request, optionally with stdin or a PTY. */
     readonly exec: ExecCallable;
+
+    /**
+     * Set by {@link Sandbox.getOrCreate} only: `true` when that call created the sandbox, `false` when it returned
+     * the one that already held the name.
+     */
+    created?: boolean;
 
     private readonly client: DigitalOceanClient;
     private readonly conn: Connection;
@@ -162,6 +196,12 @@ export class Sandbox {
     }
     get template(): string {
         return this.info.template;
+    }
+    get name(): string | undefined {
+        return this.info.name;
+    }
+    get labels(): Record<string, string> {
+        return this.info.labels;
     }
 
     /** Creates a sandbox. Resolves once it is running. */
@@ -199,6 +239,14 @@ export class Sandbox {
         }
         const ingressPorts = opts.ingressPorts;
         if (ingressPorts?.length) checkIngressPorts(ingressPorts);
+        const name = opts.name;
+        if (name !== undefined) checkName(name, "Sandbox.create");
+        const labels = opts.labels;
+        if (labels !== undefined) checkLabels(labels);
+        // The generated request model has no `name` or `labels` yet: Kiota writes `additionalData` as-is.
+        const extra: Record<string, unknown> = {};
+        if (name !== undefined) extra.name = name;
+        if (labels && Object.keys(labels).length) extra.labels = { ...labels };
         const conn = connect(opts);
         const res = await call(() =>
             conn.client.v2.sandboxes.post({
@@ -211,20 +259,73 @@ export class Sandbox {
                 network: net ? { ...net } : undefined,
                 workspaceId,
                 ingressPorts: ingressPorts?.length ? [...ingressPorts] : undefined,
+                additionalData: Object.keys(extra).length ? extra : undefined,
             }),
         );
         return new Sandbox(conn, toInfo(res?.sandbox));
     }
 
-    /** Fetches a sandbox by id. */
-    static async get(sandboxId: string, opts: ClientOptions = {}): Promise<Sandbox> {
+    /**
+     * Returns the live sandbox with this `name`, creating it if none holds the name. Takes the same options as
+     * {@link Sandbox.create}, and `name` is required. The name wins over the other options: a sandbox that already
+     * holds it is returned even if its template, size or labels differ. Check `created` to tell the two apart.
+     *
+     * When another caller is still creating the sandbox, this waits until it is running or paused (never returning
+     * one that is still `CREATING`). If that sandbox fails or is deleted first, the create is tried again, at most
+     * three times in all.
+     */
+    static async getOrCreate(opts: SandboxCreateOptions): Promise<Sandbox> {
+        rejectUnknownOptions(opts, CREATE_KEYS, "Sandbox.getOrCreate");
+        if (opts.name === undefined) throw new SandboxError("Sandbox.getOrCreate: `name` is required");
+        checkName(opts.name, "Sandbox.getOrCreate");
+        let conflict: ConflictError | undefined;
+        for (let attempt = 1; attempt <= GET_OR_CREATE_ATTEMPTS; attempt++) {
+            let holder: string;
+            try {
+                const sandbox = await Sandbox.create(opts);
+                sandbox.created = true;
+                return sandbox;
+            } catch (err) {
+                if (!(err instanceof ConflictError) || !err.sandboxId) throw err;
+                conflict = err;
+                holder = err.sandboxId;
+            }
+            const existing = await waitForHolder(connect(opts), holder);
+            if (existing) {
+                existing.created = false;
+                return existing;
+            }
+        }
+        const err = new ConflictError(
+            `Sandbox.getOrCreate: the sandbox named ${opts.name} disappeared before it was running, ${GET_OR_CREATE_ATTEMPTS} times`,
+            conflict?.status,
+            conflict?.code,
+            conflict?.requestId,
+        );
+        err.sandboxId = conflict?.sandboxId;
+        throw err;
+    }
+
+    /**
+     * Fetches a sandbox by id or by name. A UUID is read as an id; anything else is looked up as a name
+     * (case-insensitive) and throws {@link NotFoundError} when no sandbox has it.
+     */
+    static async get(nameOrId: string, opts: ClientOptions = {}): Promise<Sandbox> {
         const conn = connect(opts);
-        return new Sandbox(conn, await fetchInfo(conn.client, sandboxId));
+        if (UUID.test(nameOrId ?? "")) return new Sandbox(conn, await fetchInfo(conn.client, nameOrId));
+        if (!nameOrId?.trim()) throw new SandboxError("`nameOrId` is required");
+        const found = await new SandboxPaginator(conn, { name: nameOrId }).nextItems();
+        if (found.length === 1) return found[0];
+        if (!found.length) throw new NotFoundError(`no sandbox is named ${nameOrId}`, 404, "not_found");
+        throw new SandboxError(
+            `more than one sandbox is named ${nameOrId}: ${found.map((s) => s.sandboxId).join(", ")}; get one by id`,
+        );
     }
 
     /** Fetches a sandbox by id and resumes it if it is paused. */
     static async connect(sandboxId: string, opts: ClientOptions = {}): Promise<Sandbox> {
-        const sandbox = await Sandbox.get(sandboxId, opts);
+        const conn = connect(opts);
+        const sandbox = new Sandbox(conn, await fetchInfo(conn.client, sandboxId));
         if (sandbox.state === "SANDBOX_STATE_PAUSED") await sandbox.resume();
         return sandbox;
     }
@@ -235,6 +336,9 @@ export class Sandbox {
      */
     static list(opts: SandboxListOptions = {}): SandboxPaginator {
         rejectUnknownOptions(opts, LIST_KEYS, "Sandbox.list");
+        for (const key of Object.keys(opts.labels ?? {})) {
+            if (!key || key.includes(":")) throw new SandboxError(`Sandbox.list: label key ${JSON.stringify(key)} must be non-empty and have no ":"`);
+        }
         return new SandboxPaginator(connect(opts), opts);
     }
 
@@ -327,6 +431,7 @@ export class Sandbox {
                     sandboxId: s.sandboxId,
                     template: this.info.template,
                     state: (s.state as SandboxState) ?? "SANDBOX_STATE_UNSPECIFIED",
+                    ...nameAndLabels(s),
                     sizeSlug: s.sizeSlug ?? undefined,
                     createdAt: s.createdAt ?? undefined,
                     restoredFromSnapshotId: s.snapshotId ?? undefined,
@@ -413,11 +518,18 @@ export class SandboxPaginator implements AsyncIterable<Sandbox> {
 
     async nextItems(): Promise<Sandbox[]> {
         if (!this.hasNext) throw new SandboxError("no more sandboxes to list");
-        const res = await call(() =>
-            this.conn.client.v2.sandboxes.get({
-                queryParameters: { pageSize: this.opts.limit, pageToken: this.token, state: this.opts.state },
-            }),
-        );
+        // The page token does not carry the filters, so every page sends them again. The generated URL template
+        // has no `name`, `label` or `template` yet, so the query is built here and sent through the generated client.
+        const query = new URLSearchParams();
+        if (this.opts.limit !== undefined) query.set("page_size", String(this.opts.limit));
+        if (this.token) query.set("page_token", this.token);
+        if (this.opts.state) query.set("state", this.opts.state);
+        if (this.opts.name) query.set("name", this.opts.name);
+        if (this.opts.template) query.set("template", this.opts.template);
+        for (const [k, v] of Object.entries(this.opts.labels ?? {})) query.append("label", `${k}:${v}`);
+        const qs = query.toString();
+        const url = `${this.conn.transport.baseUrl}/v2/sandboxes${qs ? `?${qs}` : ""}`;
+        const res = await call(() => this.conn.client.v2.sandboxes.withUrl(url).get());
         this.started = true;
         this.token = res?.nextPageToken || undefined;
         return (res?.sandboxes ?? []).map((m) => new (Sandbox as unknown as SandboxConstructor)(this.conn, toInfo(m)));
@@ -445,6 +557,61 @@ async function deleteSandbox(client: DigitalOceanClient, sandboxId: string): Pro
     } catch (err) {
         if (err instanceof NotFoundError) return false;
         throw err;
+    }
+}
+
+/**
+ * Polls the sandbox that holds a name until it is running or paused. Resolves `undefined` when it is deleted or
+ * leaves `CREATING` for any other state, so the caller can try the create again.
+ */
+async function waitForHolder(conn: Connection, sandboxId: string): Promise<Sandbox | undefined> {
+    const deadline = Date.now() + getOrCreateWait.timeoutMs;
+    for (;;) {
+        let info: SandboxInfo;
+        try {
+            info = await fetchInfo(conn.client, sandboxId);
+        } catch (err) {
+            if (err instanceof NotFoundError) return undefined;
+            throw err;
+        }
+        if (info.state === "SANDBOX_STATE_RUNNING" || info.state === "SANDBOX_STATE_PAUSED") {
+            return new (Sandbox as unknown as SandboxConstructor)(conn, info);
+        }
+        if (info.state !== "SANDBOX_STATE_CREATING") return undefined;
+        if (Date.now() >= deadline) {
+            throw new SandboxTimeoutError(`sandbox ${sandboxId}, which holds the name, was not running in time (last state ${info.state})`);
+        }
+        await new Promise((r) => setTimeout(r, getOrCreateWait.pollIntervalMs));
+    }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?$/;
+const LABEL_KEY = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,61}[A-Za-z0-9])?$/;
+const CONTROL = /[\u0000-\u001f\u007f]/;
+
+function checkName(name: string, where: string): void {
+    if (!NAME.test(name) || UUID.test(name)) {
+        throw new SandboxError(
+            `${where}: \`name\` must be 1 to 64 letters, digits, "-", "." or "_", start and end with a letter or digit, and not be a UUID`,
+        );
+    }
+}
+
+// TODO(MSANDBOX-934): the reserved key prefix is `do.` in the plan and `do:` in the ticket. The server rejects
+// it; check it here once it is settled.
+function checkLabels(labels: Record<string, string>): void {
+    const entries = Object.entries(labels);
+    if (entries.length > 50) throw new SandboxError("Sandbox.create: at most 50 `labels`");
+    for (const [k, v] of entries) {
+        if (!LABEL_KEY.test(k)) {
+            throw new SandboxError(
+                `Sandbox.create: label key ${JSON.stringify(k)} must be 1 to 63 letters, digits, "-", "." or "_", starting and ending with a letter or digit`,
+            );
+        }
+        if (typeof v !== "string" || [...v].length > 255 || CONTROL.test(v)) {
+            throw new SandboxError(`Sandbox.create: the value of label ${k} must be a string of at most 255 characters with no control characters`);
+        }
     }
 }
 

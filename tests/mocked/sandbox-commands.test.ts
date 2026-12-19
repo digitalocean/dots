@@ -5,7 +5,7 @@ import { NotFoundError, Sandbox, SandboxError } from "../../src/dots/sandbox/ind
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
-const ID = "sb-1";
+const ID = "11111111-1111-4111-8111-111111111111";
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const b64 = (s: string) => Buffer.from(s).toString("base64");
 const line = (result: unknown) => JSON.stringify({ result }) + "\n";

@@ -5,7 +5,7 @@ import { EXEC_TIMEOUT_GRACE } from "../../src/dots/sandbox/exec.js";
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
-const ID = "sb-1";
+const ID = "11111111-1111-4111-8111-111111111111";
 const JSON_TYPE = { "Content-Type": "application/json" };
 const api = () => nock(API, { reqheaders: { authorization: "Bearer test-token" } });
 const b64 = (s: string) => Buffer.from(s).toString("base64");

@@ -7,11 +7,15 @@ import {
     Sandbox,
     SandboxClient,
     SandboxError,
+    SandboxTimeoutError,
 } from "../../src/dots/sandbox/index.js";
 import { gatewayRetry } from "../../src/dots/sandbox/config.js";
+import { getOrCreateWait } from "../../src/dots/sandbox/sandbox.js";
 
 const API = "https://api.digitalocean.com";
 const OPTS = { token: "test-token" };
+const ID = "11111111-1111-4111-8111-111111111111";
+const OTHER = "22222222-2222-4222-8222-222222222222";
 const raw = (id: string, state = "SANDBOX_STATE_RUNNING") => ({
     sandbox_id: id,
     template: "coding-base",
@@ -165,20 +169,20 @@ describe("Sandbox", () => {
 
     it("reads the token from DIGITALOCEAN_ACCESS_TOKEN", async () => {
         process.env.DIGITALOCEAN_ACCESS_TOKEN = "test-token";
-        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
-        await Sandbox.get("sb-1");
+        api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID) });
+        await Sandbox.get(ID);
         expect(nock.isDone()).toBe(true);
     });
 
     it("pause, resume and kill", async () => {
-        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
-        const sb = await Sandbox.get("sb-1", OPTS);
-        api().post("/v2/sandboxes/sb-1/pause").reply(200, { sandbox: raw("sb-1", "SANDBOX_STATE_PAUSED") });
+        api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID) });
+        const sb = await Sandbox.get(ID, OPTS);
+        api().post(`/v2/sandboxes/${ID}/pause`).reply(200, { sandbox: raw(ID, "SANDBOX_STATE_PAUSED") });
         expect((await sb.pause()).state).toBe("SANDBOX_STATE_PAUSED");
-        api().post("/v2/sandboxes/sb-1/resume").reply(200, { sandbox: raw("sb-1") });
+        api().post(`/v2/sandboxes/${ID}/resume`).reply(200, { sandbox: raw(ID) });
         await sb.resume();
         expect(sb.state).toBe("SANDBOX_STATE_RUNNING");
-        api().delete("/v2/sandboxes/sb-1").reply(200, {});
+        api().delete(`/v2/sandboxes/${ID}`).reply(200, {});
         expect(await sb.kill()).toBe(true);
         expect(nock.isDone()).toBe(true);
     });
@@ -207,9 +211,9 @@ describe("Sandbox", () => {
         });
 
         it("get retries a gateway HTML 502", async () => {
-            api().get("/v2/sandboxes/sb-1").reply(502, PAGE, HTML);
-            api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
-            expect((await Sandbox.get("sb-1", OPTS)).sandboxId).toBe("sb-1");
+            api().get(`/v2/sandboxes/${ID}`).reply(502, PAGE, HTML);
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID) });
+            expect((await Sandbox.get(ID, OPTS)).sandboxId).toBe(ID);
             expect(nock.isDone()).toBe(true);
         });
 
@@ -281,8 +285,8 @@ describe("Sandbox", () => {
         await expect(Sandbox.pause("sb-1", OPTS)).rejects.toBeInstanceOf(InvalidRequestError);
         api().post("/v2/sandboxes").reply(409, { id: "conflict", message: "x" });
         await expect(Sandbox.create({ ...OPTS, template: "b" })).rejects.toBeInstanceOf(ConflictError);
-        api().get("/v2/sandboxes/x").reply(401, { id: "unauthorized", message: "no" });
-        await expect(Sandbox.get("x", OPTS)).rejects.toBeInstanceOf(AuthenticationError);
+        api().get(`/v2/sandboxes/${ID}`).reply(401, { id: "unauthorized", message: "no" });
+        await expect(Sandbox.get(ID, OPTS)).rejects.toBeInstanceOf(AuthenticationError);
         expect(new NotFoundError("m")).toBeInstanceOf(SandboxError);
     });
 
@@ -293,10 +297,210 @@ describe("Sandbox", () => {
     });
 
     it("waitUntilRunning polls a creating sandbox", async () => {
-        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1", "SANDBOX_STATE_CREATING") });
-        const sb = await Sandbox.get("sb-1", OPTS);
-        api().get("/v2/sandboxes/sb-1").reply(200, { sandbox: raw("sb-1") });
+        api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID, "SANDBOX_STATE_CREATING") });
+        const sb = await Sandbox.get(ID, OPTS);
+        api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID) });
         await sb.waitUntilRunning({ pollIntervalMs: 1 });
         expect(sb.state).toBe("SANDBOX_STATE_RUNNING");
+    });
+
+    describe("names and labels", () => {
+        const LABELS = { launch: "launch-7f3a", rollout: "r-2026-12-17" };
+        const named = (id: string, state = "SANDBOX_STATE_RUNNING") => ({ ...raw(id, state), name: "launch-7f3a", labels: LABELS });
+        const taken = (holder = ID) => ({ id: "name_conflict", message: "The name is taken.", sandbox_id: holder, request_id: "req-9" });
+        const saved = { ...getOrCreateWait };
+        beforeEach(() => {
+            getOrCreateWait.pollIntervalMs = 1;
+        });
+        afterEach(() => {
+            Object.assign(getOrCreateWait, saved);
+        });
+
+        it("create sends name and labels and reads them back", async () => {
+            api()
+                .post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb", name: "launch-7f3a", labels: LABELS })
+                .reply(201, { sandbox: named(ID) });
+            const sb = await Sandbox.create({ ...OPTS, name: "launch-7f3a", labels: LABELS });
+            expect(sb.name).toBe("launch-7f3a");
+            expect(sb.labels).toEqual(LABELS);
+            expect(sb.info.labels).toEqual(LABELS);
+            expect(sb.created).toBeUndefined();
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("a sandbox with no name has empty labels", async () => {
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: raw(ID) });
+            const sb = await Sandbox.get(ID, OPTS);
+            expect(sb.name).toBeUndefined();
+            expect(sb.labels).toEqual({});
+        });
+
+        it("create checks the name and labels before sending", async () => {
+            const bad: Parameters<typeof Sandbox.create>[0][] = [
+                { name: "" },
+                { name: "-lead" },
+                { name: "trail." },
+                { name: "has space" },
+                { name: "x".repeat(65) },
+                { name: ID },
+                { labels: { "": "v" } },
+                { labels: { "a:b": "v" } },
+                { labels: { k: "x".repeat(256) } },
+                { labels: { k: "line\nbreak" } },
+                { labels: Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`k${i}`, "v"])) },
+            ];
+            for (const o of bad) await expect(Sandbox.create({ ...OPTS, ...o })).rejects.toBeInstanceOf(SandboxError);
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("a taken name is a ConflictError with the holder's sandboxId", async () => {
+            api().post("/v2/sandboxes").reply(409, taken());
+            const err = await Sandbox.create({ ...OPTS, name: "launch-7f3a" }).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(ConflictError);
+            expect((err as ConflictError).code).toBe("name_conflict");
+            expect((err as ConflictError).sandboxId).toBe(ID);
+            expect((err as ConflictError).requestId).toBe("req-9");
+
+            api().post("/v2/sandboxes").reply(409, { id: "conflict", message: "x" });
+            const other = await Sandbox.create(OPTS).catch((e: unknown) => e);
+            expect((other as ConflictError).sandboxId).toBeUndefined();
+        });
+
+        it("get reads a UUID as an id", async () => {
+            api().get(`/v2/sandboxes/${ID.toUpperCase()}`).reply(200, { sandbox: named(ID) });
+            expect((await Sandbox.get(ID.toUpperCase(), OPTS)).name).toBe("launch-7f3a");
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("get looks anything else up by name", async () => {
+            api().get("/v2/sandboxes").query({ name: "launch-7f3a" }).reply(200, { sandboxes: [named(ID)] });
+            const sb = await Sandbox.get("launch-7f3a", OPTS);
+            expect(sb.sandboxId).toBe(ID);
+            expect(sb.labels).toEqual(LABELS);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("get by a name nobody holds is a NotFoundError", async () => {
+            api().get("/v2/sandboxes").query({ name: "nope" }).reply(200, { sandboxes: [] });
+            const err = await Sandbox.get("nope", OPTS).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(NotFoundError);
+            expect((err as NotFoundError).status).toBe(404);
+        });
+
+        it("get by a name that matches several sandboxes refuses to pick one", async () => {
+            api().get("/v2/sandboxes").query({ name: "twice" }).reply(200, { sandboxes: [raw(ID), raw(OTHER)] });
+            await expect(Sandbox.get("twice", OPTS)).rejects.toThrow(/more than one/);
+        });
+
+        it("list sends repeated label=key:value and every filter on every page", async () => {
+            const filters = { state: "SANDBOX_STATE_RUNNING", name: "launch-7f3a", template: "coding-base", label: ["launch:launch-7f3a", "url:http://x:1"] };
+            api()
+                .get("/v2/sandboxes")
+                .query({ ...filters, page_size: "1" })
+                .reply(200, { sandboxes: [named(ID)], next_page_token: "t2" });
+            api()
+                .get("/v2/sandboxes")
+                .query({ ...filters, page_size: "1", page_token: "t2" })
+                .reply(200, { sandboxes: [named(OTHER)] });
+            const seen: Array<string | undefined> = [];
+            for await (const sb of Sandbox.list({
+                ...OPTS,
+                limit: 1,
+                state: "SANDBOX_STATE_RUNNING",
+                name: "launch-7f3a",
+                template: "coding-base",
+                labels: { launch: "launch-7f3a", url: "http://x:1" },
+            })) {
+                seen.push(sb.name);
+            }
+            expect(seen).toEqual(["launch-7f3a", "launch-7f3a"]);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("list rejects a label key with a colon", () => {
+            expect(() => Sandbox.list({ ...OPTS, labels: { "a:b": "c" } })).toThrow(SandboxError);
+        });
+
+        it("getOrCreate returns a new sandbox with created true", async () => {
+            api().post("/v2/sandboxes", { template: "coding-base", size_slug: "mars-2vcpu-4gb", name: "launch-7f3a", labels: LABELS }).reply(201, { sandbox: named(ID) });
+            const sb = await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a", labels: LABELS });
+            expect(sb.sandboxId).toBe(ID);
+            expect(sb.created).toBe(true);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("getOrCreate waits for the holder of a taken name and returns it with created false", async () => {
+            api().post("/v2/sandboxes").reply(409, taken());
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: named(ID, "SANDBOX_STATE_CREATING") });
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: named(ID, "SANDBOX_STATE_CREATING") });
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: named(ID) });
+            const sb = await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a", template: "other-template" });
+            expect(sb.sandboxId).toBe(ID);
+            expect(sb.state).toBe("SANDBOX_STATE_RUNNING");
+            expect(sb.template).toBe("coding-base");
+            expect(sb.created).toBe(false);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("getOrCreate returns a paused holder as it is", async () => {
+            api().post("/v2/sandboxes").reply(409, taken());
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: named(ID, "SANDBOX_STATE_PAUSED") });
+            const sb = await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" });
+            expect(sb.state).toBe("SANDBOX_STATE_PAUSED");
+            expect(sb.created).toBe(false);
+        });
+
+        it("getOrCreate creates again when the holder disappears", async () => {
+            api().post("/v2/sandboxes").reply(409, taken(OTHER));
+            api().get(`/v2/sandboxes/${OTHER}`).reply(404, { id: "not_found", message: "Sandbox not found for your team." });
+            api().post("/v2/sandboxes").reply(201, { sandbox: named(ID) });
+            const sb = await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" });
+            expect(sb.sandboxId).toBe(ID);
+            expect(sb.created).toBe(true);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("getOrCreate creates again when the holder leaves CREATING for another state", async () => {
+            api().post("/v2/sandboxes").reply(409, taken(OTHER));
+            api().get(`/v2/sandboxes/${OTHER}`).reply(200, { sandbox: raw(OTHER, "SANDBOX_STATE_UNSPECIFIED") });
+            api().post("/v2/sandboxes").reply(201, { sandbox: named(ID) });
+            expect((await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" })).created).toBe(true);
+            expect(nock.isDone()).toBe(true);
+        });
+
+        it("getOrCreate gives up after three create attempts", async () => {
+            const create = api().post("/v2/sandboxes").times(3).reply(409, taken(OTHER));
+            api().get(`/v2/sandboxes/${OTHER}`).times(3).reply(404, { id: "not_found", message: "gone" });
+            const err = await Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" }).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(ConflictError);
+            expect((err as ConflictError).sandboxId).toBe(OTHER);
+            expect((err as Error).message).toMatch(/3 times/);
+            expect(create.isDone()).toBe(true);
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("getOrCreate times out on a holder that stays CREATING", async () => {
+            getOrCreateWait.timeoutMs = 0;
+            api().post("/v2/sandboxes").reply(409, taken());
+            api().get(`/v2/sandboxes/${ID}`).reply(200, { sandbox: named(ID, "SANDBOX_STATE_CREATING") });
+            await expect(Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" })).rejects.toBeInstanceOf(SandboxTimeoutError);
+        });
+
+        it("getOrCreate passes other errors through without retrying", async () => {
+            const scope = api().post("/v2/sandboxes").reply(409, { id: "conflict", message: "x" });
+            await expect(Sandbox.getOrCreate({ ...OPTS, name: "launch-7f3a" })).rejects.toBeInstanceOf(ConflictError);
+            expect(scope.isDone()).toBe(true);
+            expect(nock.pendingMocks()).toEqual([]);
+        });
+
+        it("getOrCreate requires a valid name", async () => {
+            await expect(Sandbox.getOrCreate(OPTS)).rejects.toThrow(/`name` is required/);
+            await expect(Sandbox.getOrCreate({ ...OPTS, name: ID })).rejects.toThrow(/UUID/);
+        });
+
+        it("SandboxClient binds options for getOrCreate", async () => {
+            api().post("/v2/sandboxes").reply(201, { sandbox: named(ID) });
+            expect((await new SandboxClient(OPTS).Sandbox.getOrCreate({ name: "launch-7f3a" })).created).toBe(true);
+        });
     });
 });

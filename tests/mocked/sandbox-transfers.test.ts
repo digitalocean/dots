@@ -45,7 +45,7 @@ function make(init: Partial<FakeTransfers> = {}): FakeTransfers {
 }
 
 async function files() {
-    return (await Sandbox.get("sb-1", OPTS)).files;
+    return (await Sandbox.get(fake.sandboxId, OPTS)).files;
 }
 
 beforeEach(async () => {

@@ -256,12 +256,12 @@ await sandbox.kill();
 
 #### Finding existing sandboxes
 ```typescript
-const again = await Sandbox.get(sandboxId);       // fetch by id
+const again = await Sandbox.get(sandboxId);       // fetch by id, or by name
 const ready = await Sandbox.connect(sandboxId);   // fetch, and resume it if it is paused
 
-// list() walks every page; filter by state if you like
-for await (const sb of Sandbox.list({ state: "SANDBOX_STATE_RUNNING" })) {
-    console.log(sb.sandboxId, sb.template, sb.info.sizeSlug);
+// list() walks every page; filter by state, name, template or labels if you like
+for await (const sb of Sandbox.list({ state: "SANDBOX_STATE_RUNNING", labels: { rollout: "r-2026-12-17" } })) {
+    console.log(sb.sandboxId, sb.name, sb.labels, sb.template, sb.info.sizeSlug);
 }
 
 // or one page at a time
@@ -270,6 +270,24 @@ while (pages.hasNext) {
     for (const sb of await pages.nextItems()) console.log(sb.sandboxId);
 }
 ```
+
+#### Names and labels
+A `name` is unique in your team among live sandboxes, so every worker that runs the same launch gets the same sandbox:
+```typescript
+const sbx = await Sandbox.getOrCreate({
+    name: "launch-7f3a",
+    template: "coding-base",
+    labels: { launch: "launch-7f3a", rollout: "r-2026-12-17" },
+});
+console.log(sbx.created);   // false when another call already held the name
+
+try {
+    await Sandbox.create({ name: "launch-7f3a" });
+} catch (err) {
+    if (err instanceof ConflictError && err.sandboxId) await Sandbox.get(err.sandboxId);   // the sandbox that holds it
+}
+```
+`getOrCreate` returns the sandbox that holds the name even if its template, size or labels differ from the request. It waits while that sandbox is still being created, and tries the create again if it fails first.
 
 #### Cleaning up
 ```typescript
