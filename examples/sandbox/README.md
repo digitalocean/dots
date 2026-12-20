@@ -74,7 +74,7 @@ npx tsx check.ts && rm check.ts
 | [`21-fork.ts`](21-fork.ts) | `sbx.fork(count)`: start copies of a sandbox from its current state |
 | [`22-mounts.ts`](22-mounts.ts) | `mounts`: a Spaces or S3 bucket mounted with FUSE (needs a bucket and keys) |
 | [`23-workspace.ts`](23-workspace.ts) | `Workspace` and `workspaceId`: a file written in one sandbox is read back in the next |
-| [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 40 MiB file in and out, streamed through Spaces |
+| [`24-large-files.ts`](24-large-files.ts) | `files.upload` and `files.download`: a 64 MiB file in and out, staged through Spaces |
 | [`25-preview-url.ts`](25-preview-url.ts) | `ingressPorts` and `sandbox.expose(port)`: open a web server in the sandbox through its HTTPS preview URL |
 | [`26-keep-alive.ts`](26-keep-alive.ts) | `keepAlive` PTY: start, detach, `exec.list`, `exec.attach`, `exec.kill` by exec id |
 
@@ -492,7 +492,7 @@ await sbx.files.upload("/workspace/big.bin", "big.bin", { onProgress: show });
 await sbx.files.download("/workspace/big.bin", "copy.bin");
 ```
 
-Moves a file of up to 50 GiB in or out of a sandbox. The file goes to and from DigitalOcean Spaces in parts, so it is streamed from and to disk and never held in memory, and the API token is never sent to Spaces. The source is a path, bytes or a `Blob`; the destination is a path, a Node `Writable` or a web `WritableStream`. `concurrency` (default 4) sets how many parts are sent at once, `onProgress(done, total)` reports bytes, `signal` aborts, `isArchive` extracts a tar at the path and `asArchive` downloads a directory as a tar. A failed transfer is canceled, and the error's `transferId` names it for support. A download is renamed into place only when its SHA-256 matches. The example writes 40 MiB of random bytes (`SIZE_MIB` changes it), uploads it, checks its size inside the sandbox, downloads it and compares the hashes, then prints `round trip OK`.
+Moves a file of up to 50 GiB in or out of a sandbox. Uploads of at most 50 MiB go directly through the API; larger uploads go to Spaces in parts. Every download tries the direct API route and uses staging only when it answers 413 before sending the payload. The API token is never sent to Spaces. The source is a path, bytes or a `Blob`; the destination is a path, a Node `Writable` or a web `WritableStream`. `concurrency` (default 4) sets how many staged parts are sent at once, `onProgress(done, total)` reports bytes, `signal` aborts, `isArchive` extracts a tar at the path and `asArchive` downloads a directory as a tar. A failed staged transfer is canceled, and the error's `transferId` names it for support. Both routes verify the payload SHA-256, and a local download is renamed into place only when it matches. The example writes 64 MiB of random bytes (`SIZE_MIB` changes it), uploads it, checks its size inside the sandbox, downloads it and compares the hashes, then prints `round trip OK`.
 
 ## What works today and known issues
 

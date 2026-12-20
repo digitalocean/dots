@@ -38,9 +38,10 @@ let sleeps: number[];
 let tmp: string;
 const realSleep = t.clock.sleep;
 const batch = t.tuning.partUrlBatch;
+const directMaxBytes = t.tuning.directMaxBytes;
 
 function make(init: Partial<FakeTransfers> = {}): FakeTransfers {
-    fake = new FakeTransfers(init).install();
+    fake = new FakeTransfers({ directReadScript: [413], ...init }).install();
     return fake;
 }
 
@@ -56,6 +57,7 @@ beforeEach(async () => {
         signal?.throwIfAborted();
         sleeps.push(ms);
     };
+    t.tuning.directMaxBytes = -1; // keep this suite focused on staging; direct behavior has its own suite
     tmp = await mkdtemp(join(tmpdir(), "dots-transfers-"));
 });
 
@@ -63,6 +65,7 @@ afterEach(async () => {
     fake?.uninstall();
     t.clock.sleep = realSleep;
     t.tuning.partUrlBatch = batch;
+    t.tuning.directMaxBytes = directMaxBytes;
     await rm(tmp, { recursive: true, force: true });
 });
 

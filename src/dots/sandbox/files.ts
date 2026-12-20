@@ -3,9 +3,9 @@
  *
  * The JSON calls (list, info, exists, make-directory, move, remove) go through
  * the generated client. File content moves with two methods, `upload` and
- * `download`, which use the staged transfer routes: the bytes go to and from
- * DigitalOcean Spaces through presigned URLs, so a file of up to 50 GiB is
- * streamed from and to disk and never held in memory (see `fileTransfers.ts`).
+ * `download`. Small uploads use the direct raw route; larger uploads and
+ * downloads too large for the direct route use staged transfers through
+ * DigitalOcean Spaces (see `fileTransfers.ts`).
  *
  * ```ts
  * await sandbox.files.upload("/workspace/data.bin", "data.bin"); // a string is a local path
@@ -117,9 +117,9 @@ export class Files {
 
     /**
      * Uploads a file of up to 50 GiB into the sandbox at `path`, replacing any
-     * file there. Starts the transfer, sends the file to Spaces in parts,
-     * commits it, and waits until the sandbox has it. If anything fails after
-     * the transfer started, it is canceled and the error carries `transferId`.
+     * file there. Up to 50 MiB goes directly to the API with its SHA-256;
+     * larger files use staged parts through Spaces. If a staged transfer fails
+     * after it starts, it is canceled and the error carries `transferId`.
      *
      * `source` is a local path (a `string`, never the content: encode text
      * with `new TextEncoder().encode(text)`), a `Uint8Array`, an `ArrayBuffer`
@@ -132,10 +132,11 @@ export class Files {
     }
 
     /**
-     * Downloads a file of up to 50 GiB from the sandbox. Starts the transfer,
-     * waits until the sandbox has staged the file, then streams it from Spaces
-     * to `dest` while checking its SHA-256. A failed download leaves no
-     * partial file behind. Throws `NotFoundError` when `path` does not exist.
+     * Downloads a file of up to 50 GiB from the sandbox. Tries the direct route
+     * first and falls back to a staged transfer only when it answers 413 before
+     * sending a payload. Both routes check the file's SHA-256. A failed
+     * download leaves no partial file behind. Throws `NotFoundError` when
+     * `path` does not exist.
      *
      * `dest` is a local path (written to a `.part` file next to it and renamed
      * into place when the download is complete and checked), a Node `Writable`

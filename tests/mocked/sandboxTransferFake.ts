@@ -64,8 +64,20 @@ export class FakeTransfers {
     putScript: Record<number, Step[]> = {};
     downloadStartScript: Step[] = [];
     getScript: Step[] = [];
-    /** The next fetch sends this many bytes of the payload, then the connection breaks. Used once. */
+    /** The next staged fetch sends this many bytes of the payload, then the connection breaks. Used once. */
     breakGetAfter?: number;
+
+    /** Bytes accepted by the raw write route. */
+    directUploaded = new Uint8Array();
+    directWriteScript: Step[] = [];
+    directReadScript: Step[] = [];
+    /** Full raw read body, including its footer. Defaults to `payload` plus a valid footer. */
+    directResponse?: Uint8Array;
+    /** Split a raw response into chunks of this size, including its footer. */
+    directChunkSize?: number;
+    directSizeHint?: string | number;
+    /** The next raw read sends this many bytes, then the connection breaks. Used once. */
+    directBreakAfter?: number;
 
     /** Polls answered `in_progress` before the final answer. */
     uploadPollsBeforeFinal = 0;
@@ -143,6 +155,46 @@ export class FakeTransfers {
         }
         if (!path(req).startsWith(`${prefix}/files/`)) return apiError(404, "sandbox not found");
         const route = path(req).slice(`${prefix}/files/`.length);
+        if (route === "write" && req.method === "POST") {
+            const failed = this.scripted(this.directWriteScript);
+            if (failed) return failed;
+            this.directUploaded = Buffer.from(req.body ?? new Uint8Array());
+            return reply(200, { path: new URL(req.url).searchParams.get("path"), bytes_written: String(this.directUploaded.byteLength) });
+        }
+        if (route === "read" && req.method === "GET") {
+            const failed = this.scripted(this.directReadScript);
+            if (failed) return failed;
+            const footer = new TextEncoder().encode(`DOWSSHA1${sha(this.payload)}\n`);
+            const body = this.directResponse ?? Buffer.concat([this.payload, footer]);
+            const headers: Record<string, string> = { "content-type": "application/octet-stream" };
+            if (this.directSizeHint !== undefined) headers["x-workspace-size-bytes"] = String(this.directSizeHint);
+            if (this.directBreakAfter !== undefined) {
+                const head = body.slice(0, this.directBreakAfter);
+                this.directBreakAfter = undefined;
+                const stream = new ReadableStream<Uint8Array>({
+                    start(controller) {
+                        controller.enqueue(head);
+                    },
+                    pull(controller) {
+                        controller.error(new TypeError("terminated", { cause: new Error("other side closed") }));
+                    },
+                });
+                return new Response(stream, { status: 200, headers });
+            }
+            if (this.directChunkSize !== undefined) {
+                const size = this.directChunkSize;
+                const stream = new ReadableStream<Uint8Array>({
+                    start(controller) {
+                        for (let offset = 0; offset < body.byteLength; offset += size) {
+                            controller.enqueue(body.slice(offset, offset + size));
+                        }
+                        controller.close();
+                    },
+                });
+                return new Response(stream, { status: 200, headers });
+            }
+            return new Response(body as unknown as BodyInit, { status: 200, headers });
+        }
         const doc = req.body?.byteLength ? json(req) : {};
 
         if (route === "upload" && req.method === "POST") {

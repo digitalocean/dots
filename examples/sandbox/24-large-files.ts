@@ -4,10 +4,10 @@
  *   npx tsx examples/sandbox/24-large-files.ts
  *
  * Needs DIGITALOCEAN_ACCESS_TOKEN (and DIGITALOCEAN_API_URL for a non-default API address).
- * Set SIZE_MIB to change the file size (default 40).
+ * Set SIZE_MIB to change the file size (default 64).
  * You should see a progress line while a file goes up, the same while it comes back, and
- * `round trip OK`. The bytes travel through DigitalOcean Spaces in parts, so a file of up to
- * 50 GiB is streamed from and to disk and never held in memory. Exit code is 0 on success.
+ * `round trip OK`. Files over 50 MiB travel through DigitalOcean Spaces in parts, so a file
+ * of up to 50 GiB is streamed from and to disk. Exit code is 0 on success.
  * Downstream code imports from "@digitalocean/dots/sandbox" instead of the relative path.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Sandbox } from "../../src/dots/sandbox/index.js";
 
-const SIZE_MIB = Number(process.env.SIZE_MIB ?? "40");
+const SIZE_MIB = Number(process.env.SIZE_MIB ?? "64");
 
 async function sha256Of(file: string): Promise<string> {
     const digest = createHash("sha256");
