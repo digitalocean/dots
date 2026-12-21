@@ -4,11 +4,11 @@
  * `src/dots/sandbox/`.
  *
  * An upload of at most 50 MiB goes to `/files/write` with its SHA-256 in
- * `X-Content-Sha256`. A download tries `/files/read` first and uses staged
- * storage only when that request answers 413 before any payload arrives. The
- * raw routes use the same authentication as the generated client through the
- * streaming helpers. Direct downloads hold back and verify their checksum
- * footer without buffering the whole file.
+ * `X-Content-Sha256`. A regular-file download tries `/files/read` first and
+ * uses staged storage only when that request answers 413 before any payload
+ * arrives. Archive downloads always use staged storage because their final
+ * size is not known before streaming. Direct downloads hold back and verify
+ * their checksum footer without buffering the whole file.
  *
  * Retries live in one place. The generated client's own retry handler would
  * repeat a `POST` answered 429, 503 or 504 on top of this module's retry and
@@ -51,7 +51,7 @@ export interface FileUploadOptions {
 
 /** Options of `files.download`. */
 export interface FileDownloadOptions {
-    /** Download `path` as a tar archive. Required for a directory. The archive is written as is, not unpacked. */
+    /** Download `path` as a tar archive through the staged Spaces workflow. Required for a directory. */
     asArchive?: boolean;
     /** Called as `(receivedBytes, totalBytes)` as the bytes arrive. */
     onProgress?: t.ProgressCallback;
@@ -466,10 +466,12 @@ export async function uploadFile(
 }
 
 /**
- * Downloads a file of up to 50 GiB from a sandbox. The direct route is tried
- * first. Only a 413 before its payload starts the staged fallback; every other
- * failure is final so a stream that cannot rewind is never replayed. A failed
- * download to a path leaves no partial file behind.
+ * Downloads a file of up to 50 GiB from a sandbox. A regular file tries the
+ * direct route first. Only a 413 before its payload starts the staged fallback;
+ * every other failure is final so a stream that cannot rewind is never
+ * replayed. Archives always use Spaces because the final archive size is not
+ * known before streaming. A failed download to a path leaves no partial file
+ * behind.
  */
 export async function downloadFile(
     conn: Connection,
@@ -483,12 +485,14 @@ export async function downloadFile(
     const sink = await t.openSink(dest);
     let transferId: string | undefined;
     try {
-        const direct = await openDirectDownload(conn, sandboxId, path, opts);
-        if (direct !== undefined) {
-            const result = await call(() => receiveDirectDownload(direct, sink, opts.onProgress, opts.signal));
-            opts.signal?.throwIfAborted();
-            await sink.commit();
-            return result;
+        if (opts.asArchive !== true) {
+            const direct = await openDirectDownload(conn, sandboxId, path, opts);
+            if (direct !== undefined) {
+                const result = await call(() => receiveDirectDownload(direct, sink, opts.onProgress, opts.signal));
+                opts.signal?.throwIfAborted();
+                await sink.commit();
+                return result;
+            }
         }
 
         const started = await api(() => ops.startDownload(t.downloadStartBody(path, opts.asArchive === true)), opts.signal);

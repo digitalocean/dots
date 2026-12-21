@@ -3,8 +3,7 @@
  *
  * The JSON calls (list, info, exists, make-directory, move, remove) go through
  * the generated client. File content moves with two methods, `upload` and
- * `download`. Small uploads use the direct raw route; larger uploads and
- * downloads too large for the direct route use staged transfers through
+ * Large uploads and all archive downloads always use staged transfers through
  * DigitalOcean Spaces (see `fileTransfers.ts`).
  *
  * ```ts
@@ -132,11 +131,11 @@ export class Files {
     }
 
     /**
-     * Downloads a file of up to 50 GiB from the sandbox. Tries the direct route
-     * first and falls back to a staged transfer only when it answers 413 before
-     * sending a payload. Both routes check the file's SHA-256. A failed
-     * download leaves no partial file behind. Throws `NotFoundError` when
-     * `path` does not exist.
+     * Downloads a file of up to 50 GiB from the sandbox. A regular file tries
+     * the direct route first and falls back to a staged transfer only for a 413
+     * before the payload. Archives always use staged transfers through Spaces.
+     * Both routes check the file's SHA-256. A failed download leaves no partial
+     * file behind. Throws `NotFoundError` when `path` does not exist.
      *
      * `dest` is a local path (written to a `.part` file next to it and renamed
      * into place when the download is complete and checked), a Node `Writable`

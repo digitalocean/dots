@@ -18,7 +18,7 @@ import {
     TooLargeError,
 } from "../../src/dots/sandbox/index.js";
 import * as t from "../../src/dots/sandbox/transfers.js";
-import { API, FakeTransfers, path, sha } from "./sandboxTransferFake.js";
+import { API, FakeTransfers, json, path, sha } from "./sandboxTransferFake.js";
 
 const OPTS = { token: "test-token", apiUrl: API };
 const DATA = new TextEncoder().encode("hello, direct transfer\n");
@@ -201,14 +201,19 @@ describe("direct download", () => {
         expect((await readFile(join(tmp, "empty"))).byteLength).toBe(0);
     });
 
-    it("encodes the path and archive query independently", async () => {
+    it("always stages archive downloads without trying the direct route", async () => {
         make({ payload: PAYLOAD });
-        await download(collector().stream, { asArchive: true }, "/workspace/a folder/a&b?.tar");
-        const url = new URL(fake.calls("GET", "/read")[0].url);
-        expect(path(fake.calls("GET", "/read")[0])).toBe("/v2/sandboxes/sb-1/files/read");
-        expect(url.searchParams.get("path")).toBe("/workspace/a folder/a&b?.tar");
-        expect(url.searchParams.get("as_archive")).toBe("true");
-        expect([...url.searchParams.keys()]).toEqual(["path", "as_archive"]);
+        const path = "/workspace/a folder/a&b?";
+        const dest = collector();
+        const result = await download(dest.stream, { asArchive: true }, path);
+        expect(result).toEqual({ transferId: "dl-1", bytesWritten: PAYLOAD.byteLength, sha256: sha(PAYLOAD) });
+        expect(dest.bytes()).toEqual(Buffer.from(PAYLOAD));
+        expect(dest.stream.writableEnded).toBe(false);
+        expect(fake.calls("GET", "/read")).toHaveLength(0);
+        expect(fake.calls("GET", "/info")).toHaveLength(0);
+        expect(fake.calls("POST", "/download")).toHaveLength(1);
+        expect(json(fake.calls("POST", "/download")[0])).toEqual({ path, as_archive: true });
+        expect(fake.storageRequests()).toHaveLength(1);
     });
 
     it("writes into a Node Writable without closing it or returning the footer", async () => {
