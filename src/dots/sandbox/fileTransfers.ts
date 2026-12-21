@@ -1,21 +1,25 @@
 /**
- * `files.upload` and `files.download`: the staged file transfer of
- * `/v2/sandboxes/{id}/files`. Hand-written; `make generate` does not touch
+ * `files.upload` and `files.download`: direct transfers for small files and
+ * staged transfers for large ones. Hand-written; `make generate` does not touch
  * `src/dots/sandbox/`.
  *
- * The file bytes never pass through the API: they go to and come from
- * DigitalOcean Spaces through presigned URLs, so a file of up to 50 GiB is
- * streamed, never held in memory, and the API token is never sent to Spaces.
+ * An upload of at most 50 MiB goes to `/files/write` with its SHA-256 in
+ * `X-Content-Sha256`. A regular-file download tries `/files/read` first and
+ * uses staged storage only when that request answers 413 before any payload
+ * arrives. Archive downloads always use staged storage because their final
+ * size is not known before streaming. Direct downloads hold back and verify
+ * their checksum footer without buffering the whole file.
  *
  * Retries live in one place. The generated client's own retry handler would
  * repeat a `POST` answered 429, 503 or 504 on top of this module's retry and
- * could start a second transfer, so every route here turns it off
+ * could start a second transfer, so every generated route here turns it off
  * (`maxRetries: 0`) and {@link api} is the only retry.
  */
 
 import { RetryHandlerOptions } from "@microsoft/kiota-http-fetchlibrary";
+import { HttpMethod, openStream, prepareRequest } from "../streaming/harnessStream.js";
 import type { Connection } from "./config.js";
-import { call, SandboxError } from "./errors.js";
+import { call, SandboxError, TooLargeError } from "./errors.js";
 import * as t from "./transfers.js";
 
 /** Turns the generated client's retry off for one request. */
@@ -26,25 +30,32 @@ const POST = { options: NO_PIPELINE_RETRY };
 const PART_TIMEOUT_MS = 600_000;
 const IDLE_TIMEOUT_MS = 120_000;
 
+/** Raw file routes are intentionally not part of the generated client. */
+const WRITE_URI = "{+baseurl}/v2/sandboxes/{sandbox_id}/files/write{?path,is_archive}";
+const READ_URI = "{+baseurl}/v2/sandboxes/{sandbox_id}/files/read{?path,as_archive}";
+/** "DOWSSHA1", 64 lowercase hexadecimal SHA-256 characters, and a newline. */
+const FOOTER_BYTES = 73;
+const FOOTER = /^DOWSSHA1([0-9a-f]{64})\n$/;
+
 /** Options of `files.upload`. */
 export interface FileUploadOptions {
     /** `source` is a tar archive to extract at `path`. It is passed through, not built here. */
     isArchive?: boolean;
-    /** How many parts are sent at once. Default 4. At the default part size each one holds up to 16 MiB in memory. */
+    /** How many staged parts are sent at once. Default 4. At the default part size each one holds up to 16 MiB in memory. */
     concurrency?: number;
-    /** Called as `(sentBytes, totalBytes)` each time a part is stored. */
+    /** Called as `(sentBytes, totalBytes)` when the direct upload is accepted or a staged part is stored. */
     onProgress?: t.ProgressCallback;
-    /** Aborts the transfer, which is then canceled. */
+    /** Aborts the transfer. A staged transfer is then canceled. */
     signal?: AbortSignal;
 }
 
 /** Options of `files.download`. */
 export interface FileDownloadOptions {
-    /** Download `path` as a tar archive. Required for a directory. The archive is written as is, not unpacked. */
+    /** Download `path` as a tar archive through the staged Spaces workflow. Required for a directory. */
     asArchive?: boolean;
     /** Called as `(receivedBytes, totalBytes)` as the bytes arrive. */
     onProgress?: t.ProgressCallback;
-    /** Aborts the transfer, which is then canceled. */
+    /** Aborts the transfer. A staged transfer is then canceled. */
     signal?: AbortSignal;
 }
 
@@ -88,6 +99,64 @@ async function api<T>(operation: () => Promise<T | undefined>, signal?: AbortSig
             if (delay === undefined) throw err;
             await t.clock.sleep(delay, signal);
         }
+    }
+}
+
+/** Sends one direct upload and verifies the server accepted it. */
+async function directUpload(
+    conn: Connection,
+    sandboxId: string,
+    path: string,
+    src: t.Source,
+    digest: string,
+    opts: FileUploadOptions,
+): Promise<t.FileTransferResult> {
+    const body = await src.readAt(0, src.size);
+    const response = await api(async () => {
+        const transport = { ...conn.transport, signal: opts.signal };
+        const request = await prepareRequest(
+            HttpMethod.POST,
+            WRITE_URI,
+            { sandbox_id: sandboxId },
+            { path, is_archive: opts.isArchive === true ? true : undefined },
+            transport,
+            {
+                Accept: "application/json",
+                "Content-Type": "application/octet-stream",
+                "X-Content-Sha256": digest,
+            },
+        );
+        return openStream(request, { method: "POST", body: body as unknown as RequestInit["body"] }, transport);
+    }, opts.signal);
+    await response.body?.cancel().catch(() => undefined);
+    await t.report(opts.onProgress, src.size, src.size);
+    opts.signal?.throwIfAborted();
+    return { bytesWritten: src.size, sha256: digest };
+}
+
+/** Opens a direct download. `undefined` means only a pre-payload 413 asked for staging. */
+async function openDirectDownload(
+    conn: Connection,
+    sandboxId: string,
+    path: string,
+    opts: FileDownloadOptions,
+): Promise<Response | undefined> {
+    try {
+        return await api(async () => {
+            const transport = { ...conn.transport, signal: opts.signal };
+            const request = await prepareRequest(
+                HttpMethod.GET,
+                READ_URI,
+                { sandbox_id: sandboxId },
+                { path, as_archive: opts.asArchive === true ? true : undefined },
+                transport,
+                { Accept: "application/octet-stream, application/json" },
+            );
+            return openStream(request, { method: "GET" }, transport);
+        }, opts.signal);
+    } catch (err) {
+        if (err instanceof TooLargeError) return undefined;
+        throw err;
     }
 }
 
@@ -269,6 +338,51 @@ async function getOnce(url: string, sink: t.Sink, total: number, onProgress: t.P
     }
 }
 
+/** Streams a direct response into `sink`, leaving only the checksum footer out. */
+async function receiveDirectDownload(
+    response: Response,
+    sink: t.Sink,
+    onProgress: t.ProgressCallback | undefined,
+    signal: AbortSignal | undefined,
+): Promise<t.FileTransferResult> {
+    const sizeHint = response.headers.get("X-Workspace-Size-Bytes");
+    const parsedTotal = sizeHint !== null && /^\d+$/.test(sizeHint) ? Number(sizeHint) : 0;
+    const total = Number.isFinite(parsedTotal) ? parsedTotal : 0;
+    const reader = response.body!.getReader();
+    const digest = t.sha256Of();
+    let received = 0;
+    let tail = new Uint8Array();
+    try {
+        for (;;) {
+            signal?.throwIfAborted();
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value.byteLength) continue;
+            const combined = new Uint8Array(tail.byteLength + value.byteLength);
+            combined.set(tail);
+            combined.set(value, tail.byteLength);
+            const payloadEnd = Math.max(0, combined.byteLength - FOOTER_BYTES);
+            const payload = combined.subarray(0, payloadEnd);
+            tail = combined.subarray(payloadEnd);
+            if (payload.byteLength) {
+                digest.update(payload);
+                await sink.write(payload);
+                received += payload.byteLength;
+                await t.report(onProgress, received, total);
+            }
+        }
+    } finally {
+        await reader.cancel().catch(() => undefined);
+    }
+    const actual = digest.digest("hex");
+    const match = tail.byteLength === FOOTER_BYTES ? FOOTER.exec(new TextDecoder().decode(tail)) : null;
+    if (!match) throw new SandboxError("the download is truncated: its checksum footer is missing or malformed");
+    if (match[1] !== actual) {
+        throw new SandboxError(`the download failed its integrity check: SHA-256 ${actual}, expected ${match[1]}`);
+    }
+    return { bytesWritten: received, sha256: actual };
+}
+
 /**
  * Streams the download URL into `sink` and checks the result. A URL that
  * expired gets a fresh one from the status route. A broken connection starts
@@ -313,10 +427,10 @@ async function fetchFile(
 }
 
 /**
- * Uploads a file of up to 50 GiB into a sandbox. Starts the transfer, sends the
- * file to Spaces in parts, commits it, and waits until the sandbox has the
- * file. If anything fails after the transfer started, the transfer is canceled
- * so it holds no storage, and the error carries its `transferId`.
+ * Uploads a file of up to 50 GiB into a sandbox. A source of at most 50 MiB
+ * goes directly to the API; a larger one is sent to Spaces in parts. If a
+ * staged transfer fails after it starts, it is canceled so it holds no storage,
+ * and the error carries its `transferId`.
  */
 export async function uploadFile(
     conn: Connection,
@@ -327,10 +441,13 @@ export async function uploadFile(
 ): Promise<t.FileTransferResult> {
     const path = t.requireRemotePath(remotePath);
     const workers = t.requireConcurrency(opts.concurrency ?? t.DEFAULT_CONCURRENCY);
-    const ops = routes(conn, sandboxId);
     const src = await t.openSource(source);
     try {
         const digest = await src.sha256();
+        if (src.size <= t.tuning.directMaxBytes) {
+            return await directUpload(conn, sandboxId, path, src, digest, opts);
+        }
+        const ops = routes(conn, sandboxId);
         const started = await api(() => ops.startUpload(t.uploadStartBody(path, src.size, digest, opts.isArchive === true)), opts.signal);
         const transferId = t.requireTransferId(started);
         try {
@@ -349,9 +466,12 @@ export async function uploadFile(
 }
 
 /**
- * Downloads a file of up to 50 GiB from a sandbox. Starts the transfer, waits
- * until the sandbox has staged the file, then streams it from Spaces to `dest`
- * while checking its SHA-256. A failed download leaves no partial file behind.
+ * Downloads a file of up to 50 GiB from a sandbox. A regular file tries the
+ * direct route first. Only a 413 before its payload starts the staged fallback;
+ * every other failure is final so a stream that cannot rewind is never
+ * replayed. Archives always use Spaces because the final archive size is not
+ * known before streaming. A failed download to a path leaves no partial file
+ * behind.
  */
 export async function downloadFile(
     conn: Connection,
@@ -365,6 +485,16 @@ export async function downloadFile(
     const sink = await t.openSink(dest);
     let transferId: string | undefined;
     try {
+        if (opts.asArchive !== true) {
+            const direct = await openDirectDownload(conn, sandboxId, path, opts);
+            if (direct !== undefined) {
+                const result = await call(() => receiveDirectDownload(direct, sink, opts.onProgress, opts.signal));
+                opts.signal?.throwIfAborted();
+                await sink.commit();
+                return result;
+            }
+        }
+
         const started = await api(() => ops.startDownload(t.downloadStartBody(path, opts.asArchive === true)), opts.signal);
         transferId = t.requireTransferId(started);
         const id = transferId;

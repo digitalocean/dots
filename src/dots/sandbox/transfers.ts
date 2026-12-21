@@ -19,12 +19,14 @@ import { NotFoundError, SandboxError } from "./errors.js";
 export const DEFAULT_CONCURRENCY = 4;
 /** The most part URLs one `part-upload-urls` call returns. */
 export const PART_URL_BATCH = 1000;
+/** The most bytes one direct upload carries. Larger uploads use staged parts. */
+export const DIRECT_MAX_BYTES = 50 * 1024 * 1024;
 /**
  * The limits a test may lower. `partUrlBatch` is the most parts one window sends, and so the most
- * part URLs one `part-upload-urls` call asks for.
+ * part URLs one `part-upload-urls` call asks for. `directMaxBytes` selects the direct upload path.
  * @internal
  */
-export const tuning = { partUrlBatch: PART_URL_BATCH };
+export const tuning = { partUrlBatch: PART_URL_BATCH, directMaxBytes: DIRECT_MAX_BYTES };
 /** The most parts a transfer can have. */
 export const MAX_PARTS = 10_000;
 /** Times one part is retried before the upload gives up on it. */
@@ -68,8 +70,8 @@ export const clock = {
 
 /** The outcome of `files.upload` and `files.download`. */
 export interface FileTransferResult {
-    /** The transfer's ID. Quote it to support. */
-    transferId: string;
+    /** The staged transfer's ID. Quote it to support. Absent for a direct transfer. */
+    transferId?: string;
     /** Bytes in the file: copied into the sandbox, or written to the destination. */
     bytesWritten: number;
     /** Lowercase hex SHA-256 of those bytes. */
