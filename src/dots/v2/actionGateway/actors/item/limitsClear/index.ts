@@ -11,7 +11,7 @@ import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type Requ
  */
 export interface LimitsClearRequestBuilder extends BaseRequestBuilder<LimitsClearRequestBuilder> {
     /**
-     * Removes the actor's overrides for the listed categories, which then follow your team's limits again. Clearing a category without an override succeeds.
+     * Removes overrides for the listed categories so they fall back to your team's limits. Clearing a category without an override succeeds. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
      * @param body Removes an actor's overrides.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Empty_response>}
@@ -24,7 +24,7 @@ export interface LimitsClearRequestBuilder extends BaseRequestBuilder<LimitsClea
      */
      post(body: Clear_actor_limits, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Empty_response | undefined>;
     /**
-     * Removes the actor's overrides for the listed categories, which then follow your team's limits again. Clearing a category without an override succeeds.
+     * Removes overrides for the listed categories so they fall back to your team's limits. Clearing a category without an override succeeds. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
      * @param body Removes an actor's overrides.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}

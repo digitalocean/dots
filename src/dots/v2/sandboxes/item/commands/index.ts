@@ -55,7 +55,7 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      */
      byPid(pid: number) : WithPItemRequestBuilder;
     /**
-     * List running commands. Returns `pid`, `cmd`, and `cwd` only.
+     * **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec` instead.List running commands. Returns `pid`, `cmd`, and `cwd` only.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<CommandsGetResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -64,10 +64,11 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
+     * @deprecated 
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<CommandsGetResponse | undefined>;
     /**
-     * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+     * **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
      * @param body The body of a start-sandbox-command request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<CommandsPostResponse>}
@@ -78,24 +79,27 @@ export interface CommandsRequestBuilder extends BaseRequestBuilder<CommandsReque
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
+     * @deprecated 
      */
      post(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<CommandsRequestBuilderPostQueryParameters> | undefined) : Promise<CommandsPostResponse | undefined>;
     /**
-     * List running commands. Returns `pid`, `cmd`, and `cwd` only.
+     * **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec` instead.List running commands. Returns `pid`, `cmd`, and `cwd` only.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
+     * @deprecated 
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
     /**
-     * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+     * **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
      * @param body The body of a start-sandbox-command request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
+     * @deprecated 
      */
      toPostRequestInformation(body: Sandbox_command_start, requestConfiguration?: RequestConfiguration<CommandsRequestBuilderPostQueryParameters> | undefined) : RequestInformation;
 }
 /**
- * Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+ * **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
  */
 export interface CommandsRequestBuilderPostQueryParameters {
     /**

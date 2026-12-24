@@ -8,6 +8,7 @@ import { SearchRequestBuilderRequestsMetadata, type SearchRequestBuilder } from 
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
+export type GetSortQueryParameterType = (typeof GetSortQueryParameterTypeObject)[keyof typeof GetSortQueryParameterTypeObject];
 /**
  * Builds and executes requests for operations under /v2/action-gateway/tools/providers
  */
@@ -17,7 +18,7 @@ export interface ProvidersRequestBuilder extends BaseRequestBuilder<ProvidersReq
      */
     get search(): SearchRequestBuilder;
     /**
-     * Returns the active catalog providers with at least one released tool, sorted by display name, with the credential kinds each accepts and the parameters a connection or team credential needs. Your team's MCP servers are listed separately under `/v2/action-gateway/mcp-servers`.
+     * Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<List_providers_response>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -25,18 +26,30 @@ export interface ProvidersRequestBuilder extends BaseRequestBuilder<ProvidersReq
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
      */
-     get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<List_providers_response | undefined>;
+     get(requestConfiguration?: RequestConfiguration<ProvidersRequestBuilderGetQueryParameters> | undefined) : Promise<List_providers_response | undefined>;
     /**
-     * Returns the active catalog providers with at least one released tool, sorted by display name, with the credential kinds each accepts and the parameters a connection or team credential needs. Your team's MCP servers are listed separately under `/v2/action-gateway/mcp-servers`.
+     * Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
-     toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
+     toGetRequestInformation(requestConfiguration?: RequestConfiguration<ProvidersRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
+}
+/**
+ * Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
+ */
+export interface ProvidersRequestBuilderGetQueryParameters {
+    /**
+     * Sort order. Omit to sort by display name, or set `featured` to list featured catalog providers first.
+     */
+    sort?: GetSortQueryParameterType;
 }
 /**
  * Uri template for the request builder.
  */
-export const ProvidersRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/tools/providers";
+export const ProvidersRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/tools/providers{?sort*}";
+export const GetSortQueryParameterTypeObject = {
+    Featured: "featured",
+} as const;
 /**
  * Metadata for all the navigation properties in the request builder.
  */

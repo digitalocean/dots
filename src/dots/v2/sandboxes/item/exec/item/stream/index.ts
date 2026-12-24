@@ -55,7 +55,7 @@ export interface StreamGetResponse extends AdditionalDataHolder, Parsable {
  */
 export interface StreamRequestBuilder extends BaseRequestBuilder<StreamRequestBuilder> {
     /**
-     * Stream output of a PTY exec started with `keep_alive` as Server-SentEvents, from now on (output written while detached is not replayed). Thestream begins with event `started` containing `exec_id` and ends with`exit` when the process ends. A newer attach on the same `exec_id` endsthis stream without an exit event.
+     * Stream the output of an exec as Server-Sent Events.For a background exec the stream replays the retained output from the start(the last 1 MiB; a `truncated` event says how much was dropped), then followsit live and ends with `exit`. Any number of clients can attach, also afterthe exec has exited while it is retained (5 minutes).For a PTY started with `keep_alive` the stream carries output from now on(output written while detached is not replayed), begins with event `started`containing `exec_id` and ends with `exit` when the process ends. A newerattach on the same `exec_id` ends this stream without an exit event.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<StreamGetResponse>}
      * @throws {Error2} error when the service returns a 400 status code
@@ -69,7 +69,7 @@ export interface StreamRequestBuilder extends BaseRequestBuilder<StreamRequestBu
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<StreamGetResponse | undefined>;
     /**
-     * Stream output of a PTY exec started with `keep_alive` as Server-SentEvents, from now on (output written while detached is not replayed). Thestream begins with event `started` containing `exec_id` and ends with`exit` when the process ends. A newer attach on the same `exec_id` endsthis stream without an exit event.
+     * Stream the output of an exec as Server-Sent Events.For a background exec the stream replays the retained output from the start(the last 1 MiB; a `truncated` event says how much was dropped), then followsit live and ends with `exit`. Any number of clients can attach, also afterthe exec has exited while it is retained (5 minutes).For a PTY started with `keep_alive` the stream carries output from now on(output written while detached is not replayed), begins with event `started`containing `exec_id` and ends with `exit` when the process ends. A newerattach on the same `exec_id` ends this stream without an exit event.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */

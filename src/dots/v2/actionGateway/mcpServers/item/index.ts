@@ -4,6 +4,8 @@
 // @ts-ignore
 import { createErrorEscapedFromDiscriminatorValue, createMcp_server_responseFromDiscriminatorValue, serializeMcp_server_response, serializeMcp_server_update, type ErrorEscaped, type Mcp_server_response, type Mcp_server_update } from '../../../../models/index.js';
 // @ts-ignore
+import { OpenapiRequestBuilderRequestsMetadata, type OpenapiRequestBuilder } from './openapi/index.js';
+// @ts-ignore
 import { ResyncRequestBuilderRequestsMetadata, type ResyncRequestBuilder } from './resync/index.js';
 // @ts-ignore
 import { ToolsRequestBuilderRequestsMetadata, type ToolsRequestBuilder } from './tools/index.js';
@@ -14,6 +16,10 @@ import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type 
  * Builds and executes requests for operations under /v2/action-gateway/mcp-servers/{server_ref}
  */
 export interface WithServer_refItemRequestBuilder extends BaseRequestBuilder<WithServer_refItemRequestBuilder> {
+    /**
+     * The openapi property
+     */
+    get openapi(): OpenapiRequestBuilder;
     /**
      * The resync property
      */
@@ -45,8 +51,8 @@ export interface WithServer_refItemRequestBuilder extends BaseRequestBuilder<Wit
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Mcp_server_response | undefined>;
     /**
-     * Changes the server's description, which is shown on its catalog card immediately. The endpoint and credentials cannot be changed; to change them, delete the server and register it again.
-     * @param body Carries the editable fields of a registered server.
+     * Updates the server's `description` and optional per-vendor discovery rate limit (`discoveries_per_minute`). Endpoint and credentials are immutable; delete and re-register the server to change them.
+     * @param body Editable fields of a registered MCP server.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Mcp_server_response>}
      * @throws {ErrorEscaped} error when the service returns a 400 status code
@@ -70,8 +76,8 @@ export interface WithServer_refItemRequestBuilder extends BaseRequestBuilder<Wit
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
     /**
-     * Changes the server's description, which is shown on its catalog card immediately. The endpoint and credentials cannot be changed; to change them, delete the server and register it again.
-     * @param body Carries the editable fields of a registered server.
+     * Updates the server's `description` and optional per-vendor discovery rate limit (`discoveries_per_minute`). Endpoint and credentials are immutable; delete and re-register the server to change them.
+     * @param body Editable fields of a registered MCP server.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
@@ -85,6 +91,9 @@ export const WithServer_refItemRequestBuilderUriTemplate = "{+baseurl}/v2/action
  * Metadata for all the navigation properties in the request builder.
  */
 export const WithServer_refItemRequestBuilderNavigationMetadata: Record<Exclude<keyof WithServer_refItemRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
+    openapi: {
+        requestsMetadata: OpenapiRequestBuilderRequestsMetadata,
+    },
     resync: {
         requestsMetadata: ResyncRequestBuilderRequestsMetadata,
     },

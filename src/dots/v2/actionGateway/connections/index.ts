@@ -4,7 +4,7 @@
 // @ts-ignore
 import { createConnection_responseFromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, createList_connections_responseFromDiscriminatorValue, serializeConnection_create, serializeConnection_response, type Connection_create, type Connection_response, type ErrorEscaped, type List_connections_response } from '../../../models/index.js';
 // @ts-ignore
-import { ConnectionsItemRequestBuilderRequestsMetadata, type ConnectionsItemRequestBuilder } from './item/index.js';
+import { ConnectionsItemRequestBuilderNavigationMetadata, ConnectionsItemRequestBuilderRequestsMetadata, type ConnectionsItemRequestBuilder } from './item/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
@@ -19,7 +19,7 @@ export interface ConnectionsRequestBuilder extends BaseRequestBuilder<Connection
      */
      byId(id: string) : ConnectionsItemRequestBuilder;
     /**
-     * Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+     * Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<List_connections_response>}
      * @throws {ErrorEscaped} error when the service returns a 400 status code
@@ -30,7 +30,7 @@ export interface ConnectionsRequestBuilder extends BaseRequestBuilder<Connection
      */
      get(requestConfiguration?: RequestConfiguration<ConnectionsRequestBuilderGetQueryParameters> | undefined) : Promise<List_connections_response | undefined>;
     /**
-     * Connects one of your users, identified by `user_id`, to a provider so tools can act on theiraccount. An OAuth connection starts pending, and authorization carries the URL to send the user to;read the connection until it is active or expired. A connection through a team API-key credential isactive immediately. Register the API key with `POST /v2/action-gateway/provider-credentials`first, then set `credential.team_credential.credential_id` to the returned `credential.id`.There is one connection per provider and `user_id` for each DigitalOcean user who createsconnections. Repeating the request returns the existing connection when its scopes cover therequest, reusing a pending connection's link, and restarts an expired or revoked connection underthe same ID. Requesting scopes beyond an existing connection's, or a different credential, returns400 until that connection is deleted.
+     * Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections startpending and return `authorization`:- For DigitalOcean-hosted consent, show the user `authorization.connect_url` and  `authorization.verification_code`, then poll `GET /v2/action-gateway/connections/{id}` until  `status` is `active` or `expired`.- For an OAuth credential with a custom callback URL, save `connection.id` and  `authorization.state` in the user's server-side session, redirect them to  `authorization.authorization_url`, and complete the connection from your callback with  `POST /v2/action-gateway/connections/{id}/authorization/complete`.Connections using a team API-key credential (registered via`POST /v2/action-gateway/provider-credentials` and referenced by`credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`become active immediately.Each DigitalOcean user can have up to 10 connections per provider and `user_id` in a team.You can share only one connection per provider and `user_id` with your team.Creating another private connection gives it a new ID. To restore access, use the existingconnection ID with `POST /v2/action-gateway/connections/{id}/reconnect` for DigitalOcean-hostedconsent or `POST /v2/action-gateway/connections/{id}/authorization/start` for your own callback.To change the connection's configuration, use `PATCH /v2/action-gateway/connections/{id}`.
      * @param body Describes a connection to create.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Connection_response>}
@@ -43,13 +43,13 @@ export interface ConnectionsRequestBuilder extends BaseRequestBuilder<Connection
      */
      post(body: Connection_create, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<Connection_response | undefined>;
     /**
-     * Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+     * Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<ConnectionsRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
     /**
-     * Connects one of your users, identified by `user_id`, to a provider so tools can act on theiraccount. An OAuth connection starts pending, and authorization carries the URL to send the user to;read the connection until it is active or expired. A connection through a team API-key credential isactive immediately. Register the API key with `POST /v2/action-gateway/provider-credentials`first, then set `credential.team_credential.credential_id` to the returned `credential.id`.There is one connection per provider and `user_id` for each DigitalOcean user who createsconnections. Repeating the request returns the existing connection when its scopes cover therequest, reusing a pending connection's link, and restarts an expired or revoked connection underthe same ID. Requesting scopes beyond an existing connection's, or a different credential, returns400 until that connection is deleted.
+     * Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections startpending and return `authorization`:- For DigitalOcean-hosted consent, show the user `authorization.connect_url` and  `authorization.verification_code`, then poll `GET /v2/action-gateway/connections/{id}` until  `status` is `active` or `expired`.- For an OAuth credential with a custom callback URL, save `connection.id` and  `authorization.state` in the user's server-side session, redirect them to  `authorization.authorization_url`, and complete the connection from your callback with  `POST /v2/action-gateway/connections/{id}/authorization/complete`.Connections using a team API-key credential (registered via`POST /v2/action-gateway/provider-credentials` and referenced by`credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`become active immediately.Each DigitalOcean user can have up to 10 connections per provider and `user_id` in a team.You can share only one connection per provider and `user_id` with your team.Creating another private connection gives it a new ID. To restore access, use the existingconnection ID with `POST /v2/action-gateway/connections/{id}/reconnect` for DigitalOcean-hostedconsent or `POST /v2/action-gateway/connections/{id}/authorization/start` for your own callback.To change the connection's configuration, use `PATCH /v2/action-gateway/connections/{id}`.
      * @param body Describes a connection to create.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
@@ -57,9 +57,13 @@ export interface ConnectionsRequestBuilder extends BaseRequestBuilder<Connection
      toPostRequestInformation(body: Connection_create, requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
 }
 /**
- * Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+ * Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
  */
 export interface ConnectionsRequestBuilderGetQueryParameters {
+    /**
+     * When set, returns connections that can be added to an endpoint version's `additional_connection_ids` for the named actor.
+     */
+    addableForActorId?: string;
     /**
      * 1-based page number. Values below 1 are treated as 1.
      */
@@ -81,7 +85,7 @@ export interface ConnectionsRequestBuilderGetQueryParameters {
      */
     sortDirection?: GetSort_directionQueryParameterType;
     /**
-     * pending|active|revoked|expired. List results always omit revoked connections, including when this filter is revoked.
+     * `pending`, `active`, `revoked`, or `expired`. List results always omit revoked connections, including when this filter is `revoked`.
      */
     status?: GetStatusQueryParameterType;
     /**
@@ -95,11 +99,12 @@ export type GetStatusQueryParameterType = (typeof GetStatusQueryParameterTypeObj
 /**
  * Uri template for the request builder.
  */
-export const ConnectionsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/connections{?page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}";
+export const ConnectionsRequestBuilderUriTemplate = "{+baseurl}/v2/action-gateway/connections{?addable_for_actor_id*,page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}";
 /**
  * Mapper for query parameters from symbol name to serialization name represented as a constant.
  */
 const ConnectionsRequestBuilderGetQueryParametersMapper: Record<string, string> = {
+    "addableForActorId": "addable_for_actor_id",
     "perPage": "per_page",
     "sortDirection": "sort_direction",
     "userId": "user_id",
@@ -110,6 +115,7 @@ const ConnectionsRequestBuilderGetQueryParametersMapper: Record<string, string> 
 export const ConnectionsRequestBuilderNavigationMetadata: Record<Exclude<keyof ConnectionsRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     byId: {
         requestsMetadata: ConnectionsItemRequestBuilderRequestsMetadata,
+        navigationMetadata: ConnectionsItemRequestBuilderNavigationMetadata,
         pathParametersMappings: ["id"],
     },
 };

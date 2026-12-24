@@ -101,6 +101,7 @@ export {
     type ExecCommand,
     type ExecDuration,
     type ExecEvent,
+    type ExecInfo,
     type ExecPtyOptions,
     type ExecResult,
     type ExecRunOptions,

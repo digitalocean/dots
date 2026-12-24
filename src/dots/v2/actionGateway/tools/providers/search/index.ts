@@ -11,7 +11,7 @@ import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type Requ
  */
 export interface SearchRequestBuilder extends BaseRequestBuilder<SearchRequestBuilder> {
     /**
-     * Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+     * Returns active catalog providers and your team's registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<Search_providers_response>}
      * @throws {ErrorEscaped} error when the service returns a 400 status code
@@ -22,14 +22,14 @@ export interface SearchRequestBuilder extends BaseRequestBuilder<SearchRequestBu
      */
      get(requestConfiguration?: RequestConfiguration<SearchRequestBuilderGetQueryParameters> | undefined) : Promise<Search_providers_response | undefined>;
     /**
-     * Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+     * Returns active catalog providers and your team's registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<SearchRequestBuilderGetQueryParameters> | undefined) : RequestInformation;
 }
 /**
- * Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+ * Returns active catalog providers and your team's registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
  */
 export interface SearchRequestBuilderGetQueryParameters {
     /**

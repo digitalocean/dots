@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "DE9981C20312883A1570BB9379488541A4A0343B87A43DF91FC19B81C609EDBE1D17B86F92A4FBF14F266CAC1C0AA0C9D283A89A8AD386745A41126193988E04",
-  "descriptionLocation": "../../../../../tmp/claude-0/-root-sandbox-api/30bb410e-2d09-4ab2-ac08-7391682b8add/scratchpad/main_957.yaml",
+  "descriptionHash": "7CFA6E9025B34F49F9E36CB78A3E5D1D04EAF2315FE8D61FEBADFF7783B4CAE1DAA148A3938E322EEB9B5D5D64933EE7B0E1FE9180CABF0088BDF8EE2A462621",
+  "descriptionLocation": "../../DigitalOcean-public.v2.yaml",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.31.1",
   "clientClassName": "DigitalOceanClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "ApiSdk",
@@ -30,6 +30,5 @@
   ],
   "includePatterns": [],
   "excludePatterns": [],
-  "disabledValidationRules": [],
-  "allowedExternalOrigins": []
+  "disabledValidationRules": []
 }

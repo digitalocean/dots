@@ -62,7 +62,8 @@ npx tsx check.ts && rm check.ts
 | [`09-errors.ts`](09-errors.ts) | Triggers and catches `NotFoundError`, `InvalidRequestError`, `AuthenticationError`, `SandboxError` |
 | [`10-parallel.ts`](10-parallel.ts) | Runs three sandboxes at the same time |
 | [`11-cleanup.ts`](11-cleanup.ts) | Lists (and with `DELETE=1`, deletes) sandboxes older than `MAX_AGE_HOURS` |
-| [`12-commands.ts`](12-commands.ts) | Background commands: `start`, `list`, `connect` by pid, `kill`, `wait` |
+| [`12-commands.ts`](12-commands.ts) | Background commands: `start`, `list`, `connect` by pid, `kill`, `wait` (deprecated; prefer `29-background-exec.ts`) |
+| [`29-background-exec.ts`](29-background-exec.ts) | Background exec: `exec.start({ background: true })`, list, get, attach, kill |
 | [`13-pty.ts`](13-pty.ts) | An interactive shell on a PTY: input, output, `resize`, close |
 | [`14-archive.ts`](14-archive.ts) | `files.upload` and `files.download` with archives: move a directory as a tar |
 | [`15-network.ts`](15-network.ts) | No internet (`allowInternetAccess: false`) vs default, and `envVars` as secrets |
@@ -485,6 +486,19 @@ const forks = await sb.fork(1, { idempotencyKey: "fork-1234" });
 ```
 
 `Sandbox.create` and `Workspace.create` send a new random key on every call, so a retry inside one call is already safe. Pass your own `idempotencyKey` to make a retry safe across calls or processes. Within 24 hours the same key and options return the first result; the same key with different options fails with an `InvalidRequestError` (422, `idempotency_key_reused`). `fork` and `rollback` send no key unless you pass one, because a replayed fork returns the earlier forks instead of starting new ones. The example creates twice with one key, reuses the key with a different body, forks twice with one key and prints what it saw.
+
+## 29. Background exec
+
+```ts
+const session = await sbx.exec.start("bash -lc 'make test'", { background: true });
+const execId = session.execId!;
+session.close(); // process keeps running
+console.log((await sbx.exec.get(execId)).state);
+for await (const event of (await sbx.exec.attach(execId)).events()) { /* ... */ }
+await sbx.exec.kill(execId);
+```
+
+Prefer this over `commands.start` (deprecated). `list` / `get` / `attach` / `kill` manage the exec after you disconnect. See [`29-background-exec.ts`](29-background-exec.ts).
 
 ## What works today and known issues
 

@@ -182,7 +182,7 @@ export const ConsentRequestBuilderRequestsMetadata: RequestsMetadata = {
         responseBodyFactory:  createList_consentsFromDiscriminatorValue,
     },
     put: {
-        uriTemplate: "{+baseurl}/v1/consent?source={source}",
+        uriTemplate: ConsentRequestBuilderUriTemplate,
         responseBodyContentType: "application/json",
         errorMappings: {
             400: createErrorEscapedFromDiscriminatorValue as ParsableFactory<Parsable>,

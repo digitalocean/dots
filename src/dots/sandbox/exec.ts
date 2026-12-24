@@ -23,6 +23,8 @@
 
 import { HttpMethod, openStream, prepareRequest } from "../streaming/harnessStream.js";
 import { ExecRequestBuilderUriTemplate } from "../v2/sandboxes/item/exec/index.js";
+import { StreamRequestBuilderUriTemplate } from "../v2/sandboxes/item/exec/item/stream/index.js";
+import type { Sandbox_exec_session } from "../models/index.js";
 import { rejectUnknownOptions, type Connection } from "./config.js";
 import { call, CommandError, errorForStatus, SandboxError, SandboxTimeoutError, toSandboxError } from "./errors.js";
 import { readJsonObjects } from "./jsonStream.js";
@@ -63,13 +65,39 @@ export interface ExecRunOptions extends ExecBaseOptions {
 
 /** Options for {@link Exec.start}. */
 export interface ExecStartOptions extends ExecBaseOptions {
-    /** Keep stdin open for {@link ExecSession.writeStdin}. Defaults to true. */
+    /** Keep stdin open for {@link ExecSession.writeStdin}. Defaults to true, except with `background`. */
     keepStdinOpen?: boolean;
     /**
      * Allocate a pseudo-terminal. `true` or `{}` uses the defaults. With a PTY,
      * an empty or omitted command starts the guest's default shell.
      */
     pty?: boolean | ExecPtyOptions;
+    /**
+     * With a PTY, detach when the stream closes instead of ending the PTY.
+     * Reattach with {@link Exec.attach}; end with {@link Exec.kill}.
+     */
+    keepAlive?: boolean;
+    /**
+     * Leave the command running when the stream closes. Cannot be combined with
+     * `pty`, `keepAlive`, `keepStdinOpen` or `stdin`. List with {@link Exec.list},
+     * read with {@link Exec.get}, reattach with {@link Exec.attach}, end with
+     * {@link Exec.kill}.
+     */
+    background?: boolean;
+}
+
+/** A background or keep-alive exec returned by {@link Exec.list} / {@link Exec.get}. */
+export interface ExecInfo {
+    execId: string;
+    startedAt?: string;
+    argv?: string[];
+    workdir?: string;
+    state?: "running" | "exited";
+    endedAt?: string;
+    exitCode?: number;
+    timedOut?: boolean;
+    pty?: boolean;
+    background?: boolean;
 }
 
 /** Options for {@link ExecSession.wait}. */
@@ -103,7 +131,8 @@ export type ExecEvent =
     | { type: "started"; execId: string }
     | { type: "stdout"; data: Uint8Array; text: string }
     | { type: "stderr"; data: Uint8Array; text: string }
-    | { type: "exit"; exitCode: number; durationMs: number; status?: string; error?: string };
+    | { type: "truncated"; droppedBytes: number }
+    | { type: "exit"; exitCode: number; durationMs: number; status?: string; error?: string; timedOut?: boolean };
 
 /**
  * @internal How long the server may stay silent after the command's timeout
@@ -147,7 +176,7 @@ class Watchdog {
 
 const BASE_KEYS = ["cwd", "envVars", "timeoutSeconds", "stdin", "signal"];
 const RUN_KEYS = [...BASE_KEYS, "onStdout", "onStderr"];
-const START_KEYS = [...BASE_KEYS, "keepStdinOpen", "pty"];
+const START_KEYS = [...BASE_KEYS, "keepStdinOpen", "pty", "keepAlive", "background"];
 const PTY_KEYS = ["rows", "cols", "term"];
 
 /** A duration: seconds, or a string such as `"90s"`, `"10m"` or `"2h"`. */
@@ -171,6 +200,10 @@ export interface ExecCallable {
     (command: ExecCommand, opts?: ExecCallOptions): Promise<ExecResult>;
     run: Exec["run"];
     start: Exec["start"];
+    list: Exec["list"];
+    get: Exec["get"];
+    attach: Exec["attach"];
+    kill: Exec["kill"];
 }
 
 const DURATION_UNITS: Record<string, number> = { s: 1, m: 60, h: 3600 };
@@ -210,6 +243,10 @@ export function createExec(conn: Connection, sandboxId: string): ExecCallable {
     return Object.assign(invoke, {
         run: exec.run.bind(exec) as Exec["run"],
         start: exec.start.bind(exec) as Exec["start"],
+        list: exec.list.bind(exec) as Exec["list"],
+        get: exec.get.bind(exec) as Exec["get"],
+        attach: exec.attach.bind(exec) as Exec["attach"],
+        kill: exec.kill.bind(exec) as Exec["kill"],
     });
 }
 
@@ -240,12 +277,84 @@ export class Exec {
      */
     async start(command?: ExecCommand, opts: ExecStartOptions = {}): Promise<ExecSession> {
         rejectUnknownOptions(opts, START_KEYS, "exec.start");
-        return this.open("exec.start", command, { ...opts, keepStdinOpen: opts.keepStdinOpen ?? true });
+        const keepStdinOpen = opts.background ? false : (opts.keepStdinOpen ?? true);
+        return this.open("exec.start", command, { ...opts, keepStdinOpen });
+    }
+
+    /** Lists background execs and running keep-alive PTY execs. */
+    async list(): Promise<ExecInfo[]> {
+        const res = await call(() =>
+            this.conn.client.v2.sandboxes.bySandbox_id(this.sandboxId).exec.get(),
+        );
+        return (res?.execs ?? []).map(toExecInfo);
+    }
+
+    /** Returns one background or keep-alive exec by ID. */
+    async get(execId: string): Promise<ExecInfo> {
+        if (!execId?.trim()) throw new SandboxError("exec.get: `execId` is required");
+        const res = await call(() =>
+            this.conn.client.v2.sandboxes.bySandbox_id(this.sandboxId).exec.byExec_id(execId).get(),
+        );
+        if (!res?.execId) throw new SandboxError("the API response did not include the exec id");
+        return toExecInfo(res);
+    }
+
+    /**
+     * Attaches to a background or keep-alive exec and streams its events.
+     * For a background exec, retained output is replayed first.
+     */
+    async attach(execId: string, opts: { signal?: AbortSignal } = {}): Promise<ExecSession> {
+        if (!execId?.trim()) throw new SandboxError("exec.attach: `execId` is required");
+        const controller = new AbortController();
+        const outer = opts.signal;
+        const onAbort = () => controller.abort(outer?.reason);
+        if (outer?.aborted) controller.abort(outer.reason);
+        else outer?.addEventListener("abort", onAbort, { once: true });
+        const transport = { ...this.conn.transport, signal: controller.signal };
+        let stream: ReadableStream<Uint8Array>;
+        try {
+            const request = await prepareRequest(
+                HttpMethod.GET,
+                StreamRequestBuilderUriTemplate,
+                { sandbox_id: this.sandboxId, exec_id: execId },
+                {},
+                transport,
+                { Accept: "application/json" },
+            );
+            const response = await openStream(request, { method: "GET" }, transport);
+            stream = response.body!;
+        } catch (err) {
+            outer?.removeEventListener("abort", onAbort);
+            throw toSandboxError(err);
+        }
+        const session = new ExecSession(
+            this.conn,
+            this.sandboxId,
+            stream,
+            controller,
+            () => {
+                outer?.removeEventListener("abort", onAbort);
+            },
+        );
+        session.execId = execId;
+        return session;
+    }
+
+    /** Sends SIGKILL to a background or keep-alive exec. */
+    async kill(execId: string): Promise<void> {
+        if (!execId?.trim()) throw new SandboxError("exec.kill: `execId` is required");
+        await call(() =>
+            this.conn.client.v2.sandboxes.bySandbox_id(this.sandboxId).exec.byExec_id(execId).kill.post(),
+        );
     }
 
     private async open(where: string, command: ExecCommand | undefined, opts: ExecStartOptions): Promise<ExecSession> {
         const body = buildStartBody(where, command, opts);
-        const interactive = body.keep_stdin_open === true || body.pty !== undefined;
+        const waitStarted =
+            body.keep_stdin_open === true ||
+            body.pty !== undefined ||
+            body.background === true ||
+            body.keep_alive === true;
 
         const controller = new AbortController();
         const outer = opts.signal;
@@ -299,9 +408,25 @@ export class Exec {
             },
             watchdog,
         );
-        if (interactive) await session.readUntilStarted();
+        if (waitStarted) await session.readUntilStarted();
         return session;
     }
+}
+
+function toExecInfo(raw: Sandbox_exec_session): ExecInfo {
+    const exitCode = raw.exitCode;
+    return {
+        execId: String(raw.execId ?? ""),
+        startedAt: raw.startedAt?.toISOString?.() ?? (raw.startedAt as unknown as string | undefined),
+        argv: raw.argv ?? undefined,
+        workdir: raw.workdir ?? undefined,
+        state: (raw.state as ExecInfo["state"]) ?? undefined,
+        endedAt: raw.endedAt?.toISOString?.() ?? (raw.endedAt as unknown as string | undefined),
+        exitCode: exitCode === null || exitCode === undefined ? undefined : Number(exitCode),
+        timedOut: raw.timedOut ?? undefined,
+        pty: raw.pty ?? undefined,
+        background: raw.background ?? undefined,
+    };
 }
 
 /**
@@ -523,6 +648,16 @@ function buildStartBody(where: string, command: ExecCommand | undefined, opts: E
     if (t !== undefined && (!Number.isInteger(t) || t < 0)) {
         throw new SandboxError(`${where}: \`timeoutSeconds\` must be a non-negative integer`);
     }
+    if (opts.background) {
+        if (pty || opts.keepAlive || opts.keepStdinOpen || (opts.stdin !== undefined && opts.stdin !== null)) {
+            throw new SandboxError(
+                `${where}: background cannot be combined with pty, keepAlive, keepStdinOpen or stdin`,
+            );
+        }
+    }
+    if (opts.keepAlive && !pty) {
+        throw new SandboxError(`${where}: keepAlive requires a PTY`);
+    }
     if (pty) {
         if (typeof pty !== "object") throw new SandboxError(`${where}: \`pty\` must be true or an object`);
         rejectUnknownOptions(pty, PTY_KEYS, `${where}: pty`);
@@ -536,6 +671,8 @@ function buildStartBody(where: string, command: ExecCommand | undefined, opts: E
     if (opts.envVars && Object.keys(opts.envVars).length) body.env_vars = { ...opts.envVars };
     if (t !== undefined) body.timeout_seconds = String(t);
     if (opts.keepStdinOpen) body.keep_stdin_open = true;
+    if (opts.keepAlive) body.keep_alive = true;
+    if (opts.background) body.background = true;
     if (pty) {
         const p: Record<string, unknown> = {};
         if (pty.rows !== undefined) p.rows = pty.rows;
@@ -559,7 +696,14 @@ interface RawEnvelope {
         started?: { exec_id?: string };
         stdout?: string;
         stderr?: string;
-        exit?: { exit_code?: number; duration_ms?: string | number; status?: string; error?: string };
+        truncated?: { dropped_bytes?: string | number };
+        exit?: {
+            exit_code?: number;
+            duration_ms?: string | number;
+            status?: string;
+            error?: string;
+            timed_out?: boolean;
+        };
     };
 }
 
@@ -582,6 +726,8 @@ async function* toEvents(objects: AsyncGenerator<unknown>): AsyncGenerator<ExecE
         } else if (typeof r.stderr === "string" && r.stderr !== "") {
             const data = new Uint8Array(Buffer.from(r.stderr, "base64"));
             yield { type: "stderr", data, text: err.decode(data, { stream: true }) };
+        } else if (r.truncated) {
+            yield { type: "truncated", droppedBytes: Number(r.truncated.dropped_bytes ?? 0) };
         } else if (r.exit) {
             const tailOut = out.decode();
             const tailErr = err.decode();
@@ -593,6 +739,7 @@ async function* toEvents(objects: AsyncGenerator<unknown>): AsyncGenerator<ExecE
                 durationMs: Number(r.exit.duration_ms ?? 0),
                 status: r.exit.status || undefined,
                 error: r.exit.error || undefined,
+                timedOut: r.exit.timed_out || undefined,
             };
         }
     }
