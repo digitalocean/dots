@@ -1,5 +1,5 @@
 import nock from "nock";
-import { Sandbox, SandboxError } from "../../src/dots/sandbox/index.js";
+import { Sandbox } from "../../src/dots/sandbox/index.js";
 import { INSIGHTS_UNAVAILABLE } from "../../src/dots/sandbox/metrics.js";
 
 const API = "https://sandbox.test";
