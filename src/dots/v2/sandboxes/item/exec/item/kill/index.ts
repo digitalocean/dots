@@ -32,7 +32,7 @@ export interface KillPostResponse extends AdditionalDataHolder, Parsable {
  */
 export interface KillRequestBuilder extends BaseRequestBuilder<KillRequestBuilder> {
     /**
-     * Send `SIGKILL` to a PTY exec started with `keep_alive` and free its PTYslot. An attached stream ends with `exit`.
+     * Send `SIGKILL` to a background exec, or to a PTY exec started with`keep_alive` and free its PTY slot. An attached stream ends with `exit`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<KillPostResponse>}
      * @throws {Error2} error when the service returns a 400 status code
@@ -46,7 +46,7 @@ export interface KillRequestBuilder extends BaseRequestBuilder<KillRequestBuilde
      */
      post(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<KillPostResponse | undefined>;
     /**
-     * Send `SIGKILL` to a PTY exec started with `keep_alive` and free its PTYslot. An attached stream ends with `exit`.
+     * Send `SIGKILL` to a background exec, or to a PTY exec started with`keep_alive` and free its PTY slot. An attached stream ends with `exit`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */

@@ -4,7 +4,7 @@
 // @ts-ignore
 import { createError2FromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, createSandboxFromDiscriminatorValue, serializeSandbox, serializeSandbox_update, type Error2, type ErrorEscaped, type Sandbox, type Sandbox_update } from '../../../models/index.js';
 // @ts-ignore
-import { AgentRequestBuilderNavigationMetadata, type AgentRequestBuilder } from './agent/index.js';
+import { AgentRequestBuilderNavigationMetadata, AgentRequestBuilderRequestsMetadata, type AgentRequestBuilder } from './agent/index.js';
 // @ts-ignore
 import { CommandsRequestBuilderNavigationMetadata, CommandsRequestBuilderRequestsMetadata, type CommandsRequestBuilder } from './commands/index.js';
 // @ts-ignore
@@ -106,6 +106,7 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
     get agent(): AgentRequestBuilder;
     /**
      * The commands property
+     * @deprecated 
      */
     get commands(): CommandsRequestBuilder;
     /**
@@ -214,6 +215,7 @@ export const WithSandbox_ItemRequestBuilderUriTemplate = "{+baseurl}/v2/sandboxe
  */
 export const WithSandbox_ItemRequestBuilderNavigationMetadata: Record<Exclude<keyof WithSandbox_ItemRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     agent: {
+        requestsMetadata: AgentRequestBuilderRequestsMetadata,
         navigationMetadata: AgentRequestBuilderNavigationMetadata,
     },
     commands: {

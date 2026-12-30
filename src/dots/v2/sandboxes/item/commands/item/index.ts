@@ -24,6 +24,7 @@ export interface WithPItemRequestBuilder extends BaseRequestBuilder<WithPItemReq
     get stdin(): StdinRequestBuilder;
     /**
      * The stream property
+     * @deprecated 
      */
     get stream(): StreamRequestBuilder;
 }
