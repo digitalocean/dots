@@ -4,7 +4,7 @@
 // @ts-ignore
 import { createError2FromDiscriminatorValue, createErrorEscapedFromDiscriminatorValue, createSandbox_exec_eventFromDiscriminatorValue, createSandbox_exec_sessionFromDiscriminatorValue, createStream_errorFromDiscriminatorValue, serializeSandbox_exec_event, serializeSandbox_exec_session, serializeSandbox_exec_start, serializeStream_error, type Error2, type ErrorEscaped, type Sandbox_exec_event, type Sandbox_exec_session, type Sandbox_exec_start, type Stream_error } from '../../../../models/index.js';
 // @ts-ignore
-import { type WithExec_ItemRequestBuilder, WithExec_ItemRequestBuilderNavigationMetadata } from './item/index.js';
+import { type WithExec_ItemRequestBuilder, WithExec_ItemRequestBuilderNavigationMetadata, WithExec_ItemRequestBuilderRequestsMetadata } from './item/index.js';
 // @ts-ignore
 import { type AdditionalDataHolder, type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type ParseNode, type RequestConfiguration, type RequestInformation, type RequestsMetadata, type SerializationWriter } from '@microsoft/kiota-abstractions';
 
@@ -71,12 +71,12 @@ export interface ExecPostResponse extends AdditionalDataHolder, Parsable {
 export interface ExecRequestBuilder extends BaseRequestBuilder<ExecRequestBuilder> {
     /**
      * Gets an item from the ApiSdk.v2.sandboxes.item.exec.item collection
-     * @param exec_id The ID of the exec session returned by the start stream.
+     * @param exec_id The ID of the exec returned by the `started` event of the start stream.
      * @returns {WithExec_ItemRequestBuilder}
      */
      byExec_id(exec_id: string) : WithExec_ItemRequestBuilder;
     /**
-     * List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+     * List the background execs (running, or exited within the last 5 minutes) andthe PTY execs started with `keep_alive` that are still running. Execs startedwith neither are not listed.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<ExecGetResponse>}
      * @throws {Error2} error when the service returns a 400 status code
@@ -90,7 +90,7 @@ export interface ExecRequestBuilder extends BaseRequestBuilder<ExecRequestBuilde
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<ExecGetResponse | undefined>;
     /**
-     * Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
+     * Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.Set `background` to leave the command running when the stream closes. Thestream then begins with event `started` containing `exec_id` and carries theoutput from the start. List background execs with `GET .../exec`, read onewith `GET .../exec/{exec_id}`, reattach with `GET .../exec/{exec_id}/stream`and end it with `POST .../exec/{exec_id}/kill`.
      * @param body The body of a start-sandbox-exec request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<ExecPostResponse>}
@@ -105,13 +105,13 @@ export interface ExecRequestBuilder extends BaseRequestBuilder<ExecRequestBuilde
      */
      post(body: Sandbox_exec_start, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<ExecPostResponse | undefined>;
     /**
-     * List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+     * List the background execs (running, or exited within the last 5 minutes) andthe PTY execs started with `keep_alive` that are still running. Execs startedwith neither are not listed.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
     /**
-     * Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
+     * Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.Set `background` to leave the command running when the stream closes. Thestream then begins with event `started` containing `exec_id` and carries theoutput from the start. List background execs with `GET .../exec`, read onewith `GET .../exec/{exec_id}`, reattach with `GET .../exec/{exec_id}/stream`and end it with `POST .../exec/{exec_id}/kill`.
      * @param body The body of a start-sandbox-exec request.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
@@ -152,6 +152,7 @@ export const ExecRequestBuilderUriTemplate = "{+baseurl}/v2/sandboxes/{sandbox_i
  */
 export const ExecRequestBuilderNavigationMetadata: Record<Exclude<keyof ExecRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     byExec_id: {
+        requestsMetadata: WithExec_ItemRequestBuilderRequestsMetadata,
         navigationMetadata: WithExec_ItemRequestBuilderNavigationMetadata,
         pathParametersMappings: ["exec_id"],
     },

@@ -106,6 +106,7 @@ export interface WithSandbox_ItemRequestBuilder extends BaseRequestBuilder<WithS
     get agent(): AgentRequestBuilder;
     /**
      * The commands property
+     * @deprecated 
      */
     get commands(): CommandsRequestBuilder;
     /**
