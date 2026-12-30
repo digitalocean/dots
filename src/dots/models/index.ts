@@ -3659,7 +3659,7 @@ export interface ApiDeployment extends AdditionalDataHolder, Parsable {
 export type ApiDeploymentStatus = (typeof ApiDeploymentStatusObject)[keyof typeof ApiDeploymentStatusObject];
 export type ApiDeploymentVisibility = (typeof ApiDeploymentVisibilityObject)[keyof typeof ApiDeploymentVisibilityObject];
 /**
- * Dropbox Data Source
+ * Connecting a Dropbox account to a knowledge base gives every member of your DigitalOcean team access to the contents of the folder you specify, including files added to that folder later. If you don't specify a folder, the entire Dropbox account is indexed and accessible to your team. If you connect a Dropbox account, specify a folder that contains only files you are comfortable sharing with your team. The authorization granted to DigitalOcean through Dropbox's OAuth flow covers read access to the entire account, not only the specified folder. Remove all data sources using this Dropbox connection, or delete the knowledge base, to delete the stored authorization and revoke access in Dropbox.
  */
 export interface ApiDropboxDataSource extends AdditionalDataHolder, Parsable {
     /**
@@ -4748,7 +4748,7 @@ export interface ApiKBDataSource extends AdditionalDataHolder, Parsable {
      */
     chunkingOptions?: ApiChunkingOptions | null;
     /**
-     * Dropbox Data Source
+     * Connecting a Dropbox account to a knowledge base gives every member of your DigitalOcean team access to the contents of the folder you specify, including files added to that folder later. If you don't specify a folder, the entire Dropbox account is indexed and accessible to your team. If you connect a Dropbox account, specify a folder that contains only files you are comfortable sharing with your team. The authorization granted to DigitalOcean through Dropbox's OAuth flow covers read access to the entire account, not only the specified folder. Remove all data sources using this Dropbox connection, or delete the knowledge base, to delete the stored authorization and revoke access in Dropbox.
      */
     dropboxDataSource?: ApiDropboxDataSource | null;
     /**
@@ -27199,6 +27199,42 @@ export function createSandbox_agent_toolFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_update_request_env_vars}
+ */
+// @ts-ignore
+export function createSandbox_agent_update_request_env_varsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_update_request_env_vars;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_update_request_secrets}
+ */
+// @ts-ignore
+export function createSandbox_agent_update_request_secretsFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_update_request_secrets;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_update_request}
+ */
+// @ts-ignore
+export function createSandbox_agent_update_requestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_update_request;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_agent_update}
+ */
+// @ts-ignore
+export function createSandbox_agent_updateFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_agent_update;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_agent}
  */
 // @ts-ignore
@@ -27393,6 +27429,15 @@ export function createSandbox_exec_startFromDiscriminatorValue(parseNode: ParseN
 // @ts-ignore
 export function createSandbox_exec_stdinFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSandbox_exec_stdin;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_exec_truncated}
+ */
+// @ts-ignore
+export function createSandbox_exec_truncatedFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_exec_truncated;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -50207,12 +50252,17 @@ export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {
 // @ts-ignore
 export function deserializeIntoSandbox_agent(sandbox_agent: Partial<Sandbox_agent> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "allow_internet_access": n => { sandbox_agent.allowInternetAccess = n.getBooleanValue(); },
+        "egress": n => { sandbox_agent.egress = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
         "framework": n => { sandbox_agent.framework = n.getObjectValue<Sandbox_agent_framework>(createSandbox_agent_frameworkFromDiscriminatorValue); },
         "harness": n => { sandbox_agent.harness = n.getStringValue(); },
         "inputs": n => { sandbox_agent.inputs = n.getObjectValue<Sandbox_agent_inputs>(createSandbox_agent_inputsFromDiscriminatorValue); },
+        "keep_warm": n => { sandbox_agent.keepWarm = n.getBooleanValue(); },
         "model": n => { sandbox_agent.model = n.getStringValue(); },
+        "name": n => { sandbox_agent.name = n.getStringValue(); },
         "openai_session_id": n => { sandbox_agent.openaiSessionId = n.getStringValue(); },
         "permissions": n => { sandbox_agent.permissions = n.getObjectValue<Sandbox_agent_permissions>(createSandbox_agent_permissionsFromDiscriminatorValue); },
+        "resume_on_topoff": n => { sandbox_agent.resumeOnTopoff = n.getBooleanValue(); },
         "runtime_config": n => { sandbox_agent.runtimeConfig = n.getObjectValue<Sandbox_agent_runtime_config>(createSandbox_agent_runtime_configFromDiscriminatorValue); },
         "secrets": n => { sandbox_agent.secrets = n.getObjectValue<Sandbox_agent_secrets>(createSandbox_agent_secretsFromDiscriminatorValue); },
         "skills": n => { sandbox_agent.skills = n.getCollectionOfObjectValues<Sandbox_agent_skill>(createSandbox_agent_skillFromDiscriminatorValue); },
@@ -50378,6 +50428,72 @@ export function deserializeIntoSandbox_agent_tool_auth(sandbox_agent_tool_auth: 
 }
 /**
  * The deserialization information for the current model
+ * @param Sandbox_agent_update The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_update(sandbox_agent_update: Partial<Sandbox_agent_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "detail": n => { sandbox_agent_update.detail = n.getStringValue(); },
+        "error": n => { sandbox_agent_update.errorEscaped = n.getStringValue(); },
+        "finished_at": n => { sandbox_agent_update.finishedAt = n.getDateValue(); },
+        "kind": n => { sandbox_agent_update.kind = n.getStringValue(); },
+        "reverted": n => { sandbox_agent_update.reverted = n.getBooleanValue(); },
+        "sandbox_id": n => { sandbox_agent_update.sandboxId = n.getStringValue(); },
+        "sections": n => { sandbox_agent_update.sections = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "started_at": n => { sandbox_agent_update.startedAt = n.getDateValue(); },
+        "state": n => { sandbox_agent_update.state = n.getStringValue(); },
+        "update_id": n => { sandbox_agent_update.updateId = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_update_request The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_update_request(sandbox_agent_update_request: Partial<Sandbox_agent_update_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "allow_internet_access": n => { sandbox_agent_update_request.allowInternetAccess = n.getBooleanValue(); },
+        "clear_egress": n => { sandbox_agent_update_request.clearEgress = n.getBooleanValue(); },
+        "clear_skills": n => { sandbox_agent_update_request.clearSkills = n.getBooleanValue(); },
+        "clear_tools": n => { sandbox_agent_update_request.clearTools = n.getBooleanValue(); },
+        "egress": n => { sandbox_agent_update_request.egress = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
+        "env_vars": n => { sandbox_agent_update_request.envVars = n.getObjectValue<Sandbox_agent_update_request_env_vars>(createSandbox_agent_update_request_env_varsFromDiscriminatorValue); },
+        "keep_warm": n => { sandbox_agent_update_request.keepWarm = n.getBooleanValue(); },
+        "model": n => { sandbox_agent_update_request.model = n.getStringValue(); },
+        "name": n => { sandbox_agent_update_request.name = n.getStringValue(); },
+        "permissions": n => { sandbox_agent_update_request.permissions = n.getObjectValue<Sandbox_agent_permissions>(createSandbox_agent_permissionsFromDiscriminatorValue); },
+        "remove_secrets": n => { sandbox_agent_update_request.removeSecrets = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "resume_on_topoff": n => { sandbox_agent_update_request.resumeOnTopoff = n.getBooleanValue(); },
+        "secrets": n => { sandbox_agent_update_request.secrets = n.getObjectValue<Sandbox_agent_update_request_secrets>(createSandbox_agent_update_request_secretsFromDiscriminatorValue); },
+        "skills": n => { sandbox_agent_update_request.skills = n.getCollectionOfObjectValues<Sandbox_agent_skill>(createSandbox_agent_skillFromDiscriminatorValue); },
+        "system_prompt": n => { sandbox_agent_update_request.systemPrompt = n.getStringValue(); },
+        "tools": n => { sandbox_agent_update_request.tools = n.getCollectionOfObjectValues<Sandbox_agent_tool>(createSandbox_agent_toolFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_update_request_env_vars The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_update_request_env_vars(sandbox_agent_update_request_env_vars: Partial<Sandbox_agent_update_request_env_vars> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_agent_update_request_secrets The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_agent_update_request_secrets(sandbox_agent_update_request_secrets: Partial<Sandbox_agent_update_request_secrets> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param Sandbox_command The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -50531,6 +50647,7 @@ export function deserializeIntoSandbox_exec_event(sandbox_exec_event: Partial<Sa
         "started": n => { sandbox_exec_event.started = n.getObjectValue<Sandbox_exec_started>(createSandbox_exec_startedFromDiscriminatorValue); },
         "stderr": n => { sandbox_exec_event.stderr = n.getByteArrayValue(); },
         "stdout": n => { sandbox_exec_event.stdout = n.getByteArrayValue(); },
+        "truncated": n => { sandbox_exec_event.truncated = n.getObjectValue<Sandbox_exec_truncated>(createSandbox_exec_truncatedFromDiscriminatorValue); },
     }
 }
 /**
@@ -50545,6 +50662,7 @@ export function deserializeIntoSandbox_exec_exit(sandbox_exec_exit: Partial<Sand
         "error": n => { sandbox_exec_exit.errorEscaped = n.getStringValue(); },
         "exit_code": n => { sandbox_exec_exit.exitCode = n.getNumberValue(); },
         "status": n => { sandbox_exec_exit.status = n.getStringValue(); },
+        "timed_out": n => { sandbox_exec_exit.timedOut = n.getBooleanValue(); },
     }
 }
 /**
@@ -50591,8 +50709,14 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partial<Sandbox_exec_session> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "background": n => { sandbox_exec_session.background = n.getBooleanValue(); },
+        "ended_at": n => { sandbox_exec_session.endedAt = n.getDateValue(); },
         "exec_id": n => { sandbox_exec_session.execId = n.getStringValue(); },
+        "exit_code": n => { sandbox_exec_session.exitCode = n.getNumberValue(); },
+        "pty": n => { sandbox_exec_session.pty = n.getBooleanValue(); },
         "started_at": n => { sandbox_exec_session.startedAt = n.getDateValue(); },
+        "state": n => { sandbox_exec_session.state = n.getEnumValue<Sandbox_exec_session_state>(Sandbox_exec_session_stateObject); },
+        "timed_out": n => { sandbox_exec_session.timedOut = n.getBooleanValue(); },
         "workdir": n => { sandbox_exec_session.workdir = n.getStringValue(); },
     }
 }
@@ -50605,6 +50729,7 @@ export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partia
 export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sandbox_exec_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "background": n => { sandbox_exec_start.background = n.getBooleanValue(); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
         "keep_alive": n => { sandbox_exec_start.keepAlive = n.getBooleanValue(); },
         "keep_stdin_open": n => { sandbox_exec_start.keepStdinOpen = n.getBooleanValue(); },
@@ -50646,6 +50771,17 @@ export function deserializeIntoSandbox_exec_stdin(sandbox_exec_stdin: Partial<Sa
         "data": n => { sandbox_exec_stdin.data = n.getByteArrayValue(); },
         "eof": n => { sandbox_exec_stdin.eof = n.getBooleanValue(); },
         "offset": n => { sandbox_exec_stdin.offset = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_exec_truncated The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_exec_truncated(sandbox_exec_truncated: Partial<Sandbox_exec_truncated> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "dropped_bytes": n => { sandbox_exec_truncated.droppedBytes = n.getStringValue(); },
     }
 }
 /**
@@ -64857,7 +64993,7 @@ export type Rule_verdict_verdict = (typeof Rule_verdict_verdictObject)[keyof typ
  */
 export interface Sandbox extends AdditionalDataHolder, Parsable {
     /**
-     * The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. Sensitive fields (`secrets`, `runtime_config`) are never returned.
+     * The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. It shows the configuration the agent runs now, including applied updates. Secret values and `runtime_config` are never returned.
      */
     agent?: Sandbox_agent | null;
     /**
@@ -64906,6 +65042,14 @@ export interface Sandbox extends AdditionalDataHolder, Parsable {
  */
 export interface Sandbox_agent extends AdditionalDataHolder, Parsable {
     /**
+     * False when the sandbox can reach only the platform file-transfer host. True otherwise, within the limits of `egress`. Set it at create with `allow_internet_access` on the sandbox.
+     */
+    allowInternetAccess?: boolean | null;
+    /**
+     * The current allow lists and VPC. Omitted when there are none. Set it at create with `network`.
+     */
+    egress?: Sandbox_network | null;
+    /**
      * Required for harness `crewai` and `langgraph`, refused for any other: the repository holding the agent's code, cloned into the sandbox at boot.
      */
     framework?: Sandbox_agent_framework | null;
@@ -64918,9 +65062,17 @@ export interface Sandbox_agent extends AdditionalDataHolder, Parsable {
      */
     inputs?: Sandbox_agent_inputs | null;
     /**
+     * Whether the sandbox is exempt from the automatic pause when idle. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+     */
+    keepWarm?: boolean | null;
+    /**
      * The model the agent uses, as a model id from the inference catalog (for example `anthropic-claude-sonnet-4`). Empty uses the agent's default.
      */
     model?: string | null;
+    /**
+     * The name of the agent session. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+     */
+    name?: string | null;
     /**
      * For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI Agents API session you created for this sandbox.
      */
@@ -64930,11 +65082,15 @@ export interface Sandbox_agent extends AdditionalDataHolder, Parsable {
      */
     permissions?: Sandbox_agent_permissions | null;
     /**
-     * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+     * Whether the sandbox resumes automatically when the team's prepayment balance is restored. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+     */
+    resumeOnTopoff?: boolean | null;
+    /**
+     * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged. Never returned.
      */
     runtimeConfig?: Sandbox_agent_runtime_config | null;
     /**
-     * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+     * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned: a read lists each name, `env_vars` names included, with its `oauth`, `url` and `scheme` when set.
      */
     secrets?: Sandbox_agent_secrets | null;
     /**
@@ -65038,12 +65194,12 @@ export interface Sandbox_agent_permissions extends AdditionalDataHolder, Parsabl
     rules?: Sandbox_agent_permission_rule[] | null;
 }
 /**
- * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.
+ * For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged. Never returned.
  */
 export interface Sandbox_agent_runtime_config extends AdditionalDataHolder, Parsable {
 }
 /**
- * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.
+ * Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned: a read lists each name, `env_vars` names included, with its `oauth`, `url` and `scheme` when set.
  */
 export interface Sandbox_agent_secrets extends AdditionalDataHolder, Parsable {
 }
@@ -65118,6 +65274,130 @@ export interface Sandbox_agent_tool_auth extends AdditionalDataHolder, Parsable 
      * Name of a secret declared in `agent.secrets` or `env_vars`.
      */
     secret?: string | null;
+}
+/**
+ * A live configuration update of a sandbox's agent.
+ */
+export interface Sandbox_agent_update extends AdditionalDataHolder, Parsable {
+    /**
+     * A short explanation, usually of a failed update.
+     */
+    detail?: string | null;
+    /**
+     * Set when `state` is `FAILED`. `update_failed`: the agent refused or did not apply the change. `interrupted`: the update stopped before its outcome was known. `requires_new_session`: this sandbox cannot take the change while it runs; create a new sandbox.
+     */
+    errorEscaped?: string | null;
+    /**
+     * The time the update ended. Omitted while it runs.
+     */
+    finishedAt?: Date | null;
+    /**
+     * `update` for a change you requested, or `rollback` for one made by rolling back the sandbox.
+     */
+    kind?: string | null;
+    /**
+     * True when a `FAILED` update left the agent on its previous configuration. Omitted when false: on a `FAILED` update, the agent may match neither configuration until the next update applies.
+     */
+    reverted?: boolean | null;
+    /**
+     * The ID of the sandbox.
+     */
+    sandboxId?: string | null;
+    /**
+     * The parts of the configuration the request carried. `env_vars` and `secrets` are both reported as `secrets`, and `model` as `env`.
+     */
+    sections?: string[] | null;
+    /**
+     * The time the update started, in ISO 8601 format.
+     */
+    startedAt?: Date | null;
+    /**
+     * `APPLYING` while the update runs. `APPLIED` when it is live. `APPLIED_RESTARTED` when it is live and the agent was restarted to load it. `FAILED` when it did not take effect; see `error`, `reverted` and `detail`.
+     */
+    state?: string | null;
+    /**
+     * The ID of the update.
+     */
+    updateId?: string | null;
+}
+/**
+ * Mutable fields accepted by `PATCH /v2/sandboxes/{sandbox_id}/agent`. Set at least one. The settings `name`, `keep_warm` and `resume_on_topoff` cannot be combined with any other field in one request.
+ */
+export interface Sandbox_agent_update_request extends Parsable {
+    /**
+     * Without `egress`, false blocks everything but the platform file-transfer host. True must be sent with `egress` and does not remove the allow lists; use `clear_egress` for that. Cannot be false with `egress`, or on a sandbox with a VPC.
+     */
+    allowInternetAccess?: boolean | null;
+    /**
+     * Remove the allow lists, allowing all egress (within the VPC, when the sandbox has one). Cannot be combined with `egress` or `allow_internet_access`.
+     */
+    clearEgress?: boolean | null;
+    /**
+     * Remove every skill. Cannot be combined with `skills`.
+     */
+    clearSkills?: boolean | null;
+    /**
+     * Remove every tool. Cannot be combined with `tools`.
+     */
+    clearTools?: boolean | null;
+    /**
+     * Replaces the allow lists. The VPC is fixed at create: `vpc_uuid` can only repeat the current one, and omitting it keeps it. Use `clear_egress` to remove the allow lists.
+     */
+    egress?: Sandbox_network | null;
+    /**
+     * Environment variables to add or overwrite. Others are kept. The values are secrets. Use `remove_secrets` to remove one.
+     */
+    envVars?: Sandbox_agent_update_request_env_vars | null;
+    /**
+     * Exempt the sandbox from the automatic pause when idle.
+     */
+    keepWarm?: boolean | null;
+    /**
+     * The model the agent uses, as a model id from the inference catalog. It cannot be empty.
+     */
+    model?: string | null;
+    /**
+     * A new name for the agent session.
+     */
+    name?: string | null;
+    /**
+     * Replaces the whole tool-permission policy.
+     */
+    permissions?: Sandbox_agent_permissions | null;
+    /**
+     * Names to remove, from `agent.secrets` in the sandbox response. This removes `env_vars` too. A name the sandbox does not have is refused, and so is an OAuth credential: it is fixed while the sandbox runs.
+     */
+    removeSecrets?: string[] | null;
+    /**
+     * Resume the sandbox automatically when the team's prepayment balance is restored.
+     */
+    resumeOnTopoff?: boolean | null;
+    /**
+     * Credentials to add or overwrite, keyed by name. Others are kept. A name cannot also be in `env_vars`.
+     */
+    secrets?: Sandbox_agent_update_request_secrets | null;
+    /**
+     * Replaces every skill. Use `clear_skills` to remove them all; an empty list changes nothing.
+     */
+    skills?: Sandbox_agent_skill[] | null;
+    /**
+     * Replaces the standing instructions given to the agent.
+     */
+    systemPrompt?: string | null;
+    /**
+     * Replaces every tool. Use `clear_tools` to remove them all; an empty list changes nothing.
+     */
+    tools?: Sandbox_agent_tool[] | null;
+}
+/**
+ * Environment variables to add or overwrite. Others are kept. The values are secrets. Use `remove_secrets` to remove one.
+ */
+export interface Sandbox_agent_update_request_env_vars extends AdditionalDataHolder, Parsable {
+}
+/**
+ * Credentials to add or overwrite, keyed by name. Others are kept. A name cannot also be in `env_vars`.
+ */
+export interface Sandbox_agent_update_request_secrets extends AdditionalDataHolder, Parsable {
 }
 /**
  * A command running in a sandbox.
@@ -65272,7 +65552,7 @@ export interface Sandbox_create extends AdditionalDataHolder, Parsable {
      */
     mounts?: Sandbox_mount[] | null;
     /**
-     * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+     * Egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. A sandbox created with an agent returns it in `agent.egress` and can change its allow lists with `PATCH /v2/sandboxes/{sandbox_id}/agent`. For a sandbox without an agent it is applied at create only and is not returned. When set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
      */
     network?: Sandbox_network | null;
     /**
@@ -65321,6 +65601,10 @@ export interface Sandbox_exec_event extends AdditionalDataHolder, Parsable {
      * Base64-encoded stdout chunk.
      */
     stdout?: ArrayBuffer | null;
+    /**
+     * Sent first on a background attach when the exec wrote more than the retained output (the last 1 MiB). The output that follows starts after the dropped bytes.
+     */
+    truncated?: Sandbox_exec_truncated | null;
 }
 export interface Sandbox_exec_exit extends AdditionalDataHolder, Parsable {
     /**
@@ -65339,6 +65623,10 @@ export interface Sandbox_exec_exit extends AdditionalDataHolder, Parsable {
      * Exit status string from the guest.
      */
     status?: string | null;
+    /**
+     * True when a background exec was killed by its timeout.
+     */
+    timedOut?: boolean | null;
 }
 /**
  * An empty keepalive event on the exec stream.
@@ -65376,7 +65664,7 @@ export interface Sandbox_exec_resize extends AdditionalDataHolder, Parsable {
     rows?: number | null;
 }
 /**
- * A running PTY exec started with `keep_alive`.
+ * A background exec, or a running PTY exec started with `keep_alive`.
  */
 export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
     /**
@@ -65384,18 +65672,43 @@ export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
      */
     argv?: string[] | null;
     /**
-     * The ID of the keep-alive exec.
+     * True for an exec started with `background`.
+     */
+    background?: boolean | null;
+    /**
+     * When the exec exited. Absent while it is running.
+     */
+    endedAt?: Date | null;
+    /**
+     * The ID of the exec.
      */
     execId?: string | null;
+    /**
+     * The exit code. Present only once the exec has exited, so `0` differs from still running.
+     */
+    exitCode?: number | null;
+    /**
+     * True when the exec runs on a PTY.
+     */
+    pty?: boolean | null;
     /**
      * When the exec started.
      */
     startedAt?: Date | null;
     /**
+     * Whether the exec is still running.
+     */
+    state?: Sandbox_exec_session_state | null;
+    /**
+     * True when a background exec was killed by its timeout.
+     */
+    timedOut?: boolean | null;
+    /**
      * Working directory of the exec.
      */
     workdir?: string | null;
 }
+export type Sandbox_exec_session_state = (typeof Sandbox_exec_session_stateObject)[keyof typeof Sandbox_exec_session_stateObject];
 /**
  * The body of a start-sandbox-exec request.
  */
@@ -65404,6 +65717,10 @@ export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
      * `argv[0]` is the executable. Empty `argv` is allowed only when `pty` is set (guest default shell, typically `/bin/bash -l`).
      */
     argv?: string[] | null;
+    /**
+     * When true, the command keeps running after the stream closes. The stream begins with event `started` containing `exec_id` and then carries the output. Reattach with `GET .../exec/{exec_id}/stream`, read its state with `GET .../exec/{exec_id}` and end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the command's lifetime (at most 4 hours); zero means 4 hours. Cannot be combined with `pty`, `keep_alive`, `keep_stdin_open` or `stdin`.
+     */
+    background?: boolean | null;
     /**
      * Environment variables for the exec.
      */
@@ -65460,6 +65777,15 @@ export interface Sandbox_exec_stdin extends AdditionalDataHolder, Parsable {
      * Bytes the guest has already accepted. Zero is a valid first write. Encoded as a string per protobuf JSON.
      */
     offset?: string | null;
+}
+/**
+ * Sent first on a background attach when the exec wrote more than the retained output (the last 1 MiB). The output that follows starts after the dropped bytes.
+ */
+export interface Sandbox_exec_truncated extends AdditionalDataHolder, Parsable {
+    /**
+     * How many bytes of output were dropped. Encoded as a string per protobuf JSON.
+     */
+    droppedBytes?: string | null;
 }
 /**
  * The body of a fork request.
@@ -65559,7 +65885,7 @@ export interface Sandbox_mount extends AdditionalDataHolder, Parsable {
     secretKey?: string | null;
 }
 /**
- * Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
+ * Egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. A sandbox created with an agent returns it in `agent.egress` and can change its allow lists with `PATCH /v2/sandboxes/{sandbox_id}/agent`. For a sandbox without an agent it is applied at create only and is not returned. When set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.
  */
 export interface Sandbox_network extends AdditionalDataHolder, Parsable {
     /**
@@ -86328,6 +86654,75 @@ export function serializeSandbox_agent_tool_auth(writer: SerializationWriter, sa
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_update The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_update(writer: SerializationWriter, sandbox_agent_update: Partial<Sandbox_agent_update> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_update || isSerializingDerivedType) { return; }
+    writer.writeStringValue("detail", sandbox_agent_update.detail);
+    writer.writeStringValue("error", sandbox_agent_update.errorEscaped);
+    writer.writeDateValue("finished_at", sandbox_agent_update.finishedAt);
+    writer.writeStringValue("kind", sandbox_agent_update.kind);
+    writer.writeBooleanValue("reverted", sandbox_agent_update.reverted);
+    writer.writeStringValue("sandbox_id", sandbox_agent_update.sandboxId);
+    writer.writeCollectionOfPrimitiveValues<string>("sections", sandbox_agent_update.sections);
+    writer.writeDateValue("started_at", sandbox_agent_update.startedAt);
+    writer.writeStringValue("state", sandbox_agent_update.state);
+    writer.writeStringValue("update_id", sandbox_agent_update.updateId);
+    writer.writeAdditionalData(sandbox_agent_update.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_update_request The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_update_request(writer: SerializationWriter, sandbox_agent_update_request: Partial<Sandbox_agent_update_request> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_update_request || isSerializingDerivedType) { return; }
+    writer.writeBooleanValue("allow_internet_access", sandbox_agent_update_request.allowInternetAccess);
+    writer.writeBooleanValue("clear_egress", sandbox_agent_update_request.clearEgress);
+    writer.writeBooleanValue("clear_skills", sandbox_agent_update_request.clearSkills);
+    writer.writeBooleanValue("clear_tools", sandbox_agent_update_request.clearTools);
+    writer.writeObjectValue<Sandbox_network>("egress", sandbox_agent_update_request.egress, serializeSandbox_network);
+    writer.writeObjectValue<Sandbox_agent_update_request_env_vars>("env_vars", sandbox_agent_update_request.envVars, serializeSandbox_agent_update_request_env_vars);
+    writer.writeBooleanValue("keep_warm", sandbox_agent_update_request.keepWarm);
+    writer.writeStringValue("model", sandbox_agent_update_request.model);
+    writer.writeStringValue("name", sandbox_agent_update_request.name);
+    writer.writeObjectValue<Sandbox_agent_permissions>("permissions", sandbox_agent_update_request.permissions, serializeSandbox_agent_permissions);
+    writer.writeCollectionOfPrimitiveValues<string>("remove_secrets", sandbox_agent_update_request.removeSecrets);
+    writer.writeBooleanValue("resume_on_topoff", sandbox_agent_update_request.resumeOnTopoff);
+    writer.writeObjectValue<Sandbox_agent_update_request_secrets>("secrets", sandbox_agent_update_request.secrets, serializeSandbox_agent_update_request_secrets);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_skill>("skills", sandbox_agent_update_request.skills, serializeSandbox_agent_skill);
+    writer.writeStringValue("system_prompt", sandbox_agent_update_request.systemPrompt);
+    writer.writeCollectionOfObjectValues<Sandbox_agent_tool>("tools", sandbox_agent_update_request.tools, serializeSandbox_agent_tool);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_update_request_env_vars The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_update_request_env_vars(writer: SerializationWriter, sandbox_agent_update_request_env_vars: Partial<Sandbox_agent_update_request_env_vars> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_update_request_env_vars || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_update_request_env_vars.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_agent_update_request_secrets The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_agent_update_request_secrets(writer: SerializationWriter, sandbox_agent_update_request_secrets: Partial<Sandbox_agent_update_request_secrets> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_agent_update_request_secrets || isSerializingDerivedType) { return; }
+    writer.writeAdditionalData(sandbox_agent_update_request_secrets.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Sandbox_command The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -86489,6 +86884,7 @@ export function serializeSandbox_exec_event(writer: SerializationWriter, sandbox
     writer.writeObjectValue<Sandbox_exec_started>("started", sandbox_exec_event.started, serializeSandbox_exec_started);
     writer.writeByteArrayValue("stderr", sandbox_exec_event.stderr);
     writer.writeByteArrayValue("stdout", sandbox_exec_event.stdout);
+    writer.writeObjectValue<Sandbox_exec_truncated>("truncated", sandbox_exec_event.truncated, serializeSandbox_exec_truncated);
     writer.writeAdditionalData(sandbox_exec_event.additionalData);
 }
 /**
@@ -86504,6 +86900,7 @@ export function serializeSandbox_exec_exit(writer: SerializationWriter, sandbox_
     writer.writeStringValue("error", sandbox_exec_exit.errorEscaped);
     writer.writeNumberValue("exit_code", sandbox_exec_exit.exitCode);
     writer.writeStringValue("status", sandbox_exec_exit.status);
+    writer.writeBooleanValue("timed_out", sandbox_exec_exit.timedOut);
     writer.writeAdditionalData(sandbox_exec_exit.additionalData);
 }
 /**
@@ -86565,6 +86962,7 @@ export function serializeSandbox_exec_session(writer: SerializationWriter, sandb
 export function serializeSandbox_exec_start(writer: SerializationWriter, sandbox_exec_start: Partial<Sandbox_exec_start> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sandbox_exec_start || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<string>("argv", sandbox_exec_start.argv);
+    writer.writeBooleanValue("background", sandbox_exec_start.background);
     writer.writeObjectValue<Sandbox_exec_start_env_vars>("env_vars", sandbox_exec_start.envVars, serializeSandbox_exec_start_env_vars);
     writer.writeBooleanValue("keep_alive", sandbox_exec_start.keepAlive);
     writer.writeBooleanValue("keep_stdin_open", sandbox_exec_start.keepStdinOpen);
@@ -86610,6 +87008,18 @@ export function serializeSandbox_exec_stdin(writer: SerializationWriter, sandbox
     writer.writeBooleanValue("eof", sandbox_exec_stdin.eof);
     writer.writeStringValue("offset", sandbox_exec_stdin.offset);
     writer.writeAdditionalData(sandbox_exec_stdin.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_exec_truncated The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_exec_truncated(writer: SerializationWriter, sandbox_exec_truncated: Partial<Sandbox_exec_truncated> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_exec_truncated || isSerializingDerivedType) { return; }
+    writer.writeStringValue("dropped_bytes", sandbox_exec_truncated.droppedBytes);
+    writer.writeAdditionalData(sandbox_exec_truncated.additionalData);
 }
 /**
  * Serializes information the current object
@@ -99119,6 +99529,13 @@ export const Sandbox_command_signalObject = {
     SANDBOX_COMMAND_SIGNAL_UNSPECIFIED: "SANDBOX_COMMAND_SIGNAL_UNSPECIFIED",
     SANDBOX_COMMAND_SIGNAL_SIGTERM: "SANDBOX_COMMAND_SIGNAL_SIGTERM",
     SANDBOX_COMMAND_SIGNAL_SIGKILL: "SANDBOX_COMMAND_SIGNAL_SIGKILL",
+} as const;
+/**
+ * Whether the exec is still running.
+ */
+export const Sandbox_exec_session_stateObject = {
+    Running: "running",
+    Exited: "exited",
 } as const;
 /**
  * The state of a sandbox. Destroying, destroyed, and failed sandboxes are not returned.- `SANDBOX_STATE_RUNNING`: The sandbox is ready to use. - `SANDBOX_STATE_PAUSED`: The sandbox is paused. - `SANDBOX_STATE_CREATING`: The sandbox is still being created and cannot be  used yet. CreateSandbox answers only after the sandbox is running, so only  a concurrent get or list sees this state.
