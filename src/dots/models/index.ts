@@ -3659,7 +3659,7 @@ export interface ApiDeployment extends AdditionalDataHolder, Parsable {
 export type ApiDeploymentStatus = (typeof ApiDeploymentStatusObject)[keyof typeof ApiDeploymentStatusObject];
 export type ApiDeploymentVisibility = (typeof ApiDeploymentVisibilityObject)[keyof typeof ApiDeploymentVisibilityObject];
 /**
- * Dropbox Data Source
+ * Connecting a Dropbox account to a knowledge base gives every member of your DigitalOcean team access to the contents of the folder you specify, including files added to that folder later. If you don't specify a folder, the entire Dropbox account is indexed and accessible to your team. If you connect a Dropbox account, specify a folder that contains only files you are comfortable sharing with your team. The authorization granted to DigitalOcean through Dropbox's OAuth flow covers read access to the entire account, not only the specified folder. Remove all data sources using this Dropbox connection, or delete the knowledge base, to delete the stored authorization and revoke access in Dropbox.
  */
 export interface ApiDropboxDataSource extends AdditionalDataHolder, Parsable {
     /**
@@ -4748,7 +4748,7 @@ export interface ApiKBDataSource extends AdditionalDataHolder, Parsable {
      */
     chunkingOptions?: ApiChunkingOptions | null;
     /**
-     * Dropbox Data Source
+     * Connecting a Dropbox account to a knowledge base gives every member of your DigitalOcean team access to the contents of the folder you specify, including files added to that folder later. If you don't specify a folder, the entire Dropbox account is indexed and accessible to your team. If you connect a Dropbox account, specify a folder that contains only files you are comfortable sharing with your team. The authorization granted to DigitalOcean through Dropbox's OAuth flow covers read access to the entire account, not only the specified folder. Remove all data sources using this Dropbox connection, or delete the knowledge base, to delete the stored authorization and revoke access in Dropbox.
      */
     dropboxDataSource?: ApiDropboxDataSource | null;
     /**
@@ -27397,6 +27397,15 @@ export function createSandbox_exec_stdinFromDiscriminatorValue(parseNode: ParseN
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Sandbox_exec_truncated}
+ */
+// @ts-ignore
+export function createSandbox_exec_truncatedFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoSandbox_exec_truncated;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Sandbox_fork_error}
  */
 // @ts-ignore
@@ -49147,6 +49156,8 @@ export function deserializeIntoProm_matrix_data(prom_matrix_data: Partial<Prom_m
 // @ts-ignore
 export function deserializeIntoProm_matrix_sample(prom_matrix_sample: Partial<Prom_matrix_sample> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
+        "metric": n => { prom_matrix_sample.metric = n.getObjectValue<Prom_metric_labels>(createProm_metric_labelsFromDiscriminatorValue); },
+        "values": n => { prom_matrix_sample.values = n.getObjectValue<UntypedNode>(createUntypedNodeFromDiscriminatorValue); },
     }
 }
 /**
@@ -50531,6 +50542,7 @@ export function deserializeIntoSandbox_exec_event(sandbox_exec_event: Partial<Sa
         "started": n => { sandbox_exec_event.started = n.getObjectValue<Sandbox_exec_started>(createSandbox_exec_startedFromDiscriminatorValue); },
         "stderr": n => { sandbox_exec_event.stderr = n.getByteArrayValue(); },
         "stdout": n => { sandbox_exec_event.stdout = n.getByteArrayValue(); },
+        "truncated": n => { sandbox_exec_event.truncated = n.getObjectValue<Sandbox_exec_truncated>(createSandbox_exec_truncatedFromDiscriminatorValue); },
     }
 }
 /**
@@ -50545,6 +50557,7 @@ export function deserializeIntoSandbox_exec_exit(sandbox_exec_exit: Partial<Sand
         "error": n => { sandbox_exec_exit.errorEscaped = n.getStringValue(); },
         "exit_code": n => { sandbox_exec_exit.exitCode = n.getNumberValue(); },
         "status": n => { sandbox_exec_exit.status = n.getStringValue(); },
+        "timed_out": n => { sandbox_exec_exit.timedOut = n.getBooleanValue(); },
     }
 }
 /**
@@ -50591,8 +50604,14 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partial<Sandbox_exec_session> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "background": n => { sandbox_exec_session.background = n.getBooleanValue(); },
+        "ended_at": n => { sandbox_exec_session.endedAt = n.getDateValue(); },
         "exec_id": n => { sandbox_exec_session.execId = n.getStringValue(); },
+        "exit_code": n => { sandbox_exec_session.exitCode = n.getNumberValue(); },
+        "pty": n => { sandbox_exec_session.pty = n.getBooleanValue(); },
         "started_at": n => { sandbox_exec_session.startedAt = n.getDateValue(); },
+        "state": n => { sandbox_exec_session.state = n.getEnumValue<Sandbox_exec_session_state>(Sandbox_exec_session_stateObject); },
+        "timed_out": n => { sandbox_exec_session.timedOut = n.getBooleanValue(); },
         "workdir": n => { sandbox_exec_session.workdir = n.getStringValue(); },
     }
 }
@@ -50605,6 +50624,7 @@ export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partia
 export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sandbox_exec_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "background": n => { sandbox_exec_start.background = n.getBooleanValue(); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
         "keep_alive": n => { sandbox_exec_start.keepAlive = n.getBooleanValue(); },
         "keep_stdin_open": n => { sandbox_exec_start.keepStdinOpen = n.getBooleanValue(); },
@@ -50646,6 +50666,17 @@ export function deserializeIntoSandbox_exec_stdin(sandbox_exec_stdin: Partial<Sa
         "data": n => { sandbox_exec_stdin.data = n.getByteArrayValue(); },
         "eof": n => { sandbox_exec_stdin.eof = n.getBooleanValue(); },
         "offset": n => { sandbox_exec_stdin.offset = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param Sandbox_exec_truncated The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoSandbox_exec_truncated(sandbox_exec_truncated: Partial<Sandbox_exec_truncated> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "dropped_bytes": n => { sandbox_exec_truncated.droppedBytes = n.getStringValue(); },
     }
 }
 /**
@@ -63601,6 +63632,14 @@ export interface Prom_matrix_data extends AdditionalDataHolder, Parsable {
 }
 export type Prom_matrix_data_resultType = (typeof Prom_matrix_data_resultTypeObject)[keyof typeof Prom_matrix_data_resultTypeObject];
 export interface Prom_matrix_sample extends AdditionalDataHolder, Parsable {
+    /**
+     * Metric labels as key/value pairs. By default, metric names in responses use Prometheus underscored spelling (for example `do_droplets_cpu_time`), even when the request used a dotted selector (for example `do.droplets.cpu_time`).
+     */
+    metric?: Prom_metric_labels | null;
+    /**
+     * The values property
+     */
+    values?: UntypedNode | null;
 }
 /**
  * Metric labels as key/value pairs. By default, metric names in responses use Prometheus underscored spelling (for example `do_droplets_cpu_time`), even when the request used a dotted selector (for example `do.droplets.cpu_time`).
@@ -65321,6 +65360,10 @@ export interface Sandbox_exec_event extends AdditionalDataHolder, Parsable {
      * Base64-encoded stdout chunk.
      */
     stdout?: ArrayBuffer | null;
+    /**
+     * Sent first on a background attach when the exec wrote more than the retained output (the last 1 MiB). The output that follows starts after the dropped bytes.
+     */
+    truncated?: Sandbox_exec_truncated | null;
 }
 export interface Sandbox_exec_exit extends AdditionalDataHolder, Parsable {
     /**
@@ -65339,6 +65382,10 @@ export interface Sandbox_exec_exit extends AdditionalDataHolder, Parsable {
      * Exit status string from the guest.
      */
     status?: string | null;
+    /**
+     * True when a background exec was killed by its timeout.
+     */
+    timedOut?: boolean | null;
 }
 /**
  * An empty keepalive event on the exec stream.
@@ -65376,7 +65423,7 @@ export interface Sandbox_exec_resize extends AdditionalDataHolder, Parsable {
     rows?: number | null;
 }
 /**
- * A running PTY exec started with `keep_alive`.
+ * A background exec, or a running PTY exec started with `keep_alive`.
  */
 export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
     /**
@@ -65384,18 +65431,43 @@ export interface Sandbox_exec_session extends AdditionalDataHolder, Parsable {
      */
     argv?: string[] | null;
     /**
-     * The ID of the keep-alive exec.
+     * True for an exec started with `background`.
+     */
+    background?: boolean | null;
+    /**
+     * When the exec exited. Absent while it is running.
+     */
+    endedAt?: Date | null;
+    /**
+     * The ID of the exec.
      */
     execId?: string | null;
+    /**
+     * The exit code. Present only once the exec has exited, so `0` differs from still running.
+     */
+    exitCode?: number | null;
+    /**
+     * True when the exec runs on a PTY.
+     */
+    pty?: boolean | null;
     /**
      * When the exec started.
      */
     startedAt?: Date | null;
     /**
+     * Whether the exec is still running.
+     */
+    state?: Sandbox_exec_session_state | null;
+    /**
+     * True when a background exec was killed by its timeout.
+     */
+    timedOut?: boolean | null;
+    /**
      * Working directory of the exec.
      */
     workdir?: string | null;
 }
+export type Sandbox_exec_session_state = (typeof Sandbox_exec_session_stateObject)[keyof typeof Sandbox_exec_session_stateObject];
 /**
  * The body of a start-sandbox-exec request.
  */
@@ -65404,6 +65476,10 @@ export interface Sandbox_exec_start extends AdditionalDataHolder, Parsable {
      * `argv[0]` is the executable. Empty `argv` is allowed only when `pty` is set (guest default shell, typically `/bin/bash -l`).
      */
     argv?: string[] | null;
+    /**
+     * When true, the command keeps running after the stream closes. The stream begins with event `started` containing `exec_id` and then carries the output. Reattach with `GET .../exec/{exec_id}/stream`, read its state with `GET .../exec/{exec_id}` and end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the command's lifetime (at most 4 hours); zero means 4 hours. Cannot be combined with `pty`, `keep_alive`, `keep_stdin_open` or `stdin`.
+     */
+    background?: boolean | null;
     /**
      * Environment variables for the exec.
      */
@@ -65460,6 +65536,15 @@ export interface Sandbox_exec_stdin extends AdditionalDataHolder, Parsable {
      * Bytes the guest has already accepted. Zero is a valid first write. Encoded as a string per protobuf JSON.
      */
     offset?: string | null;
+}
+/**
+ * Sent first on a background attach when the exec wrote more than the retained output (the last 1 MiB). The output that follows starts after the dropped bytes.
+ */
+export interface Sandbox_exec_truncated extends AdditionalDataHolder, Parsable {
+    /**
+     * How many bytes of output were dropped. Encoded as a string per protobuf JSON.
+     */
+    droppedBytes?: string | null;
 }
 /**
  * The body of a fork request.
@@ -85015,6 +85100,8 @@ export function serializeProm_matrix_data(writer: SerializationWriter, prom_matr
 // @ts-ignore
 export function serializeProm_matrix_sample(writer: SerializationWriter, prom_matrix_sample: Partial<Prom_matrix_sample> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!prom_matrix_sample || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<Prom_metric_labels>("metric", prom_matrix_sample.metric, serializeProm_metric_labels);
+    writer.writeObjectValue("values", prom_matrix_sample.values);
     writer.writeAdditionalData(prom_matrix_sample.additionalData);
 }
 /**
@@ -86489,6 +86576,7 @@ export function serializeSandbox_exec_event(writer: SerializationWriter, sandbox
     writer.writeObjectValue<Sandbox_exec_started>("started", sandbox_exec_event.started, serializeSandbox_exec_started);
     writer.writeByteArrayValue("stderr", sandbox_exec_event.stderr);
     writer.writeByteArrayValue("stdout", sandbox_exec_event.stdout);
+    writer.writeObjectValue<Sandbox_exec_truncated>("truncated", sandbox_exec_event.truncated, serializeSandbox_exec_truncated);
     writer.writeAdditionalData(sandbox_exec_event.additionalData);
 }
 /**
@@ -86504,6 +86592,7 @@ export function serializeSandbox_exec_exit(writer: SerializationWriter, sandbox_
     writer.writeStringValue("error", sandbox_exec_exit.errorEscaped);
     writer.writeNumberValue("exit_code", sandbox_exec_exit.exitCode);
     writer.writeStringValue("status", sandbox_exec_exit.status);
+    writer.writeBooleanValue("timed_out", sandbox_exec_exit.timedOut);
     writer.writeAdditionalData(sandbox_exec_exit.additionalData);
 }
 /**
@@ -86565,6 +86654,7 @@ export function serializeSandbox_exec_session(writer: SerializationWriter, sandb
 export function serializeSandbox_exec_start(writer: SerializationWriter, sandbox_exec_start: Partial<Sandbox_exec_start> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!sandbox_exec_start || isSerializingDerivedType) { return; }
     writer.writeCollectionOfPrimitiveValues<string>("argv", sandbox_exec_start.argv);
+    writer.writeBooleanValue("background", sandbox_exec_start.background);
     writer.writeObjectValue<Sandbox_exec_start_env_vars>("env_vars", sandbox_exec_start.envVars, serializeSandbox_exec_start_env_vars);
     writer.writeBooleanValue("keep_alive", sandbox_exec_start.keepAlive);
     writer.writeBooleanValue("keep_stdin_open", sandbox_exec_start.keepStdinOpen);
@@ -86610,6 +86700,18 @@ export function serializeSandbox_exec_stdin(writer: SerializationWriter, sandbox
     writer.writeBooleanValue("eof", sandbox_exec_stdin.eof);
     writer.writeStringValue("offset", sandbox_exec_stdin.offset);
     writer.writeAdditionalData(sandbox_exec_stdin.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param Sandbox_exec_truncated The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeSandbox_exec_truncated(writer: SerializationWriter, sandbox_exec_truncated: Partial<Sandbox_exec_truncated> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!sandbox_exec_truncated || isSerializingDerivedType) { return; }
+    writer.writeStringValue("dropped_bytes", sandbox_exec_truncated.droppedBytes);
+    writer.writeAdditionalData(sandbox_exec_truncated.additionalData);
 }
 /**
  * Serializes information the current object
@@ -99119,6 +99221,13 @@ export const Sandbox_command_signalObject = {
     SANDBOX_COMMAND_SIGNAL_UNSPECIFIED: "SANDBOX_COMMAND_SIGNAL_UNSPECIFIED",
     SANDBOX_COMMAND_SIGNAL_SIGTERM: "SANDBOX_COMMAND_SIGNAL_SIGTERM",
     SANDBOX_COMMAND_SIGNAL_SIGKILL: "SANDBOX_COMMAND_SIGNAL_SIGKILL",
+} as const;
+/**
+ * Whether the exec is still running.
+ */
+export const Sandbox_exec_session_stateObject = {
+    Running: "running",
+    Exited: "exited",
 } as const;
 /**
  * The state of a sandbox. Destroying, destroyed, and failed sandboxes are not returned.- `SANDBOX_STATE_RUNNING`: The sandbox is ready to use. - `SANDBOX_STATE_PAUSED`: The sandbox is paused. - `SANDBOX_STATE_CREATING`: The sandbox is still being created and cannot be  used yet. CreateSandbox answers only after the sandbox is running, so only  a concurrent get or list sees this state.

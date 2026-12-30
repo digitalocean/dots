@@ -55,7 +55,7 @@ export interface StreamGetResponse extends AdditionalDataHolder, Parsable {
  */
 export interface StreamRequestBuilder extends BaseRequestBuilder<StreamRequestBuilder> {
     /**
-     * Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
+     * **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream` instead.Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<StreamGetResponse>}
      * @throws {ErrorEscaped} error when the service returns a 401 status code
@@ -64,12 +64,14 @@ export interface StreamRequestBuilder extends BaseRequestBuilder<StreamRequestBu
      * @throws {ErrorEscaped} error when the service returns a 429 status code
      * @throws {ErrorEscaped} error when the service returns a 500 status code
      * @throws {ErrorEscaped} error when the service returns a 4XX or 5XX status code
+     * @deprecated 
      */
      get(requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<StreamGetResponse | undefined>;
     /**
-     * Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
+     * **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream` instead.Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
+     * @deprecated 
      */
      toGetRequestInformation(requestConfiguration?: RequestConfiguration<object> | undefined) : RequestInformation;
 }
