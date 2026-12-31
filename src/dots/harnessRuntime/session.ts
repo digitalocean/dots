@@ -441,9 +441,10 @@ export class Session {
     }
 
     /**
-     * Why the session is paused, as last read: `manual`, `idle`, `zero_balance`
-     * or `trigger` (a reuse trigger paused it after a run). Undefined when it is
-     * not paused. Treat an unknown value as an opaque reason.
+     * Why the session is paused, as last read: `manual`, `idle`, `zero_balance`,
+     * `low_credit_balance` (credit is running low; the next input resumes the
+     * session) or `trigger` (a reuse trigger paused it after a run). Undefined
+     * when it is not paused. Treat an unknown value as an opaque reason.
      */
     get pauseReason(): string | undefined {
         return this.info.pauseReason || undefined;
