@@ -31675,7 +31675,7 @@ export function deserializeIntoAddons_app_metadata(addons_app_metadata: Partial<
         "display_name": n => { addons_app_metadata.displayName = n.getStringValue(); },
         "id": n => { addons_app_metadata.id = n.getNumberValue(); },
         "name": n => { addons_app_metadata.name = n.getStringValue(); },
-        "options": n => { addons_app_metadata.options = n.getCollectionOfPrimitiveValues<string>(); },
+        "options": n => { addons_app_metadata.options = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { addons_app_metadata.type = n.getEnumValue<Addons_app_metadata_type>(Addons_app_metadata_typeObject); },
     }
 }
@@ -32091,7 +32091,7 @@ export function deserializeIntoAgent_manifest_spec_runtime_config(agent_manifest
 // @ts-ignore
 export function deserializeIntoAgent_manifest_spec_runtime_custom(agent_manifest_spec_runtime_custom: Partial<Agent_manifest_spec_runtime_custom> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "entrypoint": n => { agent_manifest_spec_runtime_custom.entrypoint = n.getCollectionOfPrimitiveValues<string>(); },
+        "entrypoint": n => { agent_manifest_spec_runtime_custom.entrypoint = n.getCollectionOfPrimitiveValues<string>("string"); },
         "image": n => { agent_manifest_spec_runtime_custom.image = n.getStringValue(); },
     }
 }
@@ -32121,7 +32121,7 @@ export function deserializeIntoAgent_manifest_spec_sandbox(agent_manifest_spec_s
 export function deserializeIntoAgent_manifest_spec_sandbox_egress(agent_manifest_spec_sandbox_egress: Partial<Agent_manifest_spec_sandbox_egress> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "allow": n => { agent_manifest_spec_sandbox_egress.allow = n.getCollectionOfObjectValues<Agent_manifest_spec_sandbox_egress_allow>(createAgent_manifest_spec_sandbox_egress_allowFromDiscriminatorValue); },
-        "allowIps": n => { agent_manifest_spec_sandbox_egress.allowIps = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowIps": n => { agent_manifest_spec_sandbox_egress.allowIps = n.getCollectionOfPrimitiveValues<string>("string"); },
         "subnetUuid": n => { agent_manifest_spec_sandbox_egress.subnetUuid = n.getStringValue(); },
         "unrestricted": n => { agent_manifest_spec_sandbox_egress.unrestricted = n.getBooleanValue(); },
         "vpcUuid": n => { agent_manifest_spec_sandbox_egress.vpcUuid = n.getStringValue(); },
@@ -32205,7 +32205,7 @@ export function deserializeIntoAgent_manifest_spec_serving_scaleToZero(agent_man
 // @ts-ignore
 export function deserializeIntoAgent_manifest_spec_skills(agent_manifest_spec_skills: Partial<Agent_manifest_spec_skills> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowedTools": n => { agent_manifest_spec_skills.allowedTools = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowedTools": n => { agent_manifest_spec_skills.allowedTools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "description": n => { agent_manifest_spec_skills.description = n.getStringValue(); },
         "instructions": n => { agent_manifest_spec_skills.instructions = n.getStringValue(); },
         "license": n => { agent_manifest_spec_skills.license = n.getStringValue(); },
@@ -32245,9 +32245,9 @@ export function deserializeIntoAgent_manifest_spec_tools_mcpServers(agent_manife
     return {
         "auth": n => { agent_manifest_spec_tools_mcpServers.auth = n.getObjectValue<Agent_manifest_spec_tools_mcpServers_auth>(createAgent_manifest_spec_tools_mcpServers_authFromDiscriminatorValue); },
         "name": n => { agent_manifest_spec_tools_mcpServers.name = n.getStringValue(); },
-        "preloadTools": n => { agent_manifest_spec_tools_mcpServers.preloadTools = n.getCollectionOfPrimitiveValues<string>(); },
+        "preloadTools": n => { agent_manifest_spec_tools_mcpServers.preloadTools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "ref": n => { agent_manifest_spec_tools_mcpServers.ref = n.getStringValue(); },
-        "tools": n => { agent_manifest_spec_tools_mcpServers.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { agent_manifest_spec_tools_mcpServers.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "url": n => { agent_manifest_spec_tools_mcpServers.url = n.getStringValue(); },
     }
 }
@@ -32271,7 +32271,7 @@ export function deserializeIntoAgent_manifest_spec_tools_mcpServers_auth(agent_m
 // @ts-ignore
 export function deserializeIntoAgent_manifest_spec_workspace(agent_manifest_spec_workspace: Partial<Agent_manifest_spec_workspace> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "repos": n => { agent_manifest_spec_workspace.repos = n.getCollectionOfPrimitiveValues<string>(); },
+        "repos": n => { agent_manifest_spec_workspace.repos = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -32334,8 +32334,8 @@ export function deserializeIntoAlert_policy(alert_policy: Partial<Alert_policy> 
         "compare": n => { alert_policy.compare = n.getEnumValue<Alert_policy_compare>(Alert_policy_compareObject); },
         "description": n => { alert_policy.description = n.getStringValue(); },
         "enabled": n => { alert_policy.enabled = n.getBooleanValue(); },
-        "entities": n => { alert_policy.entities = n.getCollectionOfPrimitiveValues<string>(); },
-        "tags": n => { alert_policy.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "entities": n => { alert_policy.entities = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tags": n => { alert_policy.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { alert_policy.type = n.getEnumValue<Alert_policy_type>(Alert_policy_typeObject); },
         "uuid": n => { alert_policy.uuid = n.getStringValue(); },
         "value": n => { alert_policy.value = n.getNumberValue(); },
@@ -32354,8 +32354,8 @@ export function deserializeIntoAlert_policy_request(alert_policy_request: Partia
         "compare": n => { alert_policy_request.compare = n.getEnumValue<Alert_policy_request_compare>(Alert_policy_request_compareObject); },
         "description": n => { alert_policy_request.description = n.getStringValue(); },
         "enabled": n => { alert_policy_request.enabled = n.getBooleanValue(); },
-        "entities": n => { alert_policy_request.entities = n.getCollectionOfPrimitiveValues<string>(); },
-        "tags": n => { alert_policy_request.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "entities": n => { alert_policy_request.entities = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tags": n => { alert_policy_request.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { alert_policy_request.type = n.getEnumValue<Alert_policy_request_type>(Alert_policy_request_typeObject); },
         "value": n => { alert_policy_request.value = n.getNumberValue(); },
         "window": n => { alert_policy_request.window = n.getEnumValue<Alert_policy_request_window>(Alert_policy_request_windowObject); },
@@ -32452,7 +32452,7 @@ export function deserializeIntoAlert_updatable(alert_updatable: Partial<Alert_up
 // @ts-ignore
 export function deserializeIntoAlerts(alerts: Partial<Alerts> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "email": n => { alerts.email = n.getCollectionOfPrimitiveValues<string>(); },
+        "email": n => { alerts.email = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slack": n => { alerts.slack = n.getCollectionOfObjectValues<Slack_details>(createSlack_detailsFromDiscriminatorValue); },
     }
 }
@@ -32544,7 +32544,7 @@ export function deserializeIntoApiAgent(apiAgent: Partial<ApiAgent> | undefined 
         "route_created_by": n => { apiAgent.routeCreatedBy = n.getStringValue(); },
         "route_name": n => { apiAgent.routeName = n.getStringValue(); },
         "route_uuid": n => { apiAgent.routeUuid = n.getStringValue(); },
-        "tags": n => { apiAgent.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiAgent.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "temperature": n => { apiAgent.temperature = n.getNumberValue(); },
         "template": n => { apiAgent.template = n.getObjectValue<ApiAgentTemplate>(createApiAgentTemplateFromDiscriminatorValue); },
         "thinking_token_budget": n => { apiAgent.thinkingTokenBudget = n.getNumberValue(); },
@@ -32554,7 +32554,7 @@ export function deserializeIntoApiAgent(apiAgent: Partial<ApiAgent> | undefined 
         "user_id": n => { apiAgent.userId = n.getStringValue(); },
         "uuid": n => { apiAgent.uuid = n.getStringValue(); },
         "version_hash": n => { apiAgent.versionHash = n.getStringValue(); },
-        "vpc_egress_ips": n => { apiAgent.vpcEgressIps = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_egress_ips": n => { apiAgent.vpcEgressIps = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vpc_uuid": n => { apiAgent.vpcUuid = n.getStringValue(); },
         "web_fetch_enabled": n => { apiAgent.webFetchEnabled = n.getBooleanValue(); },
         "web_search_enabled": n => { apiAgent.webSearchEnabled = n.getBooleanValue(); },
@@ -32789,7 +32789,7 @@ export function deserializeIntoApiAgentPublic(apiAgentPublic: Partial<ApiAgentPu
         "route_created_by": n => { apiAgentPublic.routeCreatedBy = n.getStringValue(); },
         "route_name": n => { apiAgentPublic.routeName = n.getStringValue(); },
         "route_uuid": n => { apiAgentPublic.routeUuid = n.getStringValue(); },
-        "tags": n => { apiAgentPublic.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiAgentPublic.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "temperature": n => { apiAgentPublic.temperature = n.getNumberValue(); },
         "template": n => { apiAgentPublic.template = n.getObjectValue<ApiAgentTemplate>(createApiAgentTemplateFromDiscriminatorValue); },
         "thinking_token_budget": n => { apiAgentPublic.thinkingTokenBudget = n.getNumberValue(); },
@@ -32838,7 +32838,7 @@ export function deserializeIntoApiAgentTemplate(apiAgentTemplate: Partial<ApiAge
         "name": n => { apiAgentTemplate.name = n.getStringValue(); },
         "short_description": n => { apiAgentTemplate.shortDescription = n.getStringValue(); },
         "summary": n => { apiAgentTemplate.summary = n.getStringValue(); },
-        "tags": n => { apiAgentTemplate.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiAgentTemplate.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "temperature": n => { apiAgentTemplate.temperature = n.getNumberValue(); },
         "template_type": n => { apiAgentTemplate.templateType = n.getEnumValue<ApiAgentTemplateType>(ApiAgentTemplateTypeObject) ?? ApiAgentTemplateTypeObject.AGENT_TEMPLATE_TYPE_STANDARD; },
         "top_p": n => { apiAgentTemplate.topP = n.getNumberValue(); },
@@ -32884,7 +32884,7 @@ export function deserializeIntoApiAgentVersion(apiAgentVersion: Partial<ApiAgent
         "name": n => { apiAgentVersion.name = n.getStringValue(); },
         "provide_citations": n => { apiAgentVersion.provideCitations = n.getBooleanValue(); },
         "retrieval_method": n => { apiAgentVersion.retrievalMethod = n.getEnumValue<ApiRetrievalMethod>(ApiRetrievalMethodObject) ?? ApiRetrievalMethodObject.RETRIEVAL_METHOD_UNKNOWN; },
-        "tags": n => { apiAgentVersion.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiAgentVersion.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "temperature": n => { apiAgentVersion.temperature = n.getNumberValue(); },
         "top_p": n => { apiAgentVersion.topP = n.getNumberValue(); },
         "trigger_action": n => { apiAgentVersion.triggerAction = n.getStringValue(); },
@@ -33079,7 +33079,7 @@ export function deserializeIntoApiCandidateInferenceConfig(apiCandidateInference
 // @ts-ignore
 export function deserializeIntoApiChatbot(apiChatbot: Partial<ApiChatbot> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_domains": n => { apiChatbot.allowedDomains = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_domains": n => { apiChatbot.allowedDomains = n.getCollectionOfPrimitiveValues<string>("string"); },
         "button_background_color": n => { apiChatbot.buttonBackgroundColor = n.getStringValue(); },
         "logo": n => { apiChatbot.logo = n.getStringValue(); },
         "name": n => { apiChatbot.name = n.getStringValue(); },
@@ -33150,7 +33150,7 @@ export function deserializeIntoApiCreateAgentInputPublic(apiCreateAgentInputPubl
         "anthropic_key_uuid": n => { apiCreateAgentInputPublic.anthropicKeyUuid = n.getStringValue(); },
         "description": n => { apiCreateAgentInputPublic.description = n.getStringValue(); },
         "instruction": n => { apiCreateAgentInputPublic.instruction = n.getStringValue(); },
-        "knowledge_base_uuid": n => { apiCreateAgentInputPublic.knowledgeBaseUuid = n.getCollectionOfPrimitiveValues<string>(); },
+        "knowledge_base_uuid": n => { apiCreateAgentInputPublic.knowledgeBaseUuid = n.getCollectionOfPrimitiveValues<string>("string"); },
         "mcp_servers": n => { apiCreateAgentInputPublic.mcpServers = n.getCollectionOfObjectValues<ApiMcpServer>(createApiMcpServerFromDiscriminatorValue); },
         "model_provider_key_uuid": n => { apiCreateAgentInputPublic.modelProviderKeyUuid = n.getStringValue(); },
         "model_router_uuid": n => { apiCreateAgentInputPublic.modelRouterUuid = n.getStringValue(); },
@@ -33161,7 +33161,7 @@ export function deserializeIntoApiCreateAgentInputPublic(apiCreateAgentInputPubl
         "reasoning_effort": n => { apiCreateAgentInputPublic.reasoningEffort = n.getStringValue(); },
         "region": n => { apiCreateAgentInputPublic.region = n.getStringValue(); },
         "router_preset_slug": n => { apiCreateAgentInputPublic.routerPresetSlug = n.getStringValue(); },
-        "tags": n => { apiCreateAgentInputPublic.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiCreateAgentInputPublic.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "thinking_token_budget": n => { apiCreateAgentInputPublic.thinkingTokenBudget = n.getNumberValue(); },
         "web_fetch_enabled": n => { apiCreateAgentInputPublic.webFetchEnabled = n.getBooleanValue(); },
         "web_search_enabled": n => { apiCreateAgentInputPublic.webSearchEnabled = n.getBooleanValue(); },
@@ -33285,7 +33285,7 @@ export function deserializeIntoApiCreateEvaluationTestCaseInputPublic(apiCreateE
         "agent_workspace_name": n => { apiCreateEvaluationTestCaseInputPublic.agentWorkspaceName = n.getStringValue(); },
         "dataset_uuid": n => { apiCreateEvaluationTestCaseInputPublic.datasetUuid = n.getStringValue(); },
         "description": n => { apiCreateEvaluationTestCaseInputPublic.description = n.getStringValue(); },
-        "metrics": n => { apiCreateEvaluationTestCaseInputPublic.metrics = n.getCollectionOfPrimitiveValues<string>(); },
+        "metrics": n => { apiCreateEvaluationTestCaseInputPublic.metrics = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { apiCreateEvaluationTestCaseInputPublic.name = n.getStringValue(); },
         "star_metric": n => { apiCreateEvaluationTestCaseInputPublic.starMetric = n.getObjectValue<ApiStarMetric>(createApiStarMetricFromDiscriminatorValue); },
         "workspace_uuid": n => { apiCreateEvaluationTestCaseInputPublic.workspaceUuid = n.getStringValue(); },
@@ -33345,7 +33345,7 @@ export function deserializeIntoApiCreateKnowledgeBaseInputPublic(apiCreateKnowle
         "region": n => { apiCreateKnowledgeBaseInputPublic.region = n.getStringValue(); },
         "reranking_config": n => { apiCreateKnowledgeBaseInputPublic.rerankingConfig = n.getObjectValue<ApiRerankingConfiguration>(createApiRerankingConfigurationFromDiscriminatorValue); },
         "size": n => { apiCreateKnowledgeBaseInputPublic.size = n.getEnumValue<ApiOpenSearchPlanSize>(ApiOpenSearchPlanSizeObject) ?? ApiOpenSearchPlanSizeObject.OPEN_SEARCH_PLAN_SIZE_UNSPECIFIED; },
-        "tags": n => { apiCreateKnowledgeBaseInputPublic.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiCreateKnowledgeBaseInputPublic.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vpc_uuid": n => { apiCreateKnowledgeBaseInputPublic.vpcUuid = n.getStringValue(); },
     }
 }
@@ -33398,7 +33398,7 @@ export function deserializeIntoApiCreateModelEvaluationRunInputPublic(apiCreateM
         "epochs": n => { apiCreateModelEvaluationRunInputPublic.epochs = n.getNumberValue(); },
         "eval_preset_uuid": n => { apiCreateModelEvaluationRunInputPublic.evalPresetUuid = n.getStringValue(); },
         "judge_model_uuid": n => { apiCreateModelEvaluationRunInputPublic.judgeModelUuid = n.getStringValue(); },
-        "metric_uuids": n => { apiCreateModelEvaluationRunInputPublic.metricUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "metric_uuids": n => { apiCreateModelEvaluationRunInputPublic.metricUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { apiCreateModelEvaluationRunInputPublic.name = n.getStringValue(); },
         "preset_name": n => { apiCreateModelEvaluationRunInputPublic.presetName = n.getStringValue(); },
         "preset_save_sections": n => { apiCreateModelEvaluationRunInputPublic.presetSaveSections = n.getCollectionOfEnumValues<ApiPresetSaveSection>(ApiPresetSaveSectionObject); },
@@ -33427,10 +33427,10 @@ export function deserializeIntoApiCreateModelEvaluationRunOutput(apiCreateModelE
 export function deserializeIntoApiCreateModelRouterInputPublic(apiCreateModelRouterInputPublic: Partial<ApiCreateModelRouterInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "description": n => { apiCreateModelRouterInputPublic.description = n.getStringValue(); },
-        "fallback_models": n => { apiCreateModelRouterInputPublic.fallbackModels = n.getCollectionOfPrimitiveValues<string>(); },
+        "fallback_models": n => { apiCreateModelRouterInputPublic.fallbackModels = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { apiCreateModelRouterInputPublic.name = n.getStringValue(); },
         "policies": n => { apiCreateModelRouterInputPublic.policies = n.getCollectionOfObjectValues<ApiModelRouterTaskPolicy>(createApiModelRouterTaskPolicyFromDiscriminatorValue); },
-        "regions": n => { apiCreateModelRouterInputPublic.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { apiCreateModelRouterInputPublic.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -33533,7 +33533,7 @@ export function deserializeIntoApiCreateScenarioSetUploadPresignedUrlsInputPubli
 // @ts-ignore
 export function deserializeIntoApiCreateScheduledIndexingInputPublic(apiCreateScheduledIndexingInputPublic: Partial<ApiCreateScheduledIndexingInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "days": n => { apiCreateScheduledIndexingInputPublic.days = n.getCollectionOfPrimitiveValues<number>(); },
+        "days": n => { apiCreateScheduledIndexingInputPublic.days = n.getCollectionOfPrimitiveValues<number>("number"); },
         "knowledge_base_uuid": n => { apiCreateScheduledIndexingInputPublic.knowledgeBaseUuid = n.getStringValue(); },
         "time": n => { apiCreateScheduledIndexingInputPublic.time = n.getStringValue(); },
     }
@@ -33597,7 +33597,7 @@ export function deserializeIntoApiCreateSimulationRunOutput(apiCreateSimulationR
 // @ts-ignore
 export function deserializeIntoApiCreateWorkspaceInputPublic(apiCreateWorkspaceInputPublic: Partial<ApiCreateWorkspaceInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "agent_uuids": n => { apiCreateWorkspaceInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "agent_uuids": n => { apiCreateWorkspaceInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "description": n => { apiCreateWorkspaceInputPublic.description = n.getStringValue(); },
         "name": n => { apiCreateWorkspaceInputPublic.name = n.getStringValue(); },
     }
@@ -33646,10 +33646,10 @@ export function deserializeIntoApiCustomModel(apiCustomModel: Partial<ApiCustomM
         "description": n => { apiCustomModel.description = n.getStringValue(); },
         "error_message": n => { apiCustomModel.errorMessage = n.getStringValue(); },
         "file_count": n => { apiCustomModel.fileCount = n.getNumberValue(); },
-        "input_modalities": n => { apiCustomModel.inputModalities = n.getCollectionOfPrimitiveValues<string>(); },
+        "input_modalities": n => { apiCustomModel.inputModalities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "license": n => { apiCustomModel.license = n.getStringValue(); },
         "name": n => { apiCustomModel.name = n.getStringValue(); },
-        "output_modalities": n => { apiCustomModel.outputModalities = n.getCollectionOfPrimitiveValues<string>(); },
+        "output_modalities": n => { apiCustomModel.outputModalities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "parameters": n => { apiCustomModel.parameters = n.getStringValue(); },
         "source_ref": n => { apiCustomModel.sourceRef = n.getObjectValue<CustomModelSourceRef>(createCustomModelSourceRefFromDiscriminatorValue); },
         "source_type": n => { apiCustomModel.sourceType = n.getEnumValue<CustomModelSourceType>(CustomModelSourceTypeObject) ?? CustomModelSourceTypeObject.SOURCE_TYPE_UNSPECIFIED; },
@@ -34130,7 +34130,7 @@ export function deserializeIntoApiEvaluationTestCase(apiEvaluationTestCase: Part
 // @ts-ignore
 export function deserializeIntoApiEvaluationTestCaseMetricList(apiEvaluationTestCaseMetricList: Partial<ApiEvaluationTestCaseMetricList> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "metric_uuids": n => { apiEvaluationTestCaseMetricList.metricUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "metric_uuids": n => { apiEvaluationTestCaseMetricList.metricUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -34659,7 +34659,7 @@ export function deserializeIntoApiIndexingJob(apiIndexingJob: Partial<ApiIndexin
         "completed_datasources": n => { apiIndexingJob.completedDatasources = n.getNumberValue(); },
         "created_at": n => { apiIndexingJob.createdAt = n.getDateValue(); },
         "data_source_jobs": n => { apiIndexingJob.dataSourceJobs = n.getCollectionOfObjectValues<ApiIndexedDataSource>(createApiIndexedDataSourceFromDiscriminatorValue); },
-        "data_source_uuids": n => { apiIndexingJob.dataSourceUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "data_source_uuids": n => { apiIndexingJob.dataSourceUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "finished_at": n => { apiIndexingJob.finishedAt = n.getDateValue(); },
         "is_report_available": n => { apiIndexingJob.isReportAvailable = n.getBooleanValue(); },
         "knowledge_base_uuid": n => { apiIndexingJob.knowledgeBaseUuid = n.getStringValue(); },
@@ -34712,7 +34712,7 @@ export function deserializeIntoApiKnowledgeBase(apiKnowledgeBase: Partial<ApiKno
         "project_id": n => { apiKnowledgeBase.projectId = n.getStringValue(); },
         "region": n => { apiKnowledgeBase.region = n.getStringValue(); },
         "reranking_config": n => { apiKnowledgeBase.rerankingConfig = n.getObjectValue<ApiRerankingConfiguration>(createApiRerankingConfigurationFromDiscriminatorValue); },
-        "tags": n => { apiKnowledgeBase.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiKnowledgeBase.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { apiKnowledgeBase.updatedAt = n.getDateValue(); },
         "user_id": n => { apiKnowledgeBase.userId = n.getStringValue(); },
         "uuid": n => { apiKnowledgeBase.uuid = n.getStringValue(); },
@@ -35109,10 +35109,10 @@ export function deserializeIntoApiListModelAPIKeysOutput(apiListModelAPIKeysOutp
 // @ts-ignore
 export function deserializeIntoApiListModelCatalogOutput(apiListModelCatalogOutput: Partial<ApiListModelCatalogOutput> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "available_availability": n => { apiListModelCatalogOutput.availableAvailability = n.getCollectionOfPrimitiveValues<string>(); },
-        "available_badges": n => { apiListModelCatalogOutput.availableBadges = n.getCollectionOfPrimitiveValues<string>(); },
-        "available_model_types": n => { apiListModelCatalogOutput.availableModelTypes = n.getCollectionOfPrimitiveValues<string>(); },
-        "available_providers": n => { apiListModelCatalogOutput.availableProviders = n.getCollectionOfPrimitiveValues<string>(); },
+        "available_availability": n => { apiListModelCatalogOutput.availableAvailability = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "available_badges": n => { apiListModelCatalogOutput.availableBadges = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "available_model_types": n => { apiListModelCatalogOutput.availableModelTypes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "available_providers": n => { apiListModelCatalogOutput.availableProviders = n.getCollectionOfPrimitiveValues<string>("string"); },
         "available_sort_by": n => { apiListModelCatalogOutput.availableSortBy = n.getCollectionOfEnumValues<ApiModelCatalogSortBy>(ApiModelCatalogSortByObject); },
         "available_sort_directions": n => { apiListModelCatalogOutput.availableSortDirections = n.getCollectionOfEnumValues<ApiSortDirection>(ApiSortDirectionObject); },
         "data": n => { apiListModelCatalogOutput.data = n.getCollectionOfObjectValues<ApiModelCatalogEntry>(createApiModelCatalogEntryFromDiscriminatorValue); },
@@ -35128,9 +35128,9 @@ export function deserializeIntoApiListModelCatalogOutput(apiListModelCatalogOutp
 export function deserializeIntoApiListModelCatalogV2Output(apiListModelCatalogV2Output: Partial<ApiListModelCatalogV2Output> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "available_badges": n => { apiListModelCatalogV2Output.availableBadges = n.getCollectionOfEnumValues<ApiModelCatalogBadge>(ApiModelCatalogBadgeObject); },
-        "available_creators": n => { apiListModelCatalogV2Output.availableCreators = n.getCollectionOfPrimitiveValues<string>(); },
+        "available_creators": n => { apiListModelCatalogV2Output.availableCreators = n.getCollectionOfPrimitiveValues<string>("string"); },
         "available_input_modalities": n => { apiListModelCatalogV2Output.availableInputModalities = n.getCollectionOfEnumValues<ApiModelModality>(ApiModelModalityObject); },
-        "available_model_types": n => { apiListModelCatalogV2Output.availableModelTypes = n.getCollectionOfPrimitiveValues<string>(); },
+        "available_model_types": n => { apiListModelCatalogV2Output.availableModelTypes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "available_output_modalities": n => { apiListModelCatalogV2Output.availableOutputModalities = n.getCollectionOfEnumValues<ApiModelModality>(ApiModelModalityObject); },
         "available_products": n => { apiListModelCatalogV2Output.availableProducts = n.getCollectionOfEnumValues<ApiModelCatalogProduct>(ApiModelCatalogProductObject); },
         "available_serving": n => { apiListModelCatalogV2Output.availableServing = n.getCollectionOfEnumValues<ApiModelServing>(ApiModelServingObject); },
@@ -35262,7 +35262,7 @@ export function deserializeIntoApiListRegionsOutput(apiListRegionsOutput: Partia
 // @ts-ignore
 export function deserializeIntoApiListScenarioLibraryOutput(apiListScenarioLibraryOutput: Partial<ApiListScenarioLibraryOutput> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "available_categories": n => { apiListScenarioLibraryOutput.availableCategories = n.getCollectionOfPrimitiveValues<string>(); },
+        "available_categories": n => { apiListScenarioLibraryOutput.availableCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
         "available_sort_by": n => { apiListScenarioLibraryOutput.availableSortBy = n.getCollectionOfEnumValues<ApiScenarioLibrarySortField>(ApiScenarioLibrarySortFieldObject); },
         "available_sort_directions": n => { apiListScenarioLibraryOutput.availableSortDirections = n.getCollectionOfEnumValues<ApiSortDirection>(ApiSortDirectionObject); },
         "links": n => { apiListScenarioLibraryOutput.links = n.getObjectValue<ApiLinks>(createApiLinksFromDiscriminatorValue); },
@@ -35382,7 +35382,7 @@ export function deserializeIntoApiLLMSpan_tools(apiLLMSpan_tools: Partial<ApiLLM
 // @ts-ignore
 export function deserializeIntoApiMcpServer(apiMcpServer: Partial<ApiMcpServer> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_tools": n => { apiMcpServer.allowedTools = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_tools": n => { apiMcpServer.allowedTools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "authorization": n => { apiMcpServer.authorization = n.getStringValue(); },
         "headers": n => { apiMcpServer.headers = n.getObjectValue<ApiMcpServer_headers>(createApiMcpServer_headersFromDiscriminatorValue); },
         "server_label": n => { apiMcpServer.serverLabel = n.getStringValue(); },
@@ -35444,7 +35444,7 @@ export function deserializeIntoApiModel(apiModel: Partial<ApiModel> | undefined 
     return {
         "agreement": n => { apiModel.agreement = n.getObjectValue<ApiAgreement>(createApiAgreementFromDiscriminatorValue); },
         "benchmark_score": n => { apiModel.benchmarkScore = n.getObjectValue<ApiModel_benchmark_score>(createApiModel_benchmark_scoreFromDiscriminatorValue); },
-        "capabilities": n => { apiModel.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModel.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "context_window": n => { apiModel.contextWindow = n.getStringValue(); },
         "created_at": n => { apiModel.createdAt = n.getDateValue(); },
         "endpoints": n => { apiModel.endpoints = n.getCollectionOfObjectValues<ApiModelEndpoint>(createApiModelEndpointFromDiscriminatorValue); },
@@ -35461,7 +35461,7 @@ export function deserializeIntoApiModel(apiModel: Partial<ApiModel> | undefined 
         "parameter_count": n => { apiModel.parameterCount = n.getNumberValue(); },
         "parent_uuid": n => { apiModel.parentUuid = n.getStringValue(); },
         "provider": n => { apiModel.provider = n.getEnumValue<ApiModelProvider>(ApiModelProviderObject) ?? ApiModelProviderObject.MODEL_PROVIDER_DIGITALOCEAN; },
-        "reasoning_efforts": n => { apiModel.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>(); },
+        "reasoning_efforts": n => { apiModel.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>("string"); },
         "settings": n => { apiModel.settings = n.getCollectionOfObjectValues<ApiModelSetting>(createApiModelSettingFromDiscriminatorValue); },
         "thinking": n => { apiModel.thinking = n.getBooleanValue(); },
         "type": n => { apiModel.type = n.getStringValue(); },
@@ -35517,10 +35517,10 @@ export function deserializeIntoApiModelAPIKeyInfo(apiModelAPIKeyInfo: Partial<Ap
 // @ts-ignore
 export function deserializeIntoApiModelCatalogCard(apiModelCatalogCard: Partial<ApiModelCatalogCard> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "availability": n => { apiModelCatalogCard.availability = n.getCollectionOfPrimitiveValues<string>(); },
-        "badges": n => { apiModelCatalogCard.badges = n.getCollectionOfPrimitiveValues<string>(); },
+        "availability": n => { apiModelCatalogCard.availability = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "badges": n => { apiModelCatalogCard.badges = n.getCollectionOfPrimitiveValues<string>("string"); },
         "benchmark_score": n => { apiModelCatalogCard.benchmarkScore = n.getObjectValue<ApiModelCatalogCard_benchmark_score>(createApiModelCatalogCard_benchmark_scoreFromDiscriminatorValue); },
-        "capabilities": n => { apiModelCatalogCard.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModelCatalogCard.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "code_snippets": n => { apiModelCatalogCard.codeSnippets = n.getObjectValue<ApiCodeSnippets>(createApiCodeSnippetsFromDiscriminatorValue); },
         "context_window": n => { apiModelCatalogCard.contextWindow = n.getStringValue(); },
         "creator": n => { apiModelCatalogCard.creator = n.getStringValue(); },
@@ -35557,10 +35557,10 @@ export function deserializeIntoApiModelCatalogCard_benchmark_score(apiModelCatal
 // @ts-ignore
 export function deserializeIntoApiModelCatalogEntry(apiModelCatalogEntry: Partial<ApiModelCatalogEntry> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "availability": n => { apiModelCatalogEntry.availability = n.getCollectionOfPrimitiveValues<string>(); },
-        "badges": n => { apiModelCatalogEntry.badges = n.getCollectionOfPrimitiveValues<string>(); },
+        "availability": n => { apiModelCatalogEntry.availability = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "badges": n => { apiModelCatalogEntry.badges = n.getCollectionOfPrimitiveValues<string>("string"); },
         "benchmark_score": n => { apiModelCatalogEntry.benchmarkScore = n.getObjectValue<ApiModelCatalogEntry_benchmark_score>(createApiModelCatalogEntry_benchmark_scoreFromDiscriminatorValue); },
-        "capabilities": n => { apiModelCatalogEntry.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModelCatalogEntry.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "context_window": n => { apiModelCatalogEntry.contextWindow = n.getStringValue(); },
         "created_at": n => { apiModelCatalogEntry.createdAt = n.getDateValue(); },
         "creator": n => { apiModelCatalogEntry.creator = n.getStringValue(); },
@@ -35596,7 +35596,7 @@ export function deserializeIntoApiModelCatalogEntry_benchmark_score(apiModelCata
 export function deserializeIntoApiModelCatalogEntryV2(apiModelCatalogEntryV2: Partial<ApiModelCatalogEntryV2> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "badges": n => { apiModelCatalogEntryV2.badges = n.getCollectionOfEnumValues<ApiModelCatalogBadge>(ApiModelCatalogBadgeObject); },
-        "capabilities": n => { apiModelCatalogEntryV2.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModelCatalogEntryV2.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "code_snippets": n => { apiModelCatalogEntryV2.codeSnippets = n.getObjectValue<ApiCodeSnippets>(createApiCodeSnippetsFromDiscriminatorValue); },
         "context_window": n => { apiModelCatalogEntryV2.contextWindow = n.getStringValue(); },
         "created_at": n => { apiModelCatalogEntryV2.createdAt = n.getDateValue(); },
@@ -35618,7 +35618,7 @@ export function deserializeIntoApiModelCatalogEntryV2(apiModelCatalogEntryV2: Pa
         "pricing_detail": n => { apiModelCatalogEntryV2.pricingDetail = n.getObjectValue<ApiModelPricingDetail>(createApiModelPricingDetailFromDiscriminatorValue); },
         "products": n => { apiModelCatalogEntryV2.products = n.getCollectionOfEnumValues<ApiModelCatalogProduct>(ApiModelCatalogProductObject); },
         "provider": n => { apiModelCatalogEntryV2.provider = n.getEnumValue<ApiModelProvider>(ApiModelProviderObject) ?? ApiModelProviderObject.MODEL_PROVIDER_DIGITALOCEAN; },
-        "reasoning_efforts": n => { apiModelCatalogEntryV2.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>(); },
+        "reasoning_efforts": n => { apiModelCatalogEntryV2.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>("string"); },
         "scaled_pricing_enabled": n => { apiModelCatalogEntryV2.scaledPricingEnabled = n.getBooleanValue(); },
         "serving": n => { apiModelCatalogEntryV2.serving = n.getCollectionOfEnumValues<ApiModelServing>(ApiModelServingObject); },
         "short_description": n => { apiModelCatalogEntryV2.shortDescription = n.getStringValue(); },
@@ -35660,7 +35660,7 @@ export function deserializeIntoApiModelCatalogPerformance(apiModelCatalogPerform
 // @ts-ignore
 export function deserializeIntoApiModelEndpoint(apiModelEndpoint: Partial<ApiModelEndpoint> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "capabilities": n => { apiModelEndpoint.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModelEndpoint.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "endpoint": n => { apiModelEndpoint.endpoint = n.getStringValue(); },
     }
 }
@@ -35860,8 +35860,8 @@ export function deserializeIntoApiModelLivelinessMetric(apiModelLivelinessMetric
 // @ts-ignore
 export function deserializeIntoApiModelModalities(apiModelModalities: Partial<ApiModelModalities> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "input": n => { apiModelModalities.input = n.getCollectionOfPrimitiveValues<string>(); },
-        "output": n => { apiModelModalities.output = n.getCollectionOfPrimitiveValues<string>(); },
+        "input": n => { apiModelModalities.input = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "output": n => { apiModelModalities.output = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -35975,7 +35975,7 @@ export function deserializeIntoApiModelPublic(apiModelPublic: Partial<ApiModelPu
     return {
         "agreement": n => { apiModelPublic.agreement = n.getObjectValue<ApiAgreement>(createApiAgreementFromDiscriminatorValue); },
         "benchmark_score": n => { apiModelPublic.benchmarkScore = n.getObjectValue<ApiModelPublic_benchmark_score>(createApiModelPublic_benchmark_scoreFromDiscriminatorValue); },
-        "capabilities": n => { apiModelPublic.capabilities = n.getCollectionOfPrimitiveValues<string>(); },
+        "capabilities": n => { apiModelPublic.capabilities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "context_window": n => { apiModelPublic.contextWindow = n.getStringValue(); },
         "created_at": n => { apiModelPublic.createdAt = n.getDateValue(); },
         "description": n => { apiModelPublic.description = n.getStringValue(); },
@@ -35993,7 +35993,7 @@ export function deserializeIntoApiModelPublic(apiModelPublic: Partial<ApiModelPu
         "parent_uuid": n => { apiModelPublic.parentUuid = n.getStringValue(); },
         "pricing": n => { apiModelPublic.pricing = n.getObjectValue<ApiModelPricing>(createApiModelPricingFromDiscriminatorValue); },
         "provider": n => { apiModelPublic.provider = n.getEnumValue<ApiModelProvider>(ApiModelProviderObject) ?? ApiModelProviderObject.MODEL_PROVIDER_DIGITALOCEAN; },
-        "reasoning_efforts": n => { apiModelPublic.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>(); },
+        "reasoning_efforts": n => { apiModelPublic.reasoningEfforts = n.getCollectionOfPrimitiveValues<string>("string"); },
         "settings": n => { apiModelPublic.settings = n.getCollectionOfObjectValues<ApiModelSetting>(createApiModelSettingFromDiscriminatorValue); },
         "thinking": n => { apiModelPublic.thinking = n.getBooleanValue(); },
         "type": n => { apiModelPublic.type = n.getStringValue(); },
@@ -36026,7 +36026,7 @@ export function deserializeIntoApiModelRouter(apiModelRouter: Partial<ApiModelRo
         "created_at": n => { apiModelRouter.createdAt = n.getDateValue(); },
         "description": n => { apiModelRouter.description = n.getStringValue(); },
         "name": n => { apiModelRouter.name = n.getStringValue(); },
-        "regions": n => { apiModelRouter.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { apiModelRouter.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { apiModelRouter.updatedAt = n.getDateValue(); },
         "uuid": n => { apiModelRouter.uuid = n.getStringValue(); },
     }
@@ -36039,7 +36039,7 @@ export function deserializeIntoApiModelRouter(apiModelRouter: Partial<ApiModelRo
 // @ts-ignore
 export function deserializeIntoApiModelRouterConfig(apiModelRouterConfig: Partial<ApiModelRouterConfig> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "fallback_models": n => { apiModelRouterConfig.fallbackModels = n.getCollectionOfPrimitiveValues<string>(); },
+        "fallback_models": n => { apiModelRouterConfig.fallbackModels = n.getCollectionOfPrimitiveValues<string>("string"); },
         "policies": n => { apiModelRouterConfig.policies = n.getCollectionOfObjectValues<ApiModelRouterTaskPolicy>(createApiModelRouterTaskPolicyFromDiscriminatorValue); },
     }
 }
@@ -36090,7 +36090,7 @@ export function deserializeIntoApiModelRouterTaskDetails(apiModelRouterTaskDetai
 export function deserializeIntoApiModelRouterTaskPolicy(apiModelRouterTaskPolicy: Partial<ApiModelRouterTaskPolicy> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "custom_task": n => { apiModelRouterTaskPolicy.customTask = n.getObjectValue<ApiModelRouterTaskDetails>(createApiModelRouterTaskDetailsFromDiscriminatorValue); },
-        "models": n => { apiModelRouterTaskPolicy.models = n.getCollectionOfPrimitiveValues<string>(); },
+        "models": n => { apiModelRouterTaskPolicy.models = n.getCollectionOfPrimitiveValues<string>("string"); },
         "selection_policy": n => { apiModelRouterTaskPolicy.selectionPolicy = n.getObjectValue<ApiModelRouterSelectionPolicy>(createApiModelRouterSelectionPolicyFromDiscriminatorValue); },
         "task_slug": n => { apiModelRouterTaskPolicy.taskSlug = n.getStringValue(); },
     }
@@ -36105,10 +36105,10 @@ export function deserializeIntoApiModelRouterTaskPreset(apiModelRouterTaskPreset
     return {
         "category": n => { apiModelRouterTaskPreset.category = n.getStringValue(); },
         "description": n => { apiModelRouterTaskPreset.description = n.getStringValue(); },
-        "models": n => { apiModelRouterTaskPreset.models = n.getCollectionOfPrimitiveValues<string>(); },
+        "models": n => { apiModelRouterTaskPreset.models = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { apiModelRouterTaskPreset.name = n.getStringValue(); },
         "selection_policy": n => { apiModelRouterTaskPreset.selectionPolicy = n.getObjectValue<ApiModelRouterSelectionPolicy>(createApiModelRouterSelectionPolicyFromDiscriminatorValue); },
-        "tags": n => { apiModelRouterTaskPreset.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiModelRouterTaskPreset.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "task_slug": n => { apiModelRouterTaskPreset.taskSlug = n.getStringValue(); },
     }
 }
@@ -36138,7 +36138,7 @@ export function deserializeIntoApiModelSetting(apiModelSetting: Partial<ApiModel
         "max": n => { apiModelSetting.max = n.getNumberValue(); },
         "min": n => { apiModelSetting.min = n.getNumberValue(); },
         "name": n => { apiModelSetting.name = n.getStringValue(); },
-        "options": n => { apiModelSetting.options = n.getCollectionOfPrimitiveValues<string>(); },
+        "options": n => { apiModelSetting.options = n.getCollectionOfPrimitiveValues<string>("string"); },
         "step": n => { apiModelSetting.step = n.getNumberValue(); },
         "type": n => { apiModelSetting.type = n.getStringValue(); },
     }
@@ -36164,7 +36164,7 @@ export function deserializeIntoApiModelVersion(apiModelVersion: Partial<ApiModel
 // @ts-ignore
 export function deserializeIntoApiMoveAgentsToWorkspaceInputPublic(apiMoveAgentsToWorkspaceInputPublic: Partial<ApiMoveAgentsToWorkspaceInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "agent_uuids": n => { apiMoveAgentsToWorkspaceInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "agent_uuids": n => { apiMoveAgentsToWorkspaceInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "workspace_uuid": n => { apiMoveAgentsToWorkspaceInputPublic.workspaceUuid = n.getStringValue(); },
     }
 }
@@ -36436,8 +36436,8 @@ export function deserializeIntoApiRollbackToAgentVersionOutput(apiRollbackToAgen
 // @ts-ignore
 export function deserializeIntoApiRunEvaluationTestCaseInputPublic(apiRunEvaluationTestCaseInputPublic: Partial<ApiRunEvaluationTestCaseInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "agent_deployment_names": n => { apiRunEvaluationTestCaseInputPublic.agentDeploymentNames = n.getCollectionOfPrimitiveValues<string>(); },
-        "agent_uuids": n => { apiRunEvaluationTestCaseInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "agent_deployment_names": n => { apiRunEvaluationTestCaseInputPublic.agentDeploymentNames = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "agent_uuids": n => { apiRunEvaluationTestCaseInputPublic.agentUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "run_name": n => { apiRunEvaluationTestCaseInputPublic.runName = n.getStringValue(); },
         "test_case_uuid": n => { apiRunEvaluationTestCaseInputPublic.testCaseUuid = n.getStringValue(); },
     }
@@ -36450,7 +36450,7 @@ export function deserializeIntoApiRunEvaluationTestCaseInputPublic(apiRunEvaluat
 // @ts-ignore
 export function deserializeIntoApiRunEvaluationTestCaseOutput(apiRunEvaluationTestCaseOutput: Partial<ApiRunEvaluationTestCaseOutput> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "evaluation_run_uuids": n => { apiRunEvaluationTestCaseOutput.evaluationRunUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "evaluation_run_uuids": n => { apiRunEvaluationTestCaseOutput.evaluationRunUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -36466,7 +36466,7 @@ export function deserializeIntoApiScenario(apiScenario: Partial<ApiScenario> | u
         "max_turns": n => { apiScenario.maxTurns = n.getNumberValue(); },
         "name": n => { apiScenario.name = n.getStringValue(); },
         "scenario_uuid": n => { apiScenario.scenarioUuid = n.getStringValue(); },
-        "stopping_criteria": n => { apiScenario.stoppingCriteria = n.getCollectionOfPrimitiveValues<string>(); },
+        "stopping_criteria": n => { apiScenario.stoppingCriteria = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_persona": n => { apiScenario.userPersona = n.getStringValue(); },
     }
 }
@@ -36526,7 +36526,7 @@ export function deserializeIntoApiScenarioSet(apiScenarioSet: Partial<ApiScenari
 export function deserializeIntoApiScheduledIndexingInfo(apiScheduledIndexingInfo: Partial<ApiScheduledIndexingInfo> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "created_at": n => { apiScheduledIndexingInfo.createdAt = n.getDateValue(); },
-        "days": n => { apiScheduledIndexingInfo.days = n.getCollectionOfPrimitiveValues<number>(); },
+        "days": n => { apiScheduledIndexingInfo.days = n.getCollectionOfPrimitiveValues<number>("number"); },
         "deleted_at": n => { apiScheduledIndexingInfo.deletedAt = n.getDateValue(); },
         "is_active": n => { apiScheduledIndexingInfo.isActive = n.getBooleanValue(); },
         "knowledge_base_uuid": n => { apiScheduledIndexingInfo.knowledgeBaseUuid = n.getStringValue(); },
@@ -36584,7 +36584,7 @@ export function deserializeIntoApiSimulationEpisodeCounts(apiSimulationEpisodeCo
 // @ts-ignore
 export function deserializeIntoApiSimulationEvaluationConfig(apiSimulationEvaluationConfig: Partial<ApiSimulationEvaluationConfig> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "metric_uuids": n => { apiSimulationEvaluationConfig.metricUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "metric_uuids": n => { apiSimulationEvaluationConfig.metricUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "star_metric": n => { apiSimulationEvaluationConfig.starMetric = n.getObjectValue<ApiStarMetric>(createApiStarMetricFromDiscriminatorValue); },
     }
 }
@@ -36818,7 +36818,7 @@ export function deserializeIntoApiSpanCommon(apiSpanCommon: Partial<ApiSpanCommo
         "duration_ns": n => { apiSpanCommon.durationNs = n.getStringValue(); },
         "metadata": n => { apiSpanCommon.metadata = n.getObjectValue<ApiSpanCommon_metadata>(createApiSpanCommon_metadataFromDiscriminatorValue); },
         "status_code": n => { apiSpanCommon.statusCode = n.getNumberValue(); },
-        "tags": n => { apiSpanCommon.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiSpanCommon.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -36866,7 +36866,7 @@ export function deserializeIntoApiStarMetricSummary(apiStarMetricSummary: Partia
 // @ts-ignore
 export function deserializeIntoApiStartKnowledgeBaseIndexingJobInputPublic(apiStartKnowledgeBaseIndexingJobInputPublic: Partial<ApiStartKnowledgeBaseIndexingJobInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "data_source_uuids": n => { apiStartKnowledgeBaseIndexingJobInputPublic.dataSourceUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "data_source_uuids": n => { apiStartKnowledgeBaseIndexingJobInputPublic.dataSourceUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
         "knowledge_base_uuid": n => { apiStartKnowledgeBaseIndexingJobInputPublic.knowledgeBaseUuid = n.getStringValue(); },
     }
 }
@@ -37112,7 +37112,7 @@ export function deserializeIntoApiUpdateAgentFunctionOutput(apiUpdateAgentFuncti
 export function deserializeIntoApiUpdateAgentInputPublic(apiUpdateAgentInputPublic: Partial<ApiUpdateAgentInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "agent_log_insights_enabled": n => { apiUpdateAgentInputPublic.agentLogInsightsEnabled = n.getBooleanValue(); },
-        "allowed_domains": n => { apiUpdateAgentInputPublic.allowedDomains = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_domains": n => { apiUpdateAgentInputPublic.allowedDomains = n.getCollectionOfPrimitiveValues<string>("string"); },
         "anthropic_key_uuid": n => { apiUpdateAgentInputPublic.anthropicKeyUuid = n.getStringValue(); },
         "clear_mcp_servers": n => { apiUpdateAgentInputPublic.clearMcpServers = n.getBooleanValue(); },
         "conversation_logs_enabled": n => { apiUpdateAgentInputPublic.conversationLogsEnabled = n.getBooleanValue(); },
@@ -37131,7 +37131,7 @@ export function deserializeIntoApiUpdateAgentInputPublic(apiUpdateAgentInputPubl
         "reasoning_effort": n => { apiUpdateAgentInputPublic.reasoningEffort = n.getStringValue(); },
         "retrieval_method": n => { apiUpdateAgentInputPublic.retrievalMethod = n.getEnumValue<ApiRetrievalMethod>(ApiRetrievalMethodObject) ?? ApiRetrievalMethodObject.RETRIEVAL_METHOD_UNKNOWN; },
         "router_preset_slug": n => { apiUpdateAgentInputPublic.routerPresetSlug = n.getStringValue(); },
-        "tags": n => { apiUpdateAgentInputPublic.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiUpdateAgentInputPublic.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "temperature": n => { apiUpdateAgentInputPublic.temperature = n.getNumberValue(); },
         "thinking_token_budget": n => { apiUpdateAgentInputPublic.thinkingTokenBudget = n.getNumberValue(); },
         "top_p": n => { apiUpdateAgentInputPublic.topP = n.getNumberValue(); },
@@ -37209,10 +37209,10 @@ export function deserializeIntoApiUpdateCustomEvaluationMetricOutput(apiUpdateCu
 export function deserializeIntoApiUpdateCustomModelMetadataInputPublic(apiUpdateCustomModelMetadataInputPublic: Partial<ApiUpdateCustomModelMetadataInputPublic> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "description": n => { apiUpdateCustomModelMetadataInputPublic.description = n.getStringValue(); },
-        "input_modalities": n => { apiUpdateCustomModelMetadataInputPublic.inputModalities = n.getCollectionOfPrimitiveValues<string>(); },
+        "input_modalities": n => { apiUpdateCustomModelMetadataInputPublic.inputModalities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "license": n => { apiUpdateCustomModelMetadataInputPublic.license = n.getStringValue(); },
         "name": n => { apiUpdateCustomModelMetadataInputPublic.name = n.getStringValue(); },
-        "output_modalities": n => { apiUpdateCustomModelMetadataInputPublic.outputModalities = n.getCollectionOfPrimitiveValues<string>(); },
+        "output_modalities": n => { apiUpdateCustomModelMetadataInputPublic.outputModalities = n.getCollectionOfPrimitiveValues<string>("string"); },
         "parameters": n => { apiUpdateCustomModelMetadataInputPublic.parameters = n.getStringValue(); },
         "tags": n => { apiUpdateCustomModelMetadataInputPublic.tags = n.getObjectValue<CustomModelTags>(createCustomModelTagsFromDiscriminatorValue); },
         "uuid": n => { apiUpdateCustomModelMetadataInputPublic.uuid = n.getStringValue(); },
@@ -37294,7 +37294,7 @@ export function deserializeIntoApiUpdateKnowledgeBaseInputPublic(apiUpdateKnowle
         "name": n => { apiUpdateKnowledgeBaseInputPublic.name = n.getStringValue(); },
         "project_id": n => { apiUpdateKnowledgeBaseInputPublic.projectId = n.getStringValue(); },
         "reranking_config": n => { apiUpdateKnowledgeBaseInputPublic.rerankingConfig = n.getObjectValue<ApiRerankingConfiguration>(createApiRerankingConfigurationFromDiscriminatorValue); },
-        "tags": n => { apiUpdateKnowledgeBaseInputPublic.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { apiUpdateKnowledgeBaseInputPublic.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "uuid": n => { apiUpdateKnowledgeBaseInputPublic.uuid = n.getStringValue(); },
     }
 }
@@ -37396,7 +37396,7 @@ export function deserializeIntoApiUpdateModelRouterInputPublic(apiUpdateModelRou
         "fallback_models": n => { apiUpdateModelRouterInputPublic.fallbackModels = n.getCollectionOfObjectValues<ApiUpdateModelRouterInputPublic_fallback_models>(createApiUpdateModelRouterInputPublic_fallback_modelsFromDiscriminatorValue); },
         "name": n => { apiUpdateModelRouterInputPublic.name = n.getStringValue(); },
         "policies": n => { apiUpdateModelRouterInputPublic.policies = n.getCollectionOfObjectValues<ApiModelRouterTaskPolicy>(createApiModelRouterTaskPolicyFromDiscriminatorValue); },
-        "regions": n => { apiUpdateModelRouterInputPublic.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { apiUpdateModelRouterInputPublic.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "uuid": n => { apiUpdateModelRouterInputPublic.uuid = n.getStringValue(); },
     }
 }
@@ -37539,7 +37539,7 @@ export function deserializeIntoApiWebCrawlerDataSource(apiWebCrawlerDataSource: 
         "base_url": n => { apiWebCrawlerDataSource.baseUrl = n.getStringValue(); },
         "crawling_option": n => { apiWebCrawlerDataSource.crawlingOption = n.getEnumValue<ApiCrawlingOption>(ApiCrawlingOptionObject) ?? ApiCrawlingOptionObject.UNKNOWN; },
         "embed_media": n => { apiWebCrawlerDataSource.embedMedia = n.getBooleanValue(); },
-        "exclude_tags": n => { apiWebCrawlerDataSource.excludeTags = n.getCollectionOfPrimitiveValues<string>(); },
+        "exclude_tags": n => { apiWebCrawlerDataSource.excludeTags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -37613,7 +37613,7 @@ export function deserializeIntoApp(app: Partial<App> | undefined = {}) : Record<
 export function deserializeIntoApp_alert(app_alert: Partial<App_alert> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "component_name": n => { app_alert.componentName = n.getStringValue(); },
-        "emails": n => { app_alert.emails = n.getCollectionOfPrimitiveValues<string>(); },
+        "emails": n => { app_alert.emails = n.getCollectionOfPrimitiveValues<string>("string"); },
         "id": n => { app_alert.id = n.getStringValue(); },
         "phase": n => { app_alert.phase = n.getEnumValue<App_alert_phase>(App_alert_phaseObject) ?? App_alert_phaseObject.UNKNOWN; },
         "progress": n => { app_alert.progress = n.getObjectValue<App_alert_progress>(createApp_alert_progressFromDiscriminatorValue); },
@@ -38380,7 +38380,7 @@ export function deserializeIntoApp_metrics_bandwidth_usage_details(app_metrics_b
 // @ts-ignore
 export function deserializeIntoApp_metrics_bandwidth_usage_request(app_metrics_bandwidth_usage_request: Partial<App_metrics_bandwidth_usage_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "app_ids": n => { app_metrics_bandwidth_usage_request.appIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "app_ids": n => { app_metrics_bandwidth_usage_request.appIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "date": n => { app_metrics_bandwidth_usage_request.date = n.getDateValue(); },
     }
 }
@@ -38433,7 +38433,7 @@ export function deserializeIntoApp_response(app_response: Partial<App_response> 
 export function deserializeIntoApp_rollback_validation_condition(app_rollback_validation_condition: Partial<App_rollback_validation_condition> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "code": n => { app_rollback_validation_condition.code = n.getEnumValue<App_rollback_validation_condition_code>(App_rollback_validation_condition_codeObject); },
-        "components": n => { app_rollback_validation_condition.components = n.getCollectionOfPrimitiveValues<string>(); },
+        "components": n => { app_rollback_validation_condition.components = n.getCollectionOfPrimitiveValues<string>("string"); },
         "message": n => { app_rollback_validation_condition.message = n.getStringValue(); },
     }
 }
@@ -38473,7 +38473,7 @@ export function deserializeIntoApp_service_spec(app_service_spec: Partial<App_se
         "insights": n => { app_service_spec.insights = n.getObjectValue<App_insights_spec>(createApp_insights_specFromDiscriminatorValue); },
         "instance_count": n => { app_service_spec.instanceCount = n.getNumberValue(); },
         "instance_size_slug": n => { app_service_spec.instanceSizeSlug = n.getStringValue(); },
-        "internal_ports": n => { app_service_spec.internalPorts = n.getCollectionOfPrimitiveValues<number>(); },
+        "internal_ports": n => { app_service_spec.internalPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "liveness_health_check": n => { app_service_spec.livenessHealthCheck = n.getObjectValue<App_health_check_spec>(createApp_health_check_specFromDiscriminatorValue); },
         "log_destinations": n => { app_service_spec.logDestinations = n.getCollectionOfObjectValues<App_log_destination_definition>(createApp_log_destination_definitionFromDiscriminatorValue); },
         "name": n => { app_service_spec.name = n.getStringValue(); },
@@ -38653,7 +38653,7 @@ export function deserializeIntoApps_alert_response(apps_alert_response: Partial<
 // @ts-ignore
 export function deserializeIntoApps_assign_app_alert_destinations_request(apps_assign_app_alert_destinations_request: Partial<Apps_assign_app_alert_destinations_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "emails": n => { apps_assign_app_alert_destinations_request.emails = n.getCollectionOfPrimitiveValues<string>(); },
+        "emails": n => { apps_assign_app_alert_destinations_request.emails = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slack_webhooks": n => { apps_assign_app_alert_destinations_request.slackWebhooks = n.getCollectionOfObjectValues<App_alert_slack_webhook>(createApp_alert_slack_webhookFromDiscriminatorValue); },
     }
 }
@@ -38679,10 +38679,10 @@ export function deserializeIntoApps_bitbucket_source_spec(apps_bitbucket_source_
 export function deserializeIntoApps_cors_policy(apps_cors_policy: Partial<Apps_cors_policy> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "allow_credentials": n => { apps_cors_policy.allowCredentials = n.getBooleanValue(); },
-        "allow_headers": n => { apps_cors_policy.allowHeaders = n.getCollectionOfPrimitiveValues<string>(); },
-        "allow_methods": n => { apps_cors_policy.allowMethods = n.getCollectionOfPrimitiveValues<string>(); },
+        "allow_headers": n => { apps_cors_policy.allowHeaders = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "allow_methods": n => { apps_cors_policy.allowMethods = n.getCollectionOfPrimitiveValues<string>("string"); },
         "allow_origins": n => { apps_cors_policy.allowOrigins = n.getCollectionOfObjectValues<Apps_string_match>(createApps_string_matchFromDiscriminatorValue); },
-        "expose_headers": n => { apps_cors_policy.exposeHeaders = n.getCollectionOfPrimitiveValues<string>(); },
+        "expose_headers": n => { apps_cors_policy.exposeHeaders = n.getCollectionOfPrimitiveValues<string>("string"); },
         "max_age": n => { apps_cors_policy.maxAge = n.getStringValue(); },
     }
 }
@@ -38968,7 +38968,7 @@ export function deserializeIntoApps_get_instance_size_response(apps_get_instance
 // @ts-ignore
 export function deserializeIntoApps_get_logs_response(apps_get_logs_response: Partial<Apps_get_logs_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "historic_urls": n => { apps_get_logs_response.historicUrls = n.getCollectionOfPrimitiveValues<string>(); },
+        "historic_urls": n => { apps_get_logs_response.historicUrls = n.getCollectionOfPrimitiveValues<string>("string"); },
         "live_url": n => { apps_get_logs_response.liveUrl = n.getStringValue(); },
     }
 }
@@ -39105,7 +39105,7 @@ export function deserializeIntoApps_list_regions_response(apps_list_regions_resp
 export function deserializeIntoApps_region(apps_region: Partial<Apps_region> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "continent": n => { apps_region.continent = n.getStringValue(); },
-        "data_centers": n => { apps_region.dataCenters = n.getCollectionOfPrimitiveValues<string>(); },
+        "data_centers": n => { apps_region.dataCenters = n.getCollectionOfPrimitiveValues<string>("string"); },
         "default": n => { apps_region.defaultEscaped = n.getBooleanValue(); },
         "disabled": n => { apps_region.disabled = n.getBooleanValue(); },
         "flag": n => { apps_region.flag = n.getStringValue(); },
@@ -39135,7 +39135,7 @@ export function deserializeIntoApps_response(apps_response: Partial<Apps_respons
 // @ts-ignore
 export function deserializeIntoApps_restart_request(apps_restart_request: Partial<Apps_restart_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "components": n => { apps_restart_request.components = n.getCollectionOfPrimitiveValues<string>(); },
+        "components": n => { apps_restart_request.components = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -39420,8 +39420,8 @@ export function deserializeIntoAutoscale_pool_droplet_template(autoscale_pool_dr
         "public_networking": n => { autoscale_pool_droplet_template.publicNetworking = n.getBooleanValue(); },
         "region": n => { autoscale_pool_droplet_template.region = n.getEnumValue<Autoscale_pool_droplet_template_region>(Autoscale_pool_droplet_template_regionObject); },
         "size": n => { autoscale_pool_droplet_template.size = n.getStringValue(); },
-        "ssh_keys": n => { autoscale_pool_droplet_template.sshKeys = n.getCollectionOfPrimitiveValues<string>(); },
-        "tags": n => { autoscale_pool_droplet_template.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "ssh_keys": n => { autoscale_pool_droplet_template.sshKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tags": n => { autoscale_pool_droplet_template.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_data": n => { autoscale_pool_droplet_template.userData = n.getStringValue(); },
         "vpc_uuid": n => { autoscale_pool_droplet_template.vpcUuid = n.getStringValue(); },
         "with_droplet_agent": n => { autoscale_pool_droplet_template.withDropletAgent = n.getBooleanValue(); },
@@ -39959,7 +39959,7 @@ export function deserializeIntoCdn_endpoint(cdn_endpoint: Partial<Cdn_endpoint> 
 export function deserializeIntoCertificate(certificate: Partial<Certificate> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "created_at": n => { certificate.createdAt = n.getDateValue(); },
-        "dns_names": n => { certificate.dnsNames = n.getCollectionOfPrimitiveValues<string>(); },
+        "dns_names": n => { certificate.dnsNames = n.getCollectionOfPrimitiveValues<string>("string"); },
         "id": n => { certificate.id = n.getGuidValue(); },
         "name": n => { certificate.name = n.getStringValue(); },
         "not_after": n => { certificate.notAfter = n.getDateValue(); },
@@ -40003,7 +40003,7 @@ export function deserializeIntoCertificate_request_custom(certificate_request_cu
 export function deserializeIntoCertificate_request_lets_encrypt(certificate_request_lets_encrypt: Partial<Certificate_request_lets_encrypt> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         ...deserializeIntoCertificate_create_base(certificate_request_lets_encrypt),
-        "dns_names": n => { certificate_request_lets_encrypt.dnsNames = n.getCollectionOfPrimitiveValues<string>(); },
+        "dns_names": n => { certificate_request_lets_encrypt.dnsNames = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40026,7 +40026,7 @@ export function deserializeIntoChat_completion_request(chat_completion_request: 
         "presence_penalty": n => { chat_completion_request.presencePenalty = n.getNumberValue(); },
         "reasoning_effort": n => { chat_completion_request.reasoningEffort = n.getEnumValue<Chat_completion_request_reasoning_effort>(Chat_completion_request_reasoning_effortObject); },
         "seed": n => { chat_completion_request.seed = n.getNumberValue(); },
-        "stop": n => { chat_completion_request.stop = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue(); },
+        "stop": n => { chat_completion_request.stop = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
         "stream": n => { chat_completion_request.stream = n.getBooleanValue(); },
         "stream_options": n => { chat_completion_request.streamOptions = n.getObjectValue<Chat_completion_request_stream_options>(createChat_completion_request_stream_optionsFromDiscriminatorValue); },
         "temperature": n => { chat_completion_request.temperature = n.getNumberValue(); },
@@ -40065,7 +40065,7 @@ export function deserializeIntoChat_completion_request_metadata(chat_completion_
 // @ts-ignore
 export function deserializeIntoChat_completion_request_stop(chat_completion_request_stop: Partial<Parsable | string[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "" : n => { chat_completion_request_stop = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue()},
+        "" : n => { chat_completion_request_stop = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue()},
     }
 }
 /**
@@ -40204,7 +40204,7 @@ export function deserializeIntoChat_completion_response_choices_message_tool_cal
 // @ts-ignore
 export function deserializeIntoChat_completion_token_logprob(chat_completion_token_logprob: Partial<Chat_completion_token_logprob> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "bytes": n => { chat_completion_token_logprob.bytes = n.getCollectionOfPrimitiveValues<number>(); },
+        "bytes": n => { chat_completion_token_logprob.bytes = n.getCollectionOfPrimitiveValues<number>("number"); },
         "logprob": n => { chat_completion_token_logprob.logprob = n.getNumberValue(); },
         "token": n => { chat_completion_token_logprob.token = n.getStringValue(); },
         "top_logprobs": n => { chat_completion_token_logprob.topLogprobs = n.getCollectionOfObjectValues<Chat_completion_top_logprob_item>(createChat_completion_top_logprob_itemFromDiscriminatorValue); },
@@ -40255,7 +40255,7 @@ export function deserializeIntoChat_completion_tool_call_function(chat_completio
 // @ts-ignore
 export function deserializeIntoChat_completion_top_logprob_item(chat_completion_top_logprob_item: Partial<Chat_completion_top_logprob_item> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "bytes": n => { chat_completion_top_logprob_item.bytes = n.getCollectionOfPrimitiveValues<number>(); },
+        "bytes": n => { chat_completion_top_logprob_item.bytes = n.getCollectionOfPrimitiveValues<number>("number"); },
         "logprob": n => { chat_completion_top_logprob_item.logprob = n.getNumberValue(); },
         "token": n => { chat_completion_top_logprob_item.token = n.getStringValue(); },
     }
@@ -40399,7 +40399,7 @@ export function deserializeIntoCluster(cluster: Partial<Cluster> | undefined = {
         "sso": n => { cluster.sso = n.getObjectValue<Sso>(createSsoFromDiscriminatorValue); },
         "status": n => { cluster.status = n.getObjectValue<Cluster_status>(createCluster_statusFromDiscriminatorValue); },
         "surge_upgrade": n => { cluster.surgeUpgrade = n.getBooleanValue(); },
-        "tags": n => { cluster.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { cluster.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { cluster.updatedAt = n.getDateValue(); },
         "version": n => { cluster.version = n.getStringValue(); },
         "vpc_uuid": n => { cluster.vpcUuid = n.getGuidValue(); },
@@ -40453,14 +40453,14 @@ export function deserializeIntoCluster_read(cluster_read: Partial<Cluster_read> 
         "p2p_oci_registry_plugin": n => { cluster_read.p2pOciRegistryPlugin = n.getObjectValue<P2p_oci_registry_plugin>(createP2p_oci_registry_pluginFromDiscriminatorValue); },
         "rdma_shared_dev_plugin": n => { cluster_read.rdmaSharedDevPlugin = n.getObjectValue<Rdma_shared_dev_plugin>(createRdma_shared_dev_pluginFromDiscriminatorValue); },
         "region": n => { cluster_read.region = n.getStringValue(); },
-        "registries": n => { cluster_read.registries = n.getCollectionOfPrimitiveValues<string>(); },
+        "registries": n => { cluster_read.registries = n.getCollectionOfPrimitiveValues<string>("string"); },
         "registry_enabled": n => { cluster_read.registryEnabled = n.getBooleanValue(); },
         "routing_agent": n => { cluster_read.routingAgent = n.getObjectValue<Routing_agent>(createRouting_agentFromDiscriminatorValue); },
         "service_subnet": n => { cluster_read.serviceSubnet = n.getStringValue(); },
         "sso": n => { cluster_read.sso = n.getObjectValue<Sso>(createSsoFromDiscriminatorValue); },
         "status": n => { cluster_read.status = n.getObjectValue<Cluster_read_status>(createCluster_read_statusFromDiscriminatorValue); },
         "surge_upgrade": n => { cluster_read.surgeUpgrade = n.getBooleanValue(); },
-        "tags": n => { cluster_read.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { cluster_read.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { cluster_read.updatedAt = n.getDateValue(); },
         "version": n => { cluster_read.version = n.getStringValue(); },
         "vpc_uuid": n => { cluster_read.vpcUuid = n.getGuidValue(); },
@@ -40487,8 +40487,8 @@ export function deserializeIntoCluster_read_status(cluster_read_status: Partial<
 // @ts-ignore
 export function deserializeIntoCluster_registries(cluster_registries: Partial<Cluster_registries> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "cluster_uuids": n => { cluster_registries.clusterUuids = n.getCollectionOfPrimitiveValues<string>(); },
-        "registries": n => { cluster_registries.registries = n.getCollectionOfPrimitiveValues<string>(); },
+        "cluster_uuids": n => { cluster_registries.clusterUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "registries": n => { cluster_registries.registries = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40499,7 +40499,7 @@ export function deserializeIntoCluster_registries(cluster_registries: Partial<Cl
 // @ts-ignore
 export function deserializeIntoCluster_registry(cluster_registry: Partial<Cluster_registry> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "cluster_uuids": n => { cluster_registry.clusterUuids = n.getCollectionOfPrimitiveValues<string>(); },
+        "cluster_uuids": n => { cluster_registry.clusterUuids = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40542,7 +40542,7 @@ export function deserializeIntoCluster_update(cluster_update: Partial<Cluster_up
         "routing_agent": n => { cluster_update.routingAgent = n.getObjectValue<Routing_agent>(createRouting_agentFromDiscriminatorValue); },
         "sso": n => { cluster_update.sso = n.getObjectValue<Sso>(createSsoFromDiscriminatorValue); },
         "surge_upgrade": n => { cluster_update.surgeUpgrade = n.getBooleanValue(); },
-        "tags": n => { cluster_update.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { cluster_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40553,10 +40553,10 @@ export function deserializeIntoCluster_update(cluster_update: Partial<Cluster_up
 // @ts-ignore
 export function deserializeIntoClusterlint_request(clusterlint_request: Partial<Clusterlint_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "exclude_checks": n => { clusterlint_request.excludeChecks = n.getCollectionOfPrimitiveValues<string>(); },
-        "exclude_groups": n => { clusterlint_request.excludeGroups = n.getCollectionOfPrimitiveValues<string>(); },
-        "include_checks": n => { clusterlint_request.includeChecks = n.getCollectionOfPrimitiveValues<string>(); },
-        "include_groups": n => { clusterlint_request.includeGroups = n.getCollectionOfPrimitiveValues<string>(); },
+        "exclude_checks": n => { clusterlint_request.excludeChecks = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "exclude_groups": n => { clusterlint_request.excludeGroups = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "include_checks": n => { clusterlint_request.includeChecks = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "include_groups": n => { clusterlint_request.includeGroups = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40654,7 +40654,7 @@ export function deserializeIntoConnection(connection: Partial<Connection> | unde
         "provider_display_name": n => { connection.providerDisplayName = n.getStringValue(); },
         "reusable_by_team": n => { connection.reusableByTeam = n.getBooleanValue(); },
         "revoked_at": n => { connection.revokedAt = n.getDateValue(); },
-        "scopes": n => { connection.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { connection.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "source_connection_id": n => { connection.sourceConnectionId = n.getStringValue(); },
         "status": n => { connection.status = n.getEnumValue<Connection_status>(Connection_statusObject); },
         "updated_at": n => { connection.updatedAt = n.getDateValue(); },
@@ -40750,7 +40750,7 @@ export function deserializeIntoConnection_create(connection_create: Partial<Conn
         "network": n => { connection_create.network = n.getObjectValue<Connection_create_network>(createConnection_create_networkFromDiscriminatorValue); },
         "provider": n => { connection_create.provider = n.getStringValue(); },
         "reusable_by_team": n => { connection_create.reusableByTeam = n.getBooleanValue(); },
-        "scopes": n => { connection_create.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { connection_create.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_id": n => { connection_create.userId = n.getStringValue(); },
     }
 }
@@ -40851,7 +40851,7 @@ export function deserializeIntoConnection_create_network_vpc(connection_create_n
 // @ts-ignore
 export function deserializeIntoConnection_create_network_vpc_destinations(connection_create_network_vpc_destinations: Partial<Connection_create_network_vpc_destinations> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_ip_cidrs": n => { connection_create_network_vpc_destinations.allowedIpCidrs = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_ip_cidrs": n => { connection_create_network_vpc_destinations.allowedIpCidrs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "host": n => { connection_create_network_vpc_destinations.host = n.getStringValue(); },
         "port": n => { connection_create_network_vpc_destinations.port = n.getNumberValue(); },
     }
@@ -40888,7 +40888,7 @@ export function deserializeIntoConnection_network_vpc(connection_network_vpc: Pa
 // @ts-ignore
 export function deserializeIntoConnection_network_vpc_destinations(connection_network_vpc_destinations: Partial<Connection_network_vpc_destinations> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_ip_cidrs": n => { connection_network_vpc_destinations.allowedIpCidrs = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_ip_cidrs": n => { connection_network_vpc_destinations.allowedIpCidrs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "host": n => { connection_network_vpc_destinations.host = n.getStringValue(); },
         "port": n => { connection_network_vpc_destinations.port = n.getNumberValue(); },
     }
@@ -40902,10 +40902,10 @@ export function deserializeIntoConnection_network_vpc_destinations(connection_ne
 export function deserializeIntoConnection_oauth(connection_oauth: Partial<Connection_oauth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "granted_at": n => { connection_oauth.grantedAt = n.getDateValue(); },
-        "granted_scopes": n => { connection_oauth.grantedScopes = n.getCollectionOfPrimitiveValues<string>(); },
-        "requested_scopes": n => { connection_oauth.requestedScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "granted_scopes": n => { connection_oauth.grantedScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "requested_scopes": n => { connection_oauth.requestedScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "scope_coverage": n => { connection_oauth.scopeCoverage = n.getObjectValue<Connection_oauth_scope_coverage>(createConnection_oauth_scope_coverageFromDiscriminatorValue); },
-        "scopes": n => { connection_oauth.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { connection_oauth.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -40916,7 +40916,7 @@ export function deserializeIntoConnection_oauth(connection_oauth: Partial<Connec
 // @ts-ignore
 export function deserializeIntoConnection_oauth_scope_coverage(connection_oauth_scope_coverage: Partial<Connection_oauth_scope_coverage> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "missing_scopes": n => { connection_oauth_scope_coverage.missingScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "missing_scopes": n => { connection_oauth_scope_coverage.missingScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "scope_tools": n => { connection_oauth_scope_coverage.scopeTools = n.getCollectionOfObjectValues<Provider_scope>(createProvider_scopeFromDiscriminatorValue); },
         "status": n => { connection_oauth_scope_coverage.status = n.getEnumValue<Connection_oauth_scope_coverage_status>(Connection_oauth_scope_coverage_statusObject); },
     }
@@ -40929,8 +40929,8 @@ export function deserializeIntoConnection_oauth_scope_coverage(connection_oauth_
 // @ts-ignore
 export function deserializeIntoConnection_parameter_spec(connection_parameter_spec: Partial<Connection_parameter_spec> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_host_suffixes": n => { connection_parameter_spec.allowedHostSuffixes = n.getCollectionOfPrimitiveValues<string>(); },
-        "allowed_values": n => { connection_parameter_spec.allowedValues = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_host_suffixes": n => { connection_parameter_spec.allowedHostSuffixes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "allowed_values": n => { connection_parameter_spec.allowedValues = n.getCollectionOfPrimitiveValues<string>("string"); },
         "choices": n => { connection_parameter_spec.choices = n.getCollectionOfObjectValues<Connection_parameter_spec_choices>(createConnection_parameter_spec_choicesFromDiscriminatorValue); },
         "description": n => { connection_parameter_spec.description = n.getStringValue(); },
         "discovered_after_authorization": n => { connection_parameter_spec.discoveredAfterAuthorization = n.getBooleanValue(); },
@@ -41046,7 +41046,7 @@ export function deserializeIntoConnection_update(connection_update: Partial<Conn
         "is_default": n => { connection_update.isDefault = n.getBooleanValue(); },
         "name": n => { connection_update.name = n.getStringValue(); },
         "network": n => { connection_update.network = n.getObjectValue<Connection_network>(createConnection_networkFromDiscriminatorValue); },
-        "update_mask": n => { connection_update.updateMask = n.getObjectValue<Connection_update_update_maskMember1>(createConnection_update_update_maskMember1FromDiscriminatorValue) ?? n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue(); },
+        "update_mask": n => { connection_update.updateMask = n.getObjectValue<Connection_update_update_maskMember1>(createConnection_update_update_maskMember1FromDiscriminatorValue) ?? n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
     }
 }
 /**
@@ -41067,7 +41067,7 @@ export function deserializeIntoConnection_update_connection_parameters(connectio
 // @ts-ignore
 export function deserializeIntoConnection_update_update_mask(connection_update_update_mask: Partial<Parsable | Connection_update_update_maskMember1 | string[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "" : n => { connection_update_update_mask = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue()},
+        "" : n => { connection_update_update_mask = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue()},
         ...deserializeIntoConnection_update_update_maskMember1(connection_update_update_mask as Connection_update_update_maskMember1),
     }
 }
@@ -41079,7 +41079,7 @@ export function deserializeIntoConnection_update_update_mask(connection_update_u
 // @ts-ignore
 export function deserializeIntoConnection_update_update_maskMember1(connection_update_update_maskMember1: Partial<Connection_update_update_maskMember1> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "paths": n => { connection_update_update_maskMember1.paths = n.getCollectionOfPrimitiveValues<string>(); },
+        "paths": n => { connection_update_update_maskMember1.paths = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -41107,7 +41107,7 @@ export function deserializeIntoConsent_record(consent_record: Partial<Consent_re
 // @ts-ignore
 export function deserializeIntoControl_plane_firewall(control_plane_firewall: Partial<Control_plane_firewall> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_addresses": n => { control_plane_firewall.allowedAddresses = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_addresses": n => { control_plane_firewall.allowedAddresses = n.getCollectionOfPrimitiveValues<string>("string"); },
         "enabled": n => { control_plane_firewall.enabled = n.getBooleanValue(); },
     }
 }
@@ -41181,8 +41181,8 @@ export function deserializeIntoCreate_export_request(create_export_request: Part
         "agent_id": n => { create_export_request.agentId = n.getGuidValue(); },
         "end_time": n => { create_export_request.endTime = n.getDateValue(); },
         "environment_id": n => { create_export_request.environmentId = n.getGuidValue(); },
-        "session_ids": n => { create_export_request.sessionIds = n.getCollectionOfPrimitiveValues<Guid>(); },
-        "signal_type": n => { create_export_request.signalType = n.getCollectionOfPrimitiveValues<string>(); },
+        "session_ids": n => { create_export_request.sessionIds = n.getCollectionOfPrimitiveValues<Guid>("string"); },
+        "signal_type": n => { create_export_request.signalType = n.getCollectionOfPrimitiveValues<string>("string"); },
         "start_time": n => { create_export_request.startTime = n.getDateValue(); },
         "type": n => { create_export_request.type = n.getEnumValue<Create_export_request_type>(Create_export_request_typeObject); },
     }
@@ -41229,7 +41229,7 @@ export function deserializeIntoCreate_namespace(create_namespace: Partial<Create
 // @ts-ignore
 export function deserializeIntoCreate_provider_connection_request(create_provider_connection_request: Partial<Create_provider_connection_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "scopes": n => { create_provider_connection_request.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { create_provider_connection_request.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_id": n => { create_provider_connection_request.userId = n.getStringValue(); },
     }
 }
@@ -41246,7 +41246,7 @@ export function deserializeIntoCreate_response_request(create_response_request: 
         "max_output_tokens": n => { create_response_request.maxOutputTokens = n.getNumberValue(); },
         "metadata": n => { create_response_request.metadata = n.getObjectValue<Create_response_request_metadata>(createCreate_response_request_metadataFromDiscriminatorValue); },
         "model": n => { create_response_request.model = n.getStringValue(); },
-        "stop": n => { create_response_request.stop = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue(); },
+        "stop": n => { create_response_request.stop = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
         "stream": n => { create_response_request.stream = n.getBooleanValue(); },
         "stream_options": n => { create_response_request.streamOptions = n.getObjectValue<Create_response_request_stream_options>(createCreate_response_request_stream_optionsFromDiscriminatorValue); },
         "temperature": n => { create_response_request.temperature = n.getNumberValue(); },
@@ -41296,7 +41296,7 @@ export function deserializeIntoCreate_response_request_metadata(create_response_
 // @ts-ignore
 export function deserializeIntoCreate_response_request_stop(create_response_request_stop: Partial<Parsable | string[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "" : n => { create_response_request_stop = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue()},
+        "" : n => { create_response_request_stop = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue()},
     }
 }
 /**
@@ -41485,7 +41485,7 @@ export function deserializeIntoCreate_session_response(create_session_response: 
     return {
         "mcpUrl": n => { create_session_response.mcpUrl = n.getStringValue(); },
         "session": n => { create_session_response.session = n.getObjectValue<Session>(createSessionFromDiscriminatorValue); },
-        "tools": n => { create_session_response.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { create_session_response.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -41750,7 +41750,7 @@ export function deserializeIntoCustomModelSourceRef(customModelSourceRef: Partia
 // @ts-ignore
 export function deserializeIntoCustomModelTags(customModelTags: Partial<CustomModelTags> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "tags": n => { customModelTags.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { customModelTags.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -41885,7 +41885,7 @@ export function deserializeIntoDatabase_cluster(database_cluster: Partial<Databa
         "autoscale": n => { database_cluster.autoscale = n.getObjectValue<Database_autoscale_params>(createDatabase_autoscale_paramsFromDiscriminatorValue); },
         "connection": n => { database_cluster.connection = n.getObjectValue<Database_connection>(createDatabase_connectionFromDiscriminatorValue); },
         "created_at": n => { database_cluster.createdAt = n.getDateValue(); },
-        "db_names": n => { database_cluster.dbNames = n.getCollectionOfPrimitiveValues<string>(); },
+        "db_names": n => { database_cluster.dbNames = n.getCollectionOfPrimitiveValues<string>("string"); },
         "do_settings": n => { database_cluster.doSettings = n.getObjectValue<Do_settings>(createDo_settingsFromDiscriminatorValue); },
         "engine": n => { database_cluster.engine = n.getEnumValue<Database_cluster_engine>(Database_cluster_engineObject); },
         "id": n => { database_cluster.id = n.getGuidValue(); },
@@ -41906,7 +41906,7 @@ export function deserializeIntoDatabase_cluster(database_cluster: Partial<Databa
         "status": n => { database_cluster.status = n.getEnumValue<Database_cluster_status>(Database_cluster_statusObject); },
         "storage_autoscale": n => { database_cluster.storageAutoscale = n.getObjectValue<Database_storage_autoscale_params>(createDatabase_storage_autoscale_paramsFromDiscriminatorValue); },
         "storage_size_mib": n => { database_cluster.storageSizeMib = n.getNumberValue(); },
-        "tags": n => { database_cluster.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { database_cluster.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "ui_connection": n => { database_cluster.uiConnection = n.getObjectValue<Opensearch_connection>(createOpensearch_connectionFromDiscriminatorValue); },
         "users": n => { database_cluster.users = n.getCollectionOfObjectValues<Database_user>(createDatabase_userFromDiscriminatorValue); },
         "version": n => { database_cluster.version = n.getStringValue(); },
@@ -41924,7 +41924,7 @@ export function deserializeIntoDatabase_cluster_read(database_cluster_read: Part
     return {
         "connection": n => { database_cluster_read.connection = n.getObjectValue<Database_connection>(createDatabase_connectionFromDiscriminatorValue); },
         "created_at": n => { database_cluster_read.createdAt = n.getDateValue(); },
-        "db_names": n => { database_cluster_read.dbNames = n.getCollectionOfPrimitiveValues<string>(); },
+        "db_names": n => { database_cluster_read.dbNames = n.getCollectionOfPrimitiveValues<string>("string"); },
         "do_settings": n => { database_cluster_read.doSettings = n.getObjectValue<Do_settings>(createDo_settingsFromDiscriminatorValue); },
         "engine": n => { database_cluster_read.engine = n.getEnumValue<Database_cluster_read_engine>(Database_cluster_read_engineObject); },
         "id": n => { database_cluster_read.id = n.getGuidValue(); },
@@ -41944,7 +41944,7 @@ export function deserializeIntoDatabase_cluster_read(database_cluster_read: Part
         "standby_private_connection": n => { database_cluster_read.standbyPrivateConnection = n.getObjectValue<Database_connection>(createDatabase_connectionFromDiscriminatorValue); },
         "status": n => { database_cluster_read.status = n.getEnumValue<Database_cluster_read_status>(Database_cluster_read_statusObject); },
         "storage_size_mib": n => { database_cluster_read.storageSizeMib = n.getNumberValue(); },
-        "tags": n => { database_cluster_read.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { database_cluster_read.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "ui_connection": n => { database_cluster_read.uiConnection = n.getObjectValue<Opensearch_connection>(createOpensearch_connectionFromDiscriminatorValue); },
         "users": n => { database_cluster_read.users = n.getCollectionOfObjectValues<Database_user>(createDatabase_userFromDiscriminatorValue); },
         "version": n => { database_cluster_read.version = n.getStringValue(); },
@@ -42032,7 +42032,7 @@ export function deserializeIntoDatabase_kafka_schema_create(database_kafka_schem
 export function deserializeIntoDatabase_layout_option(database_layout_option: Partial<Database_layout_option> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "num_nodes": n => { database_layout_option.numNodes = n.getNumberValue(); },
-        "sizes": n => { database_layout_option.sizes = n.getCollectionOfPrimitiveValues<string>(); },
+        "sizes": n => { database_layout_option.sizes = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -42044,7 +42044,7 @@ export function deserializeIntoDatabase_layout_option(database_layout_option: Pa
 export function deserializeIntoDatabase_maintenance_window(database_maintenance_window: Partial<Database_maintenance_window> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "day": n => { database_maintenance_window.day = n.getStringValue(); },
-        "description": n => { database_maintenance_window.description = n.getCollectionOfPrimitiveValues<string>(); },
+        "description": n => { database_maintenance_window.description = n.getCollectionOfPrimitiveValues<string>("string"); },
         "hour": n => { database_maintenance_window.hour = n.getStringValue(); },
         "pending": n => { database_maintenance_window.pending = n.getBooleanValue(); },
     }
@@ -42079,7 +42079,7 @@ export function deserializeIntoDatabase_replica(database_replica: Partial<Databa
         "size": n => { database_replica.size = n.getStringValue(); },
         "status": n => { database_replica.status = n.getEnumValue<Database_replica_status>(Database_replica_statusObject); },
         "storage_size_mib": n => { database_replica.storageSizeMib = n.getNumberValue(); },
-        "tags": n => { database_replica.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { database_replica.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -42101,7 +42101,7 @@ export function deserializeIntoDatabase_replica_read(database_replica_read: Part
         "size": n => { database_replica_read.size = n.getStringValue(); },
         "status": n => { database_replica_read.status = n.getEnumValue<Database_replica_read_status>(Database_replica_read_statusObject); },
         "storage_size_mib": n => { database_replica_read.storageSizeMib = n.getNumberValue(); },
-        "tags": n => { database_replica_read.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { database_replica_read.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -42275,7 +42275,7 @@ export function deserializeIntoDedicated_inference_endpoints(dedicated_inference
 // @ts-ignore
 export function deserializeIntoDedicated_inference_gpu_model_config(dedicated_inference_gpu_model_config: Partial<Dedicated_inference_gpu_model_config> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "gpu_slugs": n => { dedicated_inference_gpu_model_config.gpuSlugs = n.getCollectionOfPrimitiveValues<string>(); },
+        "gpu_slugs": n => { dedicated_inference_gpu_model_config.gpuSlugs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "is_gated_model": n => { dedicated_inference_gpu_model_config.isGatedModel = n.getBooleanValue(); },
         "model_name": n => { dedicated_inference_gpu_model_config.modelName = n.getStringValue(); },
         "model_slug": n => { dedicated_inference_gpu_model_config.modelSlug = n.getStringValue(); },
@@ -42314,7 +42314,7 @@ export function deserializeIntoDedicated_inference_size(dedicated_inference_size
 // @ts-ignore
 export function deserializeIntoDedicated_inference_sizes_response(dedicated_inference_sizes_response: Partial<Dedicated_inference_sizes_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "enabled_regions": n => { dedicated_inference_sizes_response.enabledRegions = n.getCollectionOfPrimitiveValues<string>(); },
+        "enabled_regions": n => { dedicated_inference_sizes_response.enabledRegions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "sizes": n => { dedicated_inference_sizes_response.sizes = n.getCollectionOfObjectValues<Dedicated_inference_size>(createDedicated_inference_sizeFromDiscriminatorValue); },
     }
 }
@@ -42434,7 +42434,7 @@ export function deserializeIntoDefinitions_session(definitions_session: Partial<
         "session_id": n => { definitions_session.sessionId = n.getStringValue(); },
         "status": n => { definitions_session.status = n.getEnumValue<Session_status>(Session_statusObject) ?? Session_statusObject.SESSION_STATUS_UNSPECIFIED; },
         "update": n => { definitions_session.update = n.getObjectValue<Session_config_update>(createSession_config_updateFromDiscriminatorValue); },
-        "warnings": n => { definitions_session.warnings = n.getCollectionOfPrimitiveValues<string>(); },
+        "warnings": n => { definitions_session.warnings = n.getCollectionOfPrimitiveValues<string>("string"); },
         "workspace_id": n => { definitions_session.workspaceId = n.getStringValue(); },
     }
 }
@@ -42538,9 +42538,9 @@ export function deserializeIntoDestination_request(destination_request: Partial<
 // @ts-ignore
 export function deserializeIntoDestroy_associated_kubernetes_resources(destroy_associated_kubernetes_resources: Partial<Destroy_associated_kubernetes_resources> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "load_balancers": n => { destroy_associated_kubernetes_resources.loadBalancers = n.getCollectionOfPrimitiveValues<string>(); },
-        "volumes": n => { destroy_associated_kubernetes_resources.volumes = n.getCollectionOfPrimitiveValues<string>(); },
-        "volume_snapshots": n => { destroy_associated_kubernetes_resources.volumeSnapshots = n.getCollectionOfPrimitiveValues<string>(); },
+        "load_balancers": n => { destroy_associated_kubernetes_resources.loadBalancers = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "volumes": n => { destroy_associated_kubernetes_resources.volumes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "volume_snapshots": n => { destroy_associated_kubernetes_resources.volumeSnapshots = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -42590,7 +42590,7 @@ export function deserializeIntoDisk_info_size(disk_info_size: Partial<Disk_info_
 // @ts-ignore
 export function deserializeIntoDo_settings(do_settings: Partial<Do_settings> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "service_cnames": n => { do_settings.serviceCnames = n.getCollectionOfPrimitiveValues<string>(); },
+        "service_cnames": n => { do_settings.serviceCnames = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -42780,11 +42780,11 @@ export function deserializeIntoDomains(domains: Partial<Domains> | undefined = {
 // @ts-ignore
 export function deserializeIntoDroplet(droplet: Partial<Droplet> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "backup_ids": n => { droplet.backupIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "backup_ids": n => { droplet.backupIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "created_at": n => { droplet.createdAt = n.getDateValue(); },
         "disk": n => { droplet.disk = n.getNumberValue(); },
         "disk_info": n => { droplet.diskInfo = n.getCollectionOfObjectValues<Disk_info>(createDisk_infoFromDiscriminatorValue); },
-        "features": n => { droplet.features = n.getCollectionOfPrimitiveValues<string>(); },
+        "features": n => { droplet.features = n.getCollectionOfPrimitiveValues<string>("string"); },
         "gpu_info": n => { droplet.gpuInfo = n.getObjectValue<Gpu_info>(createGpu_infoFromDiscriminatorValue); },
         "id": n => { droplet.id = n.getNumberValue(); },
         "image": n => { droplet.image = n.getObjectValue<Image>(createImageFromDiscriminatorValue); },
@@ -42797,12 +42797,12 @@ export function deserializeIntoDroplet(droplet: Partial<Droplet> | undefined = {
         "region": n => { droplet.region = n.getObjectValue<Region>(createRegionFromDiscriminatorValue); },
         "size": n => { droplet.size = n.getObjectValue<Size>(createSizeFromDiscriminatorValue); },
         "size_slug": n => { droplet.sizeSlug = n.getStringValue(); },
-        "snapshot_ids": n => { droplet.snapshotIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "snapshot_ids": n => { droplet.snapshotIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "status": n => { droplet.status = n.getEnumValue<Droplet_status>(Droplet_statusObject); },
         "subnet_uuid": n => { droplet.subnetUuid = n.getStringValue(); },
-        "tags": n => { droplet.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { droplet.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vcpus": n => { droplet.vcpus = n.getNumberValue(); },
-        "volume_ids": n => { droplet.volumeIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "volume_ids": n => { droplet.volumeIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vpc_uuid": n => { droplet.vpcUuid = n.getStringValue(); },
     }
 }
@@ -42960,11 +42960,11 @@ export function deserializeIntoDroplet_create(droplet_create: Partial<Droplet_cr
         "public_networking": n => { droplet_create.publicNetworking = n.getBooleanValue(); },
         "region": n => { droplet_create.region = n.getStringValue(); },
         "size": n => { droplet_create.size = n.getStringValue(); },
-        "ssh_keys": n => { droplet_create.sshKeys = n.getCollectionOfPrimitiveValues<string>(); },
+        "ssh_keys": n => { droplet_create.sshKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
         "subnet_uuid": n => { droplet_create.subnetUuid = n.getStringValue(); },
-        "tags": n => { droplet_create.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { droplet_create.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_data": n => { droplet_create.userData = n.getStringValue(); },
-        "volumes": n => { droplet_create.volumes = n.getCollectionOfPrimitiveValues<string>(); },
+        "volumes": n => { droplet_create.volumes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vpc_uuid": n => { droplet_create.vpcUuid = n.getStringValue(); },
         "with_droplet_agent": n => { droplet_create.withDropletAgent = n.getBooleanValue(); },
     }
@@ -42978,7 +42978,7 @@ export function deserializeIntoDroplet_create(droplet_create: Partial<Droplet_cr
 export function deserializeIntoDroplet_multi_create(droplet_multi_create: Partial<Droplet_multi_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         ...deserializeIntoDroplet_create(droplet_multi_create),
-        "names": n => { droplet_multi_create.names = n.getCollectionOfPrimitiveValues<string>(); },
+        "names": n => { droplet_multi_create.names = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43076,7 +43076,7 @@ export function deserializeIntoEmail_notification_config(email_notification_conf
 // @ts-ignore
 export function deserializeIntoEmbedding_data_item(embedding_data_item: Partial<Embedding_data_item> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "embedding": n => { embedding_data_item.embedding = n.getCollectionOfPrimitiveValues<number>() ?? n.getStringValue(); },
+        "embedding": n => { embedding_data_item.embedding = n.getCollectionOfPrimitiveValues<number>("number") ?? n.getStringValue(); },
         "index": n => { embedding_data_item.index = n.getNumberValue(); },
         "object": n => { embedding_data_item.object = n.getEnumValue<Embedding_data_item_object>(Embedding_data_item_objectObject); },
     }
@@ -43089,7 +43089,7 @@ export function deserializeIntoEmbedding_data_item(embedding_data_item: Partial<
 // @ts-ignore
 export function deserializeIntoEmbedding_data_item_embedding(embedding_data_item_embedding: Partial<Parsable | number[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "" : n => { embedding_data_item_embedding = n.getCollectionOfPrimitiveValues<number>() ?? n.getStringValue()},
+        "" : n => { embedding_data_item_embedding = n.getCollectionOfPrimitiveValues<number>("number") ?? n.getStringValue()},
     }
 }
 /**
@@ -43101,7 +43101,7 @@ export function deserializeIntoEmbedding_data_item_embedding(embedding_data_item
 export function deserializeIntoEmbeddings_request(embeddings_request: Partial<Embeddings_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "encoding_format": n => { embeddings_request.encodingFormat = n.getEnumValue<Embeddings_request_encoding_format>(Embeddings_request_encoding_formatObject) ?? Embeddings_request_encoding_formatObject.Float; },
-        "input": n => { embeddings_request.input = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue(); },
+        "input": n => { embeddings_request.input = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue(); },
         "model": n => { embeddings_request.model = n.getStringValue(); },
         "user": n => { embeddings_request.user = n.getStringValue(); },
     }
@@ -43114,7 +43114,7 @@ export function deserializeIntoEmbeddings_request(embeddings_request: Partial<Em
 // @ts-ignore
 export function deserializeIntoEmbeddings_request_input(embeddings_request_input: Partial<Parsable | string[] | string> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "" : n => { embeddings_request_input = n.getCollectionOfPrimitiveValues<string>() ?? n.getStringValue()},
+        "" : n => { embeddings_request_input = n.getCollectionOfPrimitiveValues<string>("string") ?? n.getStringValue()},
     }
 }
 /**
@@ -43200,7 +43200,7 @@ export function deserializeIntoEndpoint_config(endpoint_config: Partial<Endpoint
         "cache": n => { endpoint_config.cache = n.getObjectValue<Session_cache>(createSession_cacheFromDiscriminatorValue); },
         "customInstructions": n => { endpoint_config.customInstructions = n.getStringValue(); },
         "outputViews": n => { endpoint_config.outputViews = n.getObjectValue<Endpoint_config_outputViews>(createEndpoint_config_outputViewsFromDiscriminatorValue); },
-        "preloadTools": n => { endpoint_config.preloadTools = n.getCollectionOfPrimitiveValues<string>(); },
+        "preloadTools": n => { endpoint_config.preloadTools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43379,7 +43379,7 @@ export function deserializeIntoEndpoint_search_response(endpoint_search_response
 export function deserializeIntoEndpoint_version(endpoint_version: Partial<Endpoint_version> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "actor_id": n => { endpoint_version.actorId = n.getStringValue(); },
-        "additional_connection_ids": n => { endpoint_version.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "additional_connection_ids": n => { endpoint_version.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "config": n => { endpoint_version.config = n.getObjectValue<Endpoint_config>(createEndpoint_configFromDiscriminatorValue); },
         "connection_access_contract_version": n => { endpoint_version.connectionAccessContractVersion = n.getNumberValue(); },
         "connection_selection": n => { endpoint_version.connectionSelection = n.getEnumValue<Endpoint_version_connection_selection>(Endpoint_version_connection_selectionObject); },
@@ -43392,7 +43392,7 @@ export function deserializeIntoEndpoint_version(endpoint_version: Partial<Endpoi
         "network": n => { endpoint_version.network = n.getObjectValue<Endpoint_network_response>(createEndpoint_network_responseFromDiscriminatorValue); },
         "policy": n => { endpoint_version.policy = n.getObjectValue<Endpoint_policy>(createEndpoint_policyFromDiscriminatorValue); },
         "promoted_from_version_number": n => { endpoint_version.promotedFromVersionNumber = n.getNumberValue(); },
-        "selected_connection_ids": n => { endpoint_version.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "selected_connection_ids": n => { endpoint_version.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "tools": n => { endpoint_version.tools = n.getObjectValue<Tools>(createToolsFromDiscriminatorValue); },
         "updated_at": n => { endpoint_version.updatedAt = n.getDateValue(); },
         "version_number": n => { endpoint_version.versionNumber = n.getNumberValue(); },
@@ -43429,14 +43429,14 @@ export function deserializeIntoEndpoint_version_response(endpoint_version_respon
 export function deserializeIntoEndpoint_version_spec(endpoint_version_spec: Partial<Endpoint_version_spec> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "actor_id": n => { endpoint_version_spec.actorId = n.getStringValue(); },
-        "additional_connection_ids": n => { endpoint_version_spec.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "additional_connection_ids": n => { endpoint_version_spec.additionalConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "config": n => { endpoint_version_spec.config = n.getObjectValue<Endpoint_config>(createEndpoint_configFromDiscriminatorValue); },
         "connection_selection": n => { endpoint_version_spec.connectionSelection = n.getEnumValue<Endpoint_version_spec_connection_selection>(Endpoint_version_spec_connection_selectionObject); },
         "insights": n => { endpoint_version_spec.insights = n.getObjectValue<Endpoint_version_spec_insights>(createEndpoint_version_spec_insightsFromDiscriminatorValue); },
         "network": n => { endpoint_version_spec.network = n.getObjectValue<Endpoint_network>(createEndpoint_networkFromDiscriminatorValue); },
         "policy": n => { endpoint_version_spec.policy = n.getObjectValue<Endpoint_policy>(createEndpoint_policyFromDiscriminatorValue); },
-        "selected_connection_ids": n => { endpoint_version_spec.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>(); },
-        "tools": n => { endpoint_version_spec.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "selected_connection_ids": n => { endpoint_version_spec.selectedConnectionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tools": n => { endpoint_version_spec.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43497,8 +43497,8 @@ export function deserializeIntoError_envelope(error_envelope: Partial<Error_enve
 export function deserializeIntoError_with_root_causes(error_with_root_causes: Partial<Error_with_root_causes> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "error": n => { error_with_root_causes.errorEscaped = n.getStringValue(); },
-        "messages": n => { error_with_root_causes.messages = n.getCollectionOfPrimitiveValues<string>(); },
-        "root_causes": n => { error_with_root_causes.rootCauses = n.getCollectionOfPrimitiveValues<string>(); },
+        "messages": n => { error_with_root_causes.messages = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "root_causes": n => { error_with_root_causes.rootCauses = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43549,7 +43549,7 @@ export function deserializeIntoEvents_logs(events_logs: Partial<Events_logs> | u
 // @ts-ignore
 export function deserializeIntoExec_in_sandbox_request(exec_in_sandbox_request: Partial<Exec_in_sandbox_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "argv": n => { exec_in_sandbox_request.argv = n.getCollectionOfPrimitiveValues<string>(); },
+        "argv": n => { exec_in_sandbox_request.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "env": n => { exec_in_sandbox_request.env = n.getObjectValue<Exec_in_sandbox_request_env>(createExec_in_sandbox_request_envFromDiscriminatorValue); },
         "keep_stdin_open": n => { exec_in_sandbox_request.keepStdinOpen = n.getBooleanValue(); },
         "stdin": n => { exec_in_sandbox_request.stdin = n.getByteArrayValue(); },
@@ -43589,7 +43589,7 @@ export function deserializeIntoExec_in_sandbox_response(exec_in_sandbox_response
 // @ts-ignore
 export function deserializeIntoExec_request(exec_request: Partial<Exec_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "argv": n => { exec_request.argv = n.getCollectionOfPrimitiveValues<string>(); },
+        "argv": n => { exec_request.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "cwd": n => { exec_request.cwd = n.getStringValue(); },
         "output_encoding": n => { exec_request.outputEncoding = n.getEnumValue<Exec_request_output_encoding>(Exec_request_output_encodingObject) ?? Exec_request_output_encodingObject.Utf8; },
     }
@@ -43684,8 +43684,8 @@ export function deserializeIntoExport_job(export_job: Partial<Export_job> | unde
 // @ts-ignore
 export function deserializeIntoExport_job_filters(export_job_filters: Partial<Export_job_filters> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "session_ids": n => { export_job_filters.sessionIds = n.getCollectionOfPrimitiveValues<string>(); },
-        "signal_type": n => { export_job_filters.signalType = n.getCollectionOfPrimitiveValues<string>(); },
+        "session_ids": n => { export_job_filters.sessionIds = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "signal_type": n => { export_job_filters.signalType = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43707,7 +43707,7 @@ export function deserializeIntoExport_options(export_options: Partial<Export_opt
 // @ts-ignore
 export function deserializeIntoExport_options_filters(export_options_filters: Partial<Export_options_filters> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "signal_type": n => { export_options_filters.signalType = n.getCollectionOfPrimitiveValues<string>(); },
+        "signal_type": n => { export_options_filters.signalType = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43860,7 +43860,7 @@ export function deserializeIntoFile_upload_commit(file_upload_commit: Partial<Fi
 // @ts-ignore
 export function deserializeIntoFile_upload_part_urls(file_upload_part_urls: Partial<File_upload_part_urls> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "part_numbers": n => { file_upload_part_urls.partNumbers = n.getCollectionOfPrimitiveValues<number>(); },
+        "part_numbers": n => { file_upload_part_urls.partNumbers = n.getCollectionOfPrimitiveValues<number>("number"); },
     }
 }
 /**
@@ -43906,12 +43906,12 @@ export function deserializeIntoFirewall(firewall: Partial<Firewall> | undefined 
     return {
         ...deserializeIntoFirewall_rules(firewall),
         "created_at": n => { firewall.createdAt = n.getDateValue(); },
-        "droplet_ids": n => { firewall.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { firewall.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "id": n => { firewall.id = n.getStringValue(); },
         "name": n => { firewall.name = n.getStringValue(); },
         "pending_changes": n => { firewall.pendingChanges = n.getCollectionOfObjectValues<Firewall_pending_changes>(createFirewall_pending_changesFromDiscriminatorValue); },
         "status": n => { firewall.status = n.getEnumValue<Firewall_status>(Firewall_statusObject); },
-        "tags": n => { firewall.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { firewall.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -43964,11 +43964,11 @@ export function deserializeIntoFirewall_rule_base(firewall_rule_base: Partial<Fi
 // @ts-ignore
 export function deserializeIntoFirewall_rule_target(firewall_rule_target: Partial<Firewall_rule_target> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "addresses": n => { firewall_rule_target.addresses = n.getCollectionOfPrimitiveValues<string>(); },
-        "droplet_ids": n => { firewall_rule_target.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
-        "kubernetes_ids": n => { firewall_rule_target.kubernetesIds = n.getCollectionOfPrimitiveValues<string>(); },
-        "load_balancer_uids": n => { firewall_rule_target.loadBalancerUids = n.getCollectionOfPrimitiveValues<string>(); },
-        "tags": n => { firewall_rule_target.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "addresses": n => { firewall_rule_target.addresses = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "droplet_ids": n => { firewall_rule_target.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
+        "kubernetes_ids": n => { firewall_rule_target.kubernetesIds = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "load_balancer_uids": n => { firewall_rule_target.loadBalancerUids = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tags": n => { firewall_rule_target.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -44576,7 +44576,7 @@ export function deserializeIntoImage(image: Partial<Image> | undefined = {}) : R
         "size_gigabytes": n => { image.sizeGigabytes = n.getNumberValue(); },
         "slug": n => { image.slug = n.getStringValue(); },
         "status": n => { image.status = n.getEnumValue<Image_status>(Image_statusObject); },
-        "tags": n => { image.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { image.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { image.type = n.getEnumValue<Image_type>(Image_typeObject); },
     }
 }
@@ -44646,7 +44646,7 @@ export function deserializeIntoImage_new_custom(image_new_custom: Partial<Image_
     return {
         ...deserializeIntoImage_update(image_new_custom),
         "region": n => { image_new_custom.region = n.getEnumValue<Region_slug>(Region_slugObject); },
-        "tags": n => { image_new_custom.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { image_new_custom.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "url": n => { image_new_custom.url = n.getStringValue(); },
     }
 }
@@ -45185,7 +45185,7 @@ export function deserializeIntoKubernetes_node_pool(kubernetes_node_pool: Partia
         "nodes": n => { kubernetes_node_pool.nodes = n.getCollectionOfObjectValues<Node>(createNodeFromDiscriminatorValue); },
         "size": n => { kubernetes_node_pool.size = n.getStringValue(); },
         "spot_reclaimed_at": n => { kubernetes_node_pool.spotReclaimedAt = n.getDateValue(); },
-        "tags": n => { kubernetes_node_pool.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { kubernetes_node_pool.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "taints": n => { kubernetes_node_pool.taints = n.getCollectionOfObjectValues<Kubernetes_node_pool_taint>(createKubernetes_node_pool_taintFromDiscriminatorValue); },
     }
 }
@@ -45229,7 +45229,7 @@ export function deserializeIntoKubernetes_node_pool_update(kubernetes_node_pool_
         "name": n => { kubernetes_node_pool_update.name = n.getStringValue(); },
         "nodes": n => { kubernetes_node_pool_update.nodes = n.getCollectionOfObjectValues<Node>(createNodeFromDiscriminatorValue); },
         "spot_reclaimed_at": n => { kubernetes_node_pool_update.spotReclaimedAt = n.getDateValue(); },
-        "tags": n => { kubernetes_node_pool_update.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { kubernetes_node_pool_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "taints": n => { kubernetes_node_pool_update.taints = n.getCollectionOfObjectValues<Kubernetes_node_pool_taint>(createKubernetes_node_pool_taintFromDiscriminatorValue); },
     }
 }
@@ -45301,7 +45301,7 @@ export function deserializeIntoKubernetes_version(kubernetes_version: Partial<Ku
     return {
         "kubernetes_version": n => { kubernetes_version.kubernetesVersion = n.getStringValue(); },
         "slug": n => { kubernetes_version.slug = n.getStringValue(); },
-        "supported_features": n => { kubernetes_version.supportedFeatures = n.getCollectionOfPrimitiveValues<string>(); },
+        "supported_features": n => { kubernetes_version.supportedFeatures = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -45312,8 +45312,8 @@ export function deserializeIntoKubernetes_version(kubernetes_version: Partial<Ku
 // @ts-ignore
 export function deserializeIntoLb_firewall(lb_firewall: Partial<Lb_firewall> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allow": n => { lb_firewall.allow = n.getCollectionOfPrimitiveValues<string>(); },
-        "deny": n => { lb_firewall.deny = n.getCollectionOfPrimitiveValues<string>(); },
+        "allow": n => { lb_firewall.allow = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "deny": n => { lb_firewall.deny = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -45667,7 +45667,7 @@ export function deserializeIntoList_triggers_response(list_triggers_response: Pa
 export function deserializeIntoList_users_response(list_users_response: Partial<List_users_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "pagination": n => { list_users_response.pagination = n.getObjectValue<Pagination>(createPaginationFromDiscriminatorValue); },
-        "user_ids": n => { list_users_response.userIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "user_ids": n => { list_users_response.userIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -45705,7 +45705,7 @@ export function deserializeIntoLoad_balancer(load_balancer: Partial<Load_balance
         "created_at": n => { load_balancer.createdAt = n.getDateValue(); },
         "disable_lets_encrypt_dns_records": n => { load_balancer.disableLetsEncryptDnsRecords = n.getBooleanValue(); },
         "domains": n => { load_balancer.domains = n.getCollectionOfObjectValues<Domains>(createDomainsFromDiscriminatorValue); },
-        "droplet_ids": n => { load_balancer.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { load_balancer.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "enable_backend_keepalive": n => { load_balancer.enableBackendKeepalive = n.getBooleanValue(); },
         "enable_proxy_protocol": n => { load_balancer.enableProxyProtocol = n.getBooleanValue(); },
         "firewall": n => { load_balancer.firewall = n.getObjectValue<Lb_firewall>(createLb_firewallFromDiscriminatorValue); },
@@ -45728,7 +45728,7 @@ export function deserializeIntoLoad_balancer(load_balancer: Partial<Load_balance
         "sticky_sessions": n => { load_balancer.stickySessions = n.getObjectValue<Sticky_sessions>(createSticky_sessionsFromDiscriminatorValue); },
         "subnet_uuid": n => { load_balancer.subnetUuid = n.getGuidValue(); },
         "tag": n => { load_balancer.tag = n.getStringValue(); },
-        "target_load_balancer_ids": n => { load_balancer.targetLoadBalancerIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "target_load_balancer_ids": n => { load_balancer.targetLoadBalancerIds = n.getCollectionOfPrimitiveValues<string>("string"); },
         "tls_cipher_policy": n => { load_balancer.tlsCipherPolicy = n.getEnumValue<Load_balancer_tls_cipher_policy>(Load_balancer_tls_cipher_policyObject) ?? Load_balancer_tls_cipher_policyObject.DEFAULTEscaped; },
         "type": n => { load_balancer.type = n.getEnumValue<Load_balancer_type>(Load_balancer_typeObject) ?? Load_balancer_typeObject.REGIONAL; },
         "vpc_uuid": n => { load_balancer.vpcUuid = n.getGuidValue(); },
@@ -45742,7 +45742,7 @@ export function deserializeIntoLoad_balancer(load_balancer: Partial<Load_balance
 // @ts-ignore
 export function deserializeIntoLoad_balancer_droplet_ids(load_balancer_droplet_ids: Partial<Load_balancer_droplet_ids> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "droplet_ids": n => { load_balancer_droplet_ids.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { load_balancer_droplet_ids.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
     }
 }
 /**
@@ -45931,7 +45931,7 @@ export function deserializeIntoLog_export_policy(log_export_policy: Partial<Log_
         "enabled": n => { log_export_policy.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy.name = n.getStringValue(); },
         "region": n => { log_export_policy.region = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { log_export_policy.updatedAt = n.getDateValue(); },
         "uuid": n => { log_export_policy.uuid = n.getGuidValue(); },
     }
@@ -45948,7 +45948,7 @@ export function deserializeIntoLog_export_policy_create_request(log_export_polic
         "enabled": n => { log_export_policy_create_request.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy_create_request.name = n.getStringValue(); },
         "region": n => { log_export_policy_create_request.region = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy_create_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy_create_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -45962,7 +45962,7 @@ export function deserializeIntoLog_export_policy_update_request(log_export_polic
         "destination_uuid": n => { log_export_policy_update_request.destinationUuid = n.getGuidValue(); },
         "enabled": n => { log_export_policy_update_request.enabled = n.getBooleanValue(); },
         "name": n => { log_export_policy_update_request.name = n.getStringValue(); },
-        "resource_urns": n => { log_export_policy_update_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { log_export_policy_update_request.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -46088,7 +46088,7 @@ export function deserializeIntoLogs_filter_value(logs_filter_value: Partial<Logs
 // @ts-ignore
 export function deserializeIntoLogs_filter_value_number_array_value(logs_filter_value_number_array_value: Partial<Logs_filter_value_number_array_value> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "values": n => { logs_filter_value_number_array_value.values = n.getCollectionOfPrimitiveValues<number>(); },
+        "values": n => { logs_filter_value_number_array_value.values = n.getCollectionOfPrimitiveValues<number>("number"); },
     }
 }
 /**
@@ -46099,7 +46099,7 @@ export function deserializeIntoLogs_filter_value_number_array_value(logs_filter_
 // @ts-ignore
 export function deserializeIntoLogs_filter_value_string_array_value(logs_filter_value_string_array_value: Partial<Logs_filter_value_string_array_value> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "values": n => { logs_filter_value_string_array_value.values = n.getCollectionOfPrimitiveValues<string>(); },
+        "values": n => { logs_filter_value_string_array_value.values = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -46374,7 +46374,7 @@ export function deserializeIntoMcp_server(mcp_server: Partial<Mcp_server> | unde
         "network": n => { mcp_server.network = n.getObjectValue<Mcp_server_network>(createMcp_server_networkFromDiscriminatorValue); },
         "oauth_authorization_ttl_seconds": n => { mcp_server.oauthAuthorizationTtlSeconds = n.getStringValue(); },
         "oauth_authorize_url": n => { mcp_server.oauthAuthorizeUrl = n.getStringValue(); },
-        "oauth_scopes": n => { mcp_server.oauthScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "oauth_scopes": n => { mcp_server.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "protocolVersion": n => { mcp_server.protocolVersion = n.getStringValue(); },
         "scope": n => { mcp_server.scope = n.getEnumValue<Mcp_server_scope>(Mcp_server_scopeObject); },
         "serverRef": n => { mcp_server.serverRef = n.getStringValue(); },
@@ -46406,7 +46406,7 @@ export function deserializeIntoMcp_server_create(mcp_server_create: Partial<Mcp_
         "oauth_authorize_url": n => { mcp_server_create.oauthAuthorizeUrl = n.getStringValue(); },
         "oauth_client_id": n => { mcp_server_create.oauthClientId = n.getStringValue(); },
         "oauth_client_secret": n => { mcp_server_create.oauthClientSecret = n.getStringValue(); },
-        "oauth_scopes": n => { mcp_server_create.oauthScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "oauth_scopes": n => { mcp_server_create.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "oauth_token_url": n => { mcp_server_create.oauthTokenUrl = n.getStringValue(); },
         "scope": n => { mcp_server_create.scope = n.getEnumValue<Mcp_server_create_scope>(Mcp_server_create_scopeObject); },
         "serverRef": n => { mcp_server_create.serverRef = n.getStringValue(); },
@@ -46451,7 +46451,7 @@ export function deserializeIntoMcp_server_openapi_upsert(mcp_server_openapi_upse
         "oauthAuthorizationTtlSeconds": n => { mcp_server_openapi_upsert.oauthAuthorizationTtlSeconds = n.getStringValue(); },
         "oauthClientId": n => { mcp_server_openapi_upsert.oauthClientId = n.getStringValue(); },
         "oauthClientSecret": n => { mcp_server_openapi_upsert.oauthClientSecret = n.getStringValue(); },
-        "oauthScopes": n => { mcp_server_openapi_upsert.oauthScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "oauthScopes": n => { mcp_server_openapi_upsert.oauthScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "scope": n => { mcp_server_openapi_upsert.scope = n.getEnumValue<Mcp_server_openapi_upsert_scope>(Mcp_server_openapi_upsert_scopeObject); },
         "spec": n => { mcp_server_openapi_upsert.spec = n.getByteArrayValue(); },
     }
@@ -46502,7 +46502,7 @@ export function deserializeIntoMcp_server_tool(mcp_server_tool: Partial<Mcp_serv
 // @ts-ignore
 export function deserializeIntoMcp_server_tools_update(mcp_server_tools_update: Partial<Mcp_server_tools_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "enabledToolSlugs": n => { mcp_server_tools_update.enabledToolSlugs = n.getCollectionOfPrimitiveValues<string>(); },
+        "enabledToolSlugs": n => { mcp_server_tools_update.enabledToolSlugs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_id": n => { mcp_server_tools_update.userId = n.getStringValue(); },
     }
 }
@@ -46609,7 +46609,7 @@ export function deserializeIntoMessages_create_request(messages_create_request: 
         "model": n => { messages_create_request.model = n.getStringValue(); },
         "reasoning_effort": n => { messages_create_request.reasoningEffort = n.getEnumValue<Messages_create_request_reasoning_effort>(Messages_create_request_reasoning_effortObject); },
         "speed": n => { messages_create_request.speed = n.getEnumValue<Messages_create_request_speed>(Messages_create_request_speedObject); },
-        "stop_sequences": n => { messages_create_request.stopSequences = n.getCollectionOfPrimitiveValues<string>(); },
+        "stop_sequences": n => { messages_create_request.stopSequences = n.getCollectionOfPrimitiveValues<string>("string"); },
         "stream": n => { messages_create_request.stream = n.getBooleanValue(); },
         "system": n => { messages_create_request.system = n.getCollectionOfObjectValues<Messages_request_text_block_param>(createMessages_request_text_block_paramFromDiscriminatorValue) ?? n.getStringValue(); },
         "temperature": n => { messages_create_request.temperature = n.getNumberValue(); },
@@ -46835,8 +46835,8 @@ export function deserializeIntoMetrics_query(metrics_query: Partial<Metrics_quer
     return {
         "filters": n => { metrics_query.filters = n.getCollectionOfObjectValues<Query_filter>(createQuery_filterFromDiscriminatorValue); },
         "metric": n => { metrics_query.metric = n.getStringValue(); },
-        "resource_urns": n => { metrics_query.resourceUrns = n.getCollectionOfPrimitiveValues<string>(); },
-        "tags": n => { metrics_query.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "resource_urns": n => { metrics_query.resourceUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tags": n => { metrics_query.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -46883,7 +46883,7 @@ export function deserializeIntoMicrovm(microvm: Partial<Microvm> | undefined = {
     return {
         ...deserializeIntoMicrovm_base(microvm),
         "project_id": n => { microvm.projectId = n.getGuidValue(); },
-        "tags": n => { microvm.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { microvm.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -46943,7 +46943,7 @@ export function deserializeIntoMicrovm_base(microvm_base: Partial<Microvm_base> 
         "image_mounts": n => { microvm_base.imageMounts = n.getCollectionOfObjectValues<Microvm_image_mount>(createMicrovm_image_mountFromDiscriminatorValue); },
         "name": n => { microvm_base.name = n.getStringValue(); },
         "networking": n => { microvm_base.networking = n.getEnumValue<Microvm_base_networking>(Microvm_base_networkingObject) ?? Microvm_base_networkingObject.Public; },
-        "ports": n => { microvm_base.ports = n.getCollectionOfPrimitiveValues<number>(); },
+        "ports": n => { microvm_base.ports = n.getCollectionOfPrimitiveValues<number>("number"); },
         "privileged": n => { microvm_base.privileged = n.getBooleanValue(); },
         "region": n => { microvm_base.region = n.getStringValue(); },
         "size": n => { microvm_base.size = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
@@ -46962,9 +46962,9 @@ export function deserializeIntoMicrovm_create(microvm_create: Partial<Microvm_cr
     return {
         "auto_pause": n => { microvm_create.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "auto_resume": n => { microvm_create.autoResume = n.getBooleanValue(); },
-        "command": n => { microvm_create.command = n.getCollectionOfPrimitiveValues<string>(); },
+        "command": n => { microvm_create.command = n.getCollectionOfPrimitiveValues<string>("string"); },
         "egress_policy": n => { microvm_create.egressPolicy = n.getObjectValue<Microvm_egress_policy>(createMicrovm_egress_policyFromDiscriminatorValue); },
-        "entrypoint": n => { microvm_create.entrypoint = n.getCollectionOfPrimitiveValues<string>(); },
+        "entrypoint": n => { microvm_create.entrypoint = n.getCollectionOfPrimitiveValues<string>("string"); },
         "environment": n => { microvm_create.environment = n.getObjectValue<Microvm_create_environment>(createMicrovm_create_environmentFromDiscriminatorValue); },
         "http_port": n => { microvm_create.httpPort = n.getNumberValue(); },
         "http_protocol": n => { microvm_create.httpProtocol = n.getEnumValue<Microvm_create_http_protocol>(Microvm_create_http_protocolObject); },
@@ -46972,13 +46972,13 @@ export function deserializeIntoMicrovm_create(microvm_create: Partial<Microvm_cr
         "ingress": n => { microvm_create.ingress = n.getBooleanValue(); },
         "name": n => { microvm_create.name = n.getStringValue(); },
         "networking": n => { microvm_create.networking = n.getEnumValue<Microvm_create_networking>(Microvm_create_networkingObject) ?? Microvm_create_networkingObject.Public; },
-        "ports": n => { microvm_create.ports = n.getCollectionOfPrimitiveValues<number>(); },
+        "ports": n => { microvm_create.ports = n.getCollectionOfPrimitiveValues<number>("number"); },
         "privileged": n => { microvm_create.privileged = n.getBooleanValue(); },
         "project_id": n => { microvm_create.projectId = n.getGuidValue(); },
         "region": n => { microvm_create.region = n.getStringValue(); },
         "size": n => { microvm_create.size = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
         "source": n => { microvm_create.source = n.getObjectValue<Microvm_source>(createMicrovm_sourceFromDiscriminatorValue); },
-        "tags": n => { microvm_create.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { microvm_create.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "vpc_uuid": n => { microvm_create.vpcUuid = n.getGuidValue(); },
     }
 }
@@ -47096,7 +47096,7 @@ export function deserializeIntoMicrovm_image_create_defaults(microvm_image_creat
         "egress_policy": n => { microvm_image_create_defaults.egressPolicy = n.getObjectValue<Microvm_egress_policy>(createMicrovm_egress_policyFromDiscriminatorValue); },
         "http_port": n => { microvm_image_create_defaults.httpPort = n.getNumberValue(); },
         "http_protocol": n => { microvm_image_create_defaults.httpProtocol = n.getEnumValue<Microvm_image_create_defaults_http_protocol>(Microvm_image_create_defaults_http_protocolObject); },
-        "ports": n => { microvm_image_create_defaults.ports = n.getCollectionOfPrimitiveValues<number>(); },
+        "ports": n => { microvm_image_create_defaults.ports = n.getCollectionOfPrimitiveValues<number>("number"); },
         "size": n => { microvm_image_create_defaults.size = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
     }
 }
@@ -47110,7 +47110,7 @@ export function deserializeIntoMicrovm_image_create_requirements(microvm_image_c
     return {
         "min_size": n => { microvm_image_create_requirements.minSize = n.getObjectValue<Microvm_size>(createMicrovm_sizeFromDiscriminatorValue); },
         "privileged": n => { microvm_image_create_requirements.privileged = n.getBooleanValue(); },
-        "regions": n => { microvm_image_create_requirements.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { microvm_image_create_requirements.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "required_env": n => { microvm_image_create_requirements.requiredEnv = n.getCollectionOfObjectValues<Microvm_image_create_requirements_required_env>(createMicrovm_image_create_requirements_required_envFromDiscriminatorValue); },
     }
 }
@@ -47286,7 +47286,7 @@ export function deserializeIntoMicrovm_options_sizes(microvm_options_sizes: Part
         "disk": n => { microvm_options_sizes.disk = n.getNumberValue(); },
         "memory": n => { microvm_options_sizes.memory = n.getNumberValue(); },
         "pricing": n => { microvm_options_sizes.pricing = n.getObjectValue<Microvm_options_sizes_pricing>(createMicrovm_options_sizes_pricingFromDiscriminatorValue); },
-        "regions": n => { microvm_options_sizes.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { microvm_options_sizes.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -47349,7 +47349,7 @@ export function deserializeIntoMicrovm_update(microvm_update: Partial<Microvm_up
     return {
         "auto_pause": n => { microvm_update.autoPause = n.getObjectValue<Microvm_auto_pause>(createMicrovm_auto_pauseFromDiscriminatorValue); },
         "name": n => { microvm_update.name = n.getStringValue(); },
-        "tags": n => { microvm_update.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { microvm_update.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -47846,7 +47846,7 @@ export function deserializeIntoNfs_request(nfs_request: Partial<Nfs_request> | u
         "performance_tier": n => { nfs_request.performanceTier = n.getStringValue(); },
         "region": n => { nfs_request.region = n.getStringValue(); },
         "size_gib": n => { nfs_request.sizeGib = n.getNumberValue(); },
-        "vpc_ids": n => { nfs_request.vpcIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_ids": n => { nfs_request.vpcIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -47867,7 +47867,7 @@ export function deserializeIntoNfs_response(nfs_response: Partial<Nfs_response> 
         "region": n => { nfs_response.region = n.getStringValue(); },
         "size_gib": n => { nfs_response.sizeGib = n.getNumberValue(); },
         "status": n => { nfs_response.status = n.getEnumValue<Nfs_response_status>(Nfs_response_statusObject); },
-        "vpc_ids": n => { nfs_response.vpcIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_ids": n => { nfs_response.vpcIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -47944,7 +47944,7 @@ export function deserializeIntoNode_status(node_status: Partial<Node_status> | u
 // @ts-ignore
 export function deserializeIntoNotification(notification: Partial<Notification> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "email": n => { notification.email = n.getCollectionOfPrimitiveValues<string>(); },
+        "email": n => { notification.email = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slack": n => { notification.slack = n.getCollectionOfObjectValues<Notification_slack>(createNotification_slackFromDiscriminatorValue); },
     }
 }
@@ -48058,7 +48058,7 @@ export function deserializeIntoOneClicks(oneClicks: Partial<OneClicks> | undefin
 // @ts-ignore
 export function deserializeIntoOneClicks_create(oneClicks_create: Partial<OneClicks_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "addon_slugs": n => { oneClicks_create.addonSlugs = n.getCollectionOfPrimitiveValues<string>(); },
+        "addon_slugs": n => { oneClicks_create.addonSlugs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "cluster_uuid": n => { oneClicks_create.clusterUuid = n.getStringValue(); },
     }
 }
@@ -48110,7 +48110,7 @@ export function deserializeIntoOpensearch_advanced_config(opensearch_advanced_co
         "knn_memory_circuit_breaker_limit": n => { opensearch_advanced_config.knnMemoryCircuitBreakerLimit = n.getNumberValue(); },
         "override_main_response_version": n => { opensearch_advanced_config.overrideMainResponseVersion = n.getBooleanValue(); },
         "plugins_alerting_filter_by_backend_roles_enabled": n => { opensearch_advanced_config.pluginsAlertingFilterByBackendRolesEnabled = n.getBooleanValue(); },
-        "reindex_remote_whitelist": n => { opensearch_advanced_config.reindexRemoteWhitelist = n.getCollectionOfPrimitiveValues<string>(); },
+        "reindex_remote_whitelist": n => { opensearch_advanced_config.reindexRemoteWhitelist = n.getCollectionOfPrimitiveValues<string>("string"); },
         "script_max_compilations_rate": n => { opensearch_advanced_config.scriptMaxCompilationsRate = n.getStringValue() ?? "use-context"; },
         "search_max_buckets": n => { opensearch_advanced_config.searchMaxBuckets = n.getNumberValue(); },
         "thread_pool_analyze_queue_size": n => { opensearch_advanced_config.threadPoolAnalyzeQueueSize = n.getNumberValue(); },
@@ -48269,8 +48269,8 @@ export function deserializeIntoOptions_options(options_options: Partial<Options_
 export function deserializeIntoOptions_options_advanced_mysql(options_options_advanced_mysql: Partial<Options_options_advanced_mysql> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_advanced_mysql.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_advanced_mysql.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_advanced_mysql.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_advanced_mysql.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_advanced_mysql.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48282,8 +48282,8 @@ export function deserializeIntoOptions_options_advanced_mysql(options_options_ad
 export function deserializeIntoOptions_options_advanced_pg(options_options_advanced_pg: Partial<Options_options_advanced_pg> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_advanced_pg.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_advanced_pg.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_advanced_pg.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_advanced_pg.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_advanced_pg.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48295,8 +48295,8 @@ export function deserializeIntoOptions_options_advanced_pg(options_options_advan
 export function deserializeIntoOptions_options_kafka(options_options_kafka: Partial<Options_options_kafka> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_kafka.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_kafka.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_kafka.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_kafka.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_kafka.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48308,8 +48308,8 @@ export function deserializeIntoOptions_options_kafka(options_options_kafka: Part
 export function deserializeIntoOptions_options_mongodb(options_options_mongodb: Partial<Options_options_mongodb> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_mongodb.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_mongodb.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_mongodb.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_mongodb.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_mongodb.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48321,8 +48321,8 @@ export function deserializeIntoOptions_options_mongodb(options_options_mongodb: 
 export function deserializeIntoOptions_options_mysql(options_options_mysql: Partial<Options_options_mysql> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_mysql.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_mysql.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_mysql.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_mysql.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_mysql.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48334,8 +48334,8 @@ export function deserializeIntoOptions_options_mysql(options_options_mysql: Part
 export function deserializeIntoOptions_options_opensearch(options_options_opensearch: Partial<Options_options_opensearch> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_opensearch.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_opensearch.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_opensearch.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_opensearch.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_opensearch.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48347,8 +48347,8 @@ export function deserializeIntoOptions_options_opensearch(options_options_opense
 export function deserializeIntoOptions_options_pg(options_options_pg: Partial<Options_options_pg> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_pg.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_pg.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_pg.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_pg.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_pg.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48360,8 +48360,8 @@ export function deserializeIntoOptions_options_pg(options_options_pg: Partial<Op
 export function deserializeIntoOptions_options_redis(options_options_redis: Partial<Options_options_redis> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_redis.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_redis.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_redis.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_redis.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_redis.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48373,8 +48373,8 @@ export function deserializeIntoOptions_options_redis(options_options_redis: Part
 export function deserializeIntoOptions_options_valkey(options_options_valkey: Partial<Options_options_valkey> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "layouts": n => { options_options_valkey.layouts = n.getCollectionOfObjectValues<Database_layout_option>(createDatabase_layout_optionFromDiscriminatorValue); },
-        "regions": n => { options_options_valkey.regions = n.getCollectionOfPrimitiveValues<string>(); },
-        "versions": n => { options_options_valkey.versions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { options_options_valkey.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "versions": n => { options_options_valkey.versions = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48424,7 +48424,7 @@ export function deserializeIntoOutput_view(output_view: Partial<Output_view> | u
     return {
         "audit": n => { output_view.audit = n.getObjectValue<Output_view_audit>(createOutput_view_auditFromDiscriminatorValue); },
         "description": n => { output_view.description = n.getStringValue(); },
-        "fields": n => { output_view.fields = n.getCollectionOfPrimitiveValues<string>(); },
+        "fields": n => { output_view.fields = n.getCollectionOfPrimitiveValues<string>("string"); },
         "kind": n => { output_view.kind = n.getEnumValue<Output_view_kind>(Output_view_kindObject); },
         "name": n => { output_view.name = n.getStringValue(); },
         "output_schema": n => { output_view.outputSchema = n.getObjectValue<Output_view_output_schema>(createOutput_view_output_schemaFromDiscriminatorValue); },
@@ -48457,7 +48457,7 @@ export function deserializeIntoOutput_view_audit(output_view_audit: Partial<Outp
 export function deserializeIntoOutput_view_create(output_view_create: Partial<Output_view_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "description": n => { output_view_create.description = n.getStringValue(); },
-        "fields": n => { output_view_create.fields = n.getCollectionOfPrimitiveValues<string>(); },
+        "fields": n => { output_view_create.fields = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { output_view_create.name = n.getStringValue(); },
         "tool": n => { output_view_create.tool = n.getStringValue(); },
         "tool_id": n => { output_view_create.toolId = n.getStringValue(); },
@@ -48482,7 +48482,7 @@ export function deserializeIntoOutput_view_output_schema(output_view_output_sche
 export function deserializeIntoOutput_view_preview(output_view_preview: Partial<Output_view_preview> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "description": n => { output_view_preview.description = n.getStringValue(); },
-        "fields": n => { output_view_preview.fields = n.getCollectionOfPrimitiveValues<string>(); },
+        "fields": n => { output_view_preview.fields = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { output_view_preview.name = n.getStringValue(); },
         "tool": n => { output_view_preview.tool = n.getStringValue(); },
         "tool_id": n => { output_view_preview.toolId = n.getStringValue(); },
@@ -48577,7 +48577,7 @@ export function deserializeIntoPagination(pagination: Partial<Pagination> | unde
 export function deserializeIntoPartner_attachment(partner_attachment: Partial<Partner_attachment> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "bgp": n => { partner_attachment.bgp = n.getObjectValue<Partner_attachment_bgp>(createPartner_attachment_bgpFromDiscriminatorValue); },
-        "children": n => { partner_attachment.children = n.getCollectionOfPrimitiveValues<string>(); },
+        "children": n => { partner_attachment.children = n.getCollectionOfPrimitiveValues<string>("string"); },
         "connection_bandwidth_in_mbps": n => { partner_attachment.connectionBandwidthInMbps = n.getNumberValue(); },
         "created_at": n => { partner_attachment.createdAt = n.getDateValue(); },
         "id": n => { partner_attachment.id = n.getStringValue(); },
@@ -48586,7 +48586,7 @@ export function deserializeIntoPartner_attachment(partner_attachment: Partial<Pa
         "parent_uuid": n => { partner_attachment.parentUuid = n.getStringValue(); },
         "region": n => { partner_attachment.region = n.getStringValue(); },
         "state": n => { partner_attachment.state = n.getStringValue(); },
-        "vpc_ids": n => { partner_attachment.vpcIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_ids": n => { partner_attachment.vpcIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48633,7 +48633,7 @@ export function deserializeIntoPartner_attachment_updatableMember1(partner_attac
 // @ts-ignore
 export function deserializeIntoPartner_attachment_updatableMember2(partner_attachment_updatableMember2: Partial<Partner_attachment_updatableMember2> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "vpc_ids": n => { partner_attachment_updatableMember2.vpcIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_ids": n => { partner_attachment_updatableMember2.vpcIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48676,7 +48676,7 @@ export function deserializeIntoPartner_attachment_writable(partner_attachment_wr
         "parent_uuid": n => { partner_attachment_writable.parentUuid = n.getStringValue(); },
         "redundancy_zone": n => { partner_attachment_writable.redundancyZone = n.getEnumValue<Partner_attachment_writable_redundancy_zone>(Partner_attachment_writable_redundancy_zoneObject); },
         "region": n => { partner_attachment_writable.region = n.getEnumValue<Partner_attachment_writable_region>(Partner_attachment_writable_regionObject); },
-        "vpc_ids": n => { partner_attachment_writable.vpcIds = n.getCollectionOfPrimitiveValues<string>(); },
+        "vpc_ids": n => { partner_attachment_writable.vpcIds = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48717,7 +48717,7 @@ export function deserializeIntoPatch_session_response(patch_session_response: Pa
     return {
         "outcome": n => { patch_session_response.outcome = n.getEnumValue<Patch_session_response_outcome>(Patch_session_response_outcomeObject); },
         "session": n => { patch_session_response.session = n.getObjectValue<Definitions_session>(createDefinitions_sessionFromDiscriminatorValue); },
-        "warnings": n => { patch_session_response.warnings = n.getCollectionOfPrimitiveValues<string>(); },
+        "warnings": n => { patch_session_response.warnings = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -48735,7 +48735,7 @@ export function deserializeIntoPayment_method(payment_method: Partial<Payment_me
         "expiration_date": n => { payment_method.expirationDate = n.getStringValue(); },
         "id": n => { payment_method.id = n.getStringValue(); },
         "is_default": n => { payment_method.isDefault = n.getBooleanValue(); },
-        "supported_currencies": n => { payment_method.supportedCurrencies = n.getCollectionOfPrimitiveValues<string>(); },
+        "supported_currencies": n => { payment_method.supportedCurrencies = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { payment_method.type = n.getStringValue(); },
     }
 }
@@ -48804,7 +48804,7 @@ export function deserializeIntoPending_deployment_spec_vpc(pending_deployment_sp
 // @ts-ignore
 export function deserializeIntoPermission_filesystem(permission_filesystem: Partial<Permission_filesystem> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowWrite": n => { permission_filesystem.allowWrite = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowWrite": n => { permission_filesystem.allowWrite = n.getCollectionOfPrimitiveValues<string>("string"); },
         "mode": n => { permission_filesystem.mode = n.getEnumValue<Permission_filesystem_mode>(Permission_filesystem_modeObject); },
     }
 }
@@ -48816,7 +48816,7 @@ export function deserializeIntoPermission_filesystem(permission_filesystem: Part
 // @ts-ignore
 export function deserializeIntoPermission_network(permission_network: Partial<Permission_network> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allow": n => { permission_network.allow = n.getCollectionOfPrimitiveValues<string>(); },
+        "allow": n => { permission_network.allow = n.getCollectionOfPrimitiveValues<string>("string"); },
         "default": n => { permission_network.defaultEscaped = n.getEnumValue<Permission_network_default>(Permission_network_defaultObject); },
     }
 }
@@ -49044,7 +49044,7 @@ export function deserializeIntoProduct_group(product_group: Partial<Product_grou
         "id": n => { product_group.id = n.getStringValue(); },
         "name": n => { product_group.name = n.getStringValue(); },
         "parent_id": n => { product_group.parentId = n.getStringValue(); },
-        "searchable_attributes": n => { product_group.searchableAttributes = n.getCollectionOfPrimitiveValues<string>(); },
+        "searchable_attributes": n => { product_group.searchableAttributes = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -49092,7 +49092,7 @@ export function deserializeIntoProject(project: Partial<Project> | undefined = {
 // @ts-ignore
 export function deserializeIntoProject_assignment(project_assignment: Partial<Project_assignment> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "resources": n => { project_assignment.resources = n.getCollectionOfPrimitiveValues<string>(); },
+        "resources": n => { project_assignment.resources = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -49238,7 +49238,7 @@ export function deserializeIntoProm_series_response(prom_series_response: Partia
 // @ts-ignore
 export function deserializeIntoProm_string_list_response(prom_string_list_response: Partial<Prom_string_list_response> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "data": n => { prom_string_list_response.data = n.getCollectionOfPrimitiveValues<string>(); },
+        "data": n => { prom_string_list_response.data = n.getCollectionOfPrimitiveValues<string>("string"); },
         "status": n => { prom_string_list_response.status = n.getEnumValue<Prom_string_list_response_status>(Prom_string_list_response_statusObject); },
     }
 }
@@ -49308,7 +49308,7 @@ export function deserializeIntoProvider_connection_authorization(provider_connec
 export function deserializeIntoProvider_connection_oauth(provider_connection_oauth: Partial<Provider_connection_oauth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "granted_at": n => { provider_connection_oauth.grantedAt = n.getDateValue(); },
-        "scopes": n => { provider_connection_oauth.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { provider_connection_oauth.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -49479,7 +49479,7 @@ export function deserializeIntoProvider_health(provider_health: Partial<Provider
 export function deserializeIntoProvider_scope(provider_scope: Partial<Provider_scope> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "scope": n => { provider_scope.scope = n.getStringValue(); },
-        "tools": n => { provider_scope.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { provider_scope.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -49491,18 +49491,18 @@ export function deserializeIntoProvider_scope(provider_scope: Partial<Provider_s
 export function deserializeIntoProvider_summary(provider_summary: Partial<Provider_summary> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "auth_type": n => { provider_summary.authType = n.getStringValue(); },
-        "auth_types": n => { provider_summary.authTypes = n.getCollectionOfPrimitiveValues<string>(); },
+        "auth_types": n => { provider_summary.authTypes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "base_url_regions": n => { provider_summary.baseUrlRegions = n.getCollectionOfObjectValues<Provider_base_url_region>(createProvider_base_url_regionFromDiscriminatorValue); },
         "connection_parameters": n => { provider_summary.connectionParameters = n.getCollectionOfObjectValues<Connection_parameter_spec>(createConnection_parameter_specFromDiscriminatorValue); },
         "credential_parameters": n => { provider_summary.credentialParameters = n.getCollectionOfObjectValues<Connection_parameter_spec>(createConnection_parameter_specFromDiscriminatorValue); },
-        "default_scopes": n => { provider_summary.defaultScopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "default_scopes": n => { provider_summary.defaultScopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "description": n => { provider_summary.description = n.getStringValue(); },
         "display_name": n => { provider_summary.displayName = n.getStringValue(); },
         "name": n => { provider_summary.name = n.getStringValue(); },
-        "oauth_client_setup_steps": n => { provider_summary.oauthClientSetupSteps = n.getCollectionOfPrimitiveValues<string>(); },
+        "oauth_client_setup_steps": n => { provider_summary.oauthClientSetupSteps = n.getCollectionOfPrimitiveValues<string>("string"); },
         "oauth_client_setup_url": n => { provider_summary.oauthClientSetupUrl = n.getStringValue(); },
         "oauth_redirect_url": n => { provider_summary.oauthRedirectUrl = n.getStringValue(); },
-        "scopes": n => { provider_summary.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { provider_summary.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "scope_tools": n => { provider_summary.scopeTools = n.getCollectionOfObjectValues<Provider_scope>(createProvider_scopeFromDiscriminatorValue); },
         "vpc_connections": n => { provider_summary.vpcConnections = n.getBooleanValue(); },
     }
@@ -49515,7 +49515,7 @@ export function deserializeIntoProvider_summary(provider_summary: Partial<Provid
 // @ts-ignore
 export function deserializeIntoPurge_cache(purge_cache: Partial<Purge_cache> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "files": n => { purge_cache.files = n.getCollectionOfPrimitiveValues<string>(); },
+        "files": n => { purge_cache.files = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -49572,9 +49572,9 @@ export function deserializeIntoRedis_advanced_config(redis_advanced_config: Part
 export function deserializeIntoRegion(region: Partial<Region> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "available": n => { region.available = n.getBooleanValue(); },
-        "features": n => { region.features = n.getCollectionOfPrimitiveValues<string>(); },
+        "features": n => { region.features = n.getCollectionOfPrimitiveValues<string>("string"); },
         "name": n => { region.name = n.getStringValue(); },
-        "sizes": n => { region.sizes = n.getCollectionOfPrimitiveValues<string>(); },
+        "sizes": n => { region.sizes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slug": n => { region.slug = n.getStringValue(); },
     }
 }
@@ -49706,7 +49706,7 @@ export function deserializeIntoRepository_manifest(repository_manifest: Partial<
         "registry_name": n => { repository_manifest.registryName = n.getStringValue(); },
         "repository": n => { repository_manifest.repository = n.getStringValue(); },
         "size_bytes": n => { repository_manifest.sizeBytes = n.getNumberValue(); },
-        "tags": n => { repository_manifest.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { repository_manifest.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { repository_manifest.updatedAt = n.getDateValue(); },
     }
 }
@@ -50106,7 +50106,7 @@ export function deserializeIntoRoute(route: Partial<Route> | undefined = {}) : R
         "destination_cidr": n => { route.destinationCidr = n.getStringValue(); },
         "id": n => { route.id = n.getGuidValue(); },
         "modifiable": n => { route.modifiable = n.getBooleanValue(); },
-        "target_urns": n => { route.targetUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "target_urns": n => { route.targetUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { route.type = n.getEnumValue<Route_type>(Route_typeObject); },
     }
 }
@@ -50119,7 +50119,7 @@ export function deserializeIntoRoute(route: Partial<Route> | undefined = {}) : R
 export function deserializeIntoRoute_create(route_create: Partial<Route_create> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "destination_cidr": n => { route_create.destinationCidr = n.getStringValue(); },
-        "target_urns": n => { route_create.targetUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "target_urns": n => { route_create.targetUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -50130,7 +50130,7 @@ export function deserializeIntoRoute_create(route_create: Partial<Route_create> 
 // @ts-ignore
 export function deserializeIntoRoute_update(route_update: Partial<Route_update> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "target_urns": n => { route_update.targetUrns = n.getCollectionOfPrimitiveValues<string>(); },
+        "target_urns": n => { route_update.targetUrns = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -50189,7 +50189,7 @@ export function deserializeIntoSandbox(sandbox: Partial<Sandbox> | undefined = {
         "agent": n => { sandbox.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "created_at": n => { sandbox.createdAt = n.getDateValue(); },
         "expires_at": n => { sandbox.expiresAt = n.getDateValue(); },
-        "ingress_ports": n => { sandbox.ingressPorts = n.getCollectionOfPrimitiveValues<number>(); },
+        "ingress_ports": n => { sandbox.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "max_timeout_seconds": n => { sandbox.maxTimeoutSeconds = n.getNumberValue(); },
         "restored_from_snapshot_id": n => { sandbox.restoredFromSnapshotId = n.getStringValue(); },
         "sandbox_id": n => { sandbox.sandboxId = n.getStringValue(); },
@@ -50331,7 +50331,7 @@ export function deserializeIntoSandbox_agent_secrets(sandbox_agent_secrets: Part
 // @ts-ignore
 export function deserializeIntoSandbox_agent_skill(sandbox_agent_skill: Partial<Sandbox_agent_skill> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allowed_tools": n => { sandbox_agent_skill.allowedTools = n.getCollectionOfPrimitiveValues<string>(); },
+        "allowed_tools": n => { sandbox_agent_skill.allowedTools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "description": n => { sandbox_agent_skill.description = n.getStringValue(); },
         "instructions": n => { sandbox_agent_skill.instructions = n.getStringValue(); },
         "license": n => { sandbox_agent_skill.license = n.getStringValue(); },
@@ -50359,8 +50359,8 @@ export function deserializeIntoSandbox_agent_tool(sandbox_agent_tool: Partial<Sa
     return {
         "auth": n => { sandbox_agent_tool.auth = n.getObjectValue<Sandbox_agent_tool_auth>(createSandbox_agent_tool_authFromDiscriminatorValue); },
         "name": n => { sandbox_agent_tool.name = n.getStringValue(); },
-        "preload_tools": n => { sandbox_agent_tool.preloadTools = n.getCollectionOfPrimitiveValues<string>(); },
-        "tools": n => { sandbox_agent_tool.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "preload_tools": n => { sandbox_agent_tool.preloadTools = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "tools": n => { sandbox_agent_tool.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "url": n => { sandbox_agent_tool.url = n.getStringValue(); },
     }
 }
@@ -50446,7 +50446,7 @@ export function deserializeIntoSandbox_command_signal_request(sandbox_command_si
 // @ts-ignore
 export function deserializeIntoSandbox_command_start(sandbox_command_start: Partial<Sandbox_command_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "args": n => { sandbox_command_start.args = n.getCollectionOfPrimitiveValues<string>(); },
+        "args": n => { sandbox_command_start.args = n.getCollectionOfPrimitiveValues<string>("string"); },
         "cmd": n => { sandbox_command_start.cmd = n.getStringValue(); },
         "cwd": n => { sandbox_command_start.cwd = n.getStringValue(); },
         "env_vars": n => { sandbox_command_start.envVars = n.getObjectValue<Sandbox_command_start_env_vars>(createSandbox_command_start_env_varsFromDiscriminatorValue); },
@@ -50498,7 +50498,7 @@ export function deserializeIntoSandbox_create(sandbox_create: Partial<Sandbox_cr
         "agent": n => { sandbox_create.agent = n.getObjectValue<Sandbox_agent>(createSandbox_agentFromDiscriminatorValue); },
         "allow_internet_access": n => { sandbox_create.allowInternetAccess = n.getBooleanValue(); },
         "env_vars": n => { sandbox_create.envVars = n.getObjectValue<Sandbox_create_env_vars>(createSandbox_create_env_varsFromDiscriminatorValue); },
-        "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>(); },
+        "ingress_ports": n => { sandbox_create.ingressPorts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "max_timeout_seconds": n => { sandbox_create.maxTimeoutSeconds = n.getNumberValue(); },
         "mounts": n => { sandbox_create.mounts = n.getCollectionOfObjectValues<Sandbox_mount>(createSandbox_mountFromDiscriminatorValue); },
         "network": n => { sandbox_create.network = n.getObjectValue<Sandbox_network>(createSandbox_networkFromDiscriminatorValue); },
@@ -50592,7 +50592,7 @@ export function deserializeIntoSandbox_exec_resize(sandbox_exec_resize: Partial<
 // @ts-ignore
 export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partial<Sandbox_exec_session> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>(); },
+        "argv": n => { sandbox_exec_session.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "background": n => { sandbox_exec_session.background = n.getBooleanValue(); },
         "ended_at": n => { sandbox_exec_session.endedAt = n.getDateValue(); },
         "exec_id": n => { sandbox_exec_session.execId = n.getStringValue(); },
@@ -50612,7 +50612,7 @@ export function deserializeIntoSandbox_exec_session(sandbox_exec_session: Partia
 // @ts-ignore
 export function deserializeIntoSandbox_exec_start(sandbox_exec_start: Partial<Sandbox_exec_start> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>(); },
+        "argv": n => { sandbox_exec_start.argv = n.getCollectionOfPrimitiveValues<string>("string"); },
         "background": n => { sandbox_exec_start.background = n.getBooleanValue(); },
         "env_vars": n => { sandbox_exec_start.envVars = n.getObjectValue<Sandbox_exec_start_env_vars>(createSandbox_exec_start_env_varsFromDiscriminatorValue); },
         "keep_alive": n => { sandbox_exec_start.keepAlive = n.getBooleanValue(); },
@@ -50744,8 +50744,8 @@ export function deserializeIntoSandbox_mount(sandbox_mount: Partial<Sandbox_moun
 // @ts-ignore
 export function deserializeIntoSandbox_network(sandbox_network: Partial<Sandbox_network> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "allow_hosts": n => { sandbox_network.allowHosts = n.getCollectionOfPrimitiveValues<string>(); },
-        "allow_ips": n => { sandbox_network.allowIps = n.getCollectionOfPrimitiveValues<string>(); },
+        "allow_hosts": n => { sandbox_network.allowHosts = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "allow_ips": n => { sandbox_network.allowIps = n.getCollectionOfPrimitiveValues<string>("string"); },
         "subnet_uuid": n => { sandbox_network.subnetUuid = n.getStringValue(); },
         "vpc_uuid": n => { sandbox_network.vpcUuid = n.getStringValue(); },
     }
@@ -51043,9 +51043,9 @@ export function deserializeIntoSearch_tools_group(search_tools_group: Partial<Se
 export function deserializeIntoSearch_tools_request(search_tools_request: Partial<Search_tools_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "limit": n => { search_tools_request.limit = n.getNumberValue(); },
-        "providers": n => { search_tools_request.providers = n.getCollectionOfPrimitiveValues<string>(); },
+        "providers": n => { search_tools_request.providers = n.getCollectionOfPrimitiveValues<string>("string"); },
         "queries": n => { search_tools_request.queries = n.getCollectionOfObjectValues<Search_query>(createSearch_queryFromDiscriminatorValue); },
-        "tags": n => { search_tools_request.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { search_tools_request.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51163,11 +51163,11 @@ export function deserializeIntoSecret_version(secret_version: Partial<Secret_ver
 // @ts-ignore
 export function deserializeIntoSelective_destroy_associated_resource(selective_destroy_associated_resource: Partial<Selective_destroy_associated_resource> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "floating_ips": n => { selective_destroy_associated_resource.floatingIps = n.getCollectionOfPrimitiveValues<string>(); },
-        "reserved_ips": n => { selective_destroy_associated_resource.reservedIps = n.getCollectionOfPrimitiveValues<string>(); },
-        "snapshots": n => { selective_destroy_associated_resource.snapshots = n.getCollectionOfPrimitiveValues<string>(); },
-        "volumes": n => { selective_destroy_associated_resource.volumes = n.getCollectionOfPrimitiveValues<string>(); },
-        "volume_snapshots": n => { selective_destroy_associated_resource.volumeSnapshots = n.getCollectionOfPrimitiveValues<string>(); },
+        "floating_ips": n => { selective_destroy_associated_resource.floatingIps = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "reserved_ips": n => { selective_destroy_associated_resource.reservedIps = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "snapshots": n => { selective_destroy_associated_resource.snapshots = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "volumes": n => { selective_destroy_associated_resource.volumes = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "volume_snapshots": n => { selective_destroy_associated_resource.volumeSnapshots = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51229,7 +51229,7 @@ export function deserializeIntoSession_cache(session_cache: Partial<Session_cach
     return {
         "allEligible": n => { session_cache.allEligible = n.getBooleanValue(); },
         "maxAgeSeconds": n => { session_cache.maxAgeSeconds = n.getNumberValue(); },
-        "tools": n => { session_cache.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { session_cache.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51267,9 +51267,9 @@ export function deserializeIntoSession_config_changes(session_config_changes: Pa
 // @ts-ignore
 export function deserializeIntoSession_config_egress_changes(session_config_egress_changes: Partial<Session_config_egress_changes> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "added": n => { session_config_egress_changes.added = n.getCollectionOfPrimitiveValues<string>(); },
+        "added": n => { session_config_egress_changes.added = n.getCollectionOfPrimitiveValues<string>("string"); },
         "mode": n => { session_config_egress_changes.mode = n.getEnumValue<Session_config_egress_changes_mode>(Session_config_egress_changes_modeObject); },
-        "removed": n => { session_config_egress_changes.removed = n.getCollectionOfPrimitiveValues<string>(); },
+        "removed": n => { session_config_egress_changes.removed = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51292,9 +51292,9 @@ export function deserializeIntoSession_config_permissions_changes(session_config
 // @ts-ignore
 export function deserializeIntoSession_config_permissions_changes_rules(session_config_permissions_changes_rules: Partial<Session_config_permissions_changes_rules> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "added": n => { session_config_permissions_changes_rules.added = n.getCollectionOfPrimitiveValues<string>(); },
-        "changed": n => { session_config_permissions_changes_rules.changed = n.getCollectionOfPrimitiveValues<string>(); },
-        "removed": n => { session_config_permissions_changes_rules.removed = n.getCollectionOfPrimitiveValues<string>(); },
+        "added": n => { session_config_permissions_changes_rules.added = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "changed": n => { session_config_permissions_changes_rules.changed = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "removed": n => { session_config_permissions_changes_rules.removed = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51305,9 +51305,9 @@ export function deserializeIntoSession_config_permissions_changes_rules(session_
 // @ts-ignore
 export function deserializeIntoSession_config_section_changes(session_config_section_changes: Partial<Session_config_section_changes> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "added": n => { session_config_section_changes.added = n.getCollectionOfPrimitiveValues<string>(); },
-        "changed": n => { session_config_section_changes.changed = n.getCollectionOfPrimitiveValues<string>(); },
-        "removed": n => { session_config_section_changes.removed = n.getCollectionOfPrimitiveValues<string>(); },
+        "added": n => { session_config_section_changes.added = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "changed": n => { session_config_section_changes.changed = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "removed": n => { session_config_section_changes.removed = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51326,7 +51326,7 @@ export function deserializeIntoSession_config_update(session_config_update: Part
         "manifest_hash": n => { session_config_update.manifestHash = n.getStringValue(); },
         "previous_hash": n => { session_config_update.previousHash = n.getStringValue(); },
         "reverted": n => { session_config_update.reverted = n.getBooleanValue(); },
-        "sections": n => { session_config_update.sections = n.getCollectionOfPrimitiveValues<string>(); },
+        "sections": n => { session_config_update.sections = n.getCollectionOfPrimitiveValues<string>("string"); },
         "session_id": n => { session_config_update.sessionId = n.getStringValue(); },
         "started_at": n => { session_config_update.startedAt = n.getDateValue(); },
         "state": n => { session_config_update.state = n.getEnumValue<Session_config_update_state>(Session_config_update_stateObject); },
@@ -51349,7 +51349,7 @@ export function deserializeIntoSession_create(session_create: Partial<Session_cr
         "name": n => { session_create.name = n.getStringValue(); },
         "network": n => { session_create.network = n.getObjectValue<Session_network>(createSession_networkFromDiscriminatorValue); },
         "policy": n => { session_create.policy = n.getObjectValue<Session_policy>(createSession_policyFromDiscriminatorValue); },
-        "tools": n => { session_create.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { session_create.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51374,7 +51374,7 @@ export function deserializeIntoSession_dialogue(session_dialogue: Partial<Sessio
         "id": n => { session_dialogue.id = n.getStringValue(); },
         "run_status": n => { session_dialogue.runStatus = n.getStringValue(); },
         "sequence": n => { session_dialogue.sequence = n.getNumberValue(); },
-        "signals": n => { session_dialogue.signals = n.getCollectionOfPrimitiveValues<string>(); },
+        "signals": n => { session_dialogue.signals = n.getCollectionOfPrimitiveValues<string>("string"); },
         "user_message": n => { session_dialogue.userMessage = n.getStringValue(); },
     }
 }
@@ -51701,7 +51701,7 @@ export function deserializeIntoSize(size: Partial<Size> | undefined = {}) : Reco
         "memory": n => { size.memory = n.getNumberValue(); },
         "price_hourly": n => { size.priceHourly = n.getNumberValue(); },
         "price_monthly": n => { size.priceMonthly = n.getNumberValue(); },
-        "regions": n => { size.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { size.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "slug": n => { size.slug = n.getStringValue(); },
         "transfer": n => { size.transfer = n.getNumberValue(); },
         "vcpus": n => { size.vcpus = n.getNumberValue(); },
@@ -51796,7 +51796,7 @@ export function deserializeIntoSnapshots(snapshots: Partial<Snapshots> | undefin
         "id": n => { snapshots.id = n.getStringValue(); },
         "resource_id": n => { snapshots.resourceId = n.getStringValue(); },
         "resource_type": n => { snapshots.resourceType = n.getEnumValue<Snapshots_resource_type>(Snapshots_resource_typeObject); },
-        "tags": n => { snapshots.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { snapshots.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -51810,7 +51810,7 @@ export function deserializeIntoSnapshots_base(snapshots_base: Partial<Snapshots_
         "created_at": n => { snapshots_base.createdAt = n.getDateValue(); },
         "min_disk_size": n => { snapshots_base.minDiskSize = n.getNumberValue(); },
         "name": n => { snapshots_base.name = n.getStringValue(); },
-        "regions": n => { snapshots_base.regions = n.getCollectionOfPrimitiveValues<string>(); },
+        "regions": n => { snapshots_base.regions = n.getCollectionOfPrimitiveValues<string>("string"); },
         "size_gigabytes": n => { snapshots_base.sizeGigabytes = n.getNumberValue(); },
     }
 }
@@ -51823,7 +51823,7 @@ export function deserializeIntoSnapshots_base(snapshots_base: Partial<Snapshots_
 export function deserializeIntoSource_database(source_database: Partial<Source_database> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "disable_ssl": n => { source_database.disableSsl = n.getBooleanValue(); },
-        "ignore_dbs": n => { source_database.ignoreDbs = n.getCollectionOfPrimitiveValues<string>(); },
+        "ignore_dbs": n => { source_database.ignoreDbs = n.getCollectionOfPrimitiveValues<string>("string"); },
         "source": n => { source_database.source = n.getObjectValue<Source_database_source>(createSource_database_sourceFromDiscriminatorValue); },
     }
 }
@@ -52097,7 +52097,7 @@ export function deserializeIntoSpend_alert(spend_alert: Partial<Spend_alert> | u
     return {
         "created_at": n => { spend_alert.createdAt = n.getDateValue(); },
         "id": n => { spend_alert.id = n.getStringValue(); },
-        "milestones_percentages": n => { spend_alert.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>(); },
+        "milestones_percentages": n => { spend_alert.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
         "name": n => { spend_alert.name = n.getStringValue(); },
         "pause_requests_enabled": n => { spend_alert.pauseRequestsEnabled = n.getBooleanValue(); },
         "scope": n => { spend_alert.scope = n.getObjectValue<Spend_alert_scope>(createSpend_alert_scopeFromDiscriminatorValue); },
@@ -52113,7 +52113,7 @@ export function deserializeIntoSpend_alert(spend_alert: Partial<Spend_alert> | u
 // @ts-ignore
 export function deserializeIntoSpend_alert_request(spend_alert_request: Partial<Spend_alert_request> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "milestones_percentages": n => { spend_alert_request.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>(); },
+        "milestones_percentages": n => { spend_alert_request.milestonesPercentages = n.getCollectionOfPrimitiveValues<number>("number"); },
         "name": n => { spend_alert_request.name = n.getStringValue(); },
         "scope": n => { spend_alert_request.scope = n.getObjectValue<Spend_alert_request_scope>(createSpend_alert_request_scopeFromDiscriminatorValue); },
         "threshold_amount": n => { spend_alert_request.thresholdAmount = n.getStringValue(); },
@@ -52324,8 +52324,8 @@ export function deserializeIntoSubscription_tier_base(subscription_tier_base: Pa
 export function deserializeIntoSupported_droplet_backup_policy(supported_droplet_backup_policy: Partial<Supported_droplet_backup_policy> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "name": n => { supported_droplet_backup_policy.name = n.getStringValue(); },
-        "possible_days": n => { supported_droplet_backup_policy.possibleDays = n.getCollectionOfPrimitiveValues<string>(); },
-        "possible_window_starts": n => { supported_droplet_backup_policy.possibleWindowStarts = n.getCollectionOfPrimitiveValues<number>(); },
+        "possible_days": n => { supported_droplet_backup_policy.possibleDays = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "possible_window_starts": n => { supported_droplet_backup_policy.possibleWindowStarts = n.getCollectionOfPrimitiveValues<number>("number"); },
         "retention_period_days": n => { supported_droplet_backup_policy.retentionPeriodDays = n.getNumberValue(); },
         "window_length_hours": n => { supported_droplet_backup_policy.windowLengthHours = n.getNumberValue(); },
     }
@@ -52714,9 +52714,9 @@ export function deserializeIntoTool_definition(tool_definition: Partial<Tool_def
 // @ts-ignore
 export function deserializeIntoTool_definition_auth(tool_definition_auth: Partial<Tool_definition_auth> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "modes": n => { tool_definition_auth.modes = n.getCollectionOfPrimitiveValues<string>(); },
+        "modes": n => { tool_definition_auth.modes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "provider": n => { tool_definition_auth.provider = n.getStringValue(); },
-        "scopes": n => { tool_definition_auth.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { tool_definition_auth.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -52864,7 +52864,7 @@ export function deserializeIntoTool_version_change(tool_version_change: Partial<
         "breaking": n => { tool_version_change.breaking = n.getBooleanValue(); },
         "path": n => { tool_version_change.path = n.getStringValue(); },
         "type": n => { tool_version_change.type = n.getEnumValue<Tool_version_change_type>(Tool_version_change_typeObject); },
-        "values": n => { tool_version_change.values = n.getCollectionOfPrimitiveValues<string>(); },
+        "values": n => { tool_version_change.values = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -52900,7 +52900,7 @@ export function deserializeIntoToolbelt(toolbelt: Partial<Toolbelt> | undefined 
         "reference_latest": n => { toolbelt.referenceLatest = n.getStringValue(); },
         "status": n => { toolbelt.status = n.getEnumValue<Toolbelt_status>(Toolbelt_statusObject); },
         "tool_count": n => { toolbelt.toolCount = n.getNumberValue(); },
-        "tools": n => { toolbelt.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { toolbelt.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { toolbelt.updatedAt = n.getDateValue(); },
         "version": n => { toolbelt.version = n.getStringValue(); },
     }
@@ -52916,7 +52916,7 @@ export function deserializeIntoToolbelt_create(toolbelt_create: Partial<Toolbelt
         "description": n => { toolbelt_create.description = n.getStringValue(); },
         "display_name": n => { toolbelt_create.displayName = n.getStringValue(); },
         "name": n => { toolbelt_create.name = n.getStringValue(); },
-        "tools": n => { toolbelt_create.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { toolbelt_create.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
         "version": n => { toolbelt_create.version = n.getStringValue() ?? "1"; },
     }
 }
@@ -52928,7 +52928,7 @@ export function deserializeIntoToolbelt_create(toolbelt_create: Partial<Toolbelt
 // @ts-ignore
 export function deserializeIntoToolbelt_provider_summary(toolbelt_provider_summary: Partial<Toolbelt_provider_summary> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "categories": n => { toolbelt_provider_summary.categories = n.getCollectionOfPrimitiveValues<string>(); },
+        "categories": n => { toolbelt_provider_summary.categories = n.getCollectionOfPrimitiveValues<string>("string"); },
         "created_at": n => { toolbelt_provider_summary.createdAt = n.getDateValue(); },
         "description": n => { toolbelt_provider_summary.description = n.getStringValue(); },
         "id": n => { toolbelt_provider_summary.id = n.getStringValue(); },
@@ -52992,7 +52992,7 @@ export function deserializeIntoToolbelt_tool_detail(toolbelt_tool_detail: Partia
 // @ts-ignore
 export function deserializeIntoToolbelt_tools(toolbelt_tools: Partial<Toolbelt_tools> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "tools": n => { toolbelt_tools.tools = n.getCollectionOfPrimitiveValues<string>(); },
+        "tools": n => { toolbelt_tools.tools = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -53026,7 +53026,7 @@ export function deserializeIntoToolbelts_response(toolbelts_response: Partial<To
 // @ts-ignore
 export function deserializeIntoToolkit(toolkit: Partial<Toolkit> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "categories": n => { toolkit.categories = n.getCollectionOfPrimitiveValues<string>(); },
+        "categories": n => { toolkit.categories = n.getCollectionOfPrimitiveValues<string>("string"); },
         "created_at": n => { toolkit.createdAt = n.getDateValue(); },
         "description": n => { toolkit.description = n.getStringValue(); },
         "id": n => { toolkit.id = n.getStringValue(); },
@@ -53305,7 +53305,7 @@ export function deserializeIntoTraces_trace_summary(traces_trace_summary: Partia
         "error_count": n => { traces_trace_summary.errorCount = n.getNumberValue(); },
         "service_name": n => { traces_trace_summary.serviceName = n.getStringValue(); },
         "span_count": n => { traces_trace_summary.spanCount = n.getNumberValue(); },
-        "span_names": n => { traces_trace_summary.spanNames = n.getCollectionOfPrimitiveValues<string>(); },
+        "span_names": n => { traces_trace_summary.spanNames = n.getCollectionOfPrimitiveValues<string>("string"); },
         "started": n => { traces_trace_summary.started = n.getDateValue(); },
         "status": n => { traces_trace_summary.status = n.getEnumValue<Traces_trace_summary_status>(Traces_trace_summary_statusObject); },
         "trace_id": n => { traces_trace_summary.traceId = n.getStringValue(); },
@@ -53549,7 +53549,7 @@ export function deserializeIntoUser_connections(user_connections: Partial<User_c
         "provider": n => { user_connections.provider = n.getStringValue(); },
         "provider_display_name": n => { user_connections.providerDisplayName = n.getStringValue(); },
         "revoked_at": n => { user_connections.revokedAt = n.getDateValue(); },
-        "scopes": n => { user_connections.scopes = n.getCollectionOfPrimitiveValues<string>(); },
+        "scopes": n => { user_connections.scopes = n.getCollectionOfPrimitiveValues<string>("string"); },
         "status": n => { user_connections.status = n.getEnumValue<User_connections_status>(User_connections_statusObject); },
         "updated_at": n => { user_connections.updatedAt = n.getDateValue(); },
         "user_id": n => { user_connections.userId = n.getStringValue(); },
@@ -53591,10 +53591,10 @@ export function deserializeIntoUser_settings(user_settings: Partial<User_setting
         "mongo_user_settings": n => { user_settings.mongoUserSettings = n.getObjectValue<User_settings_mongo_user_settings>(createUser_settings_mongo_user_settingsFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings.opensearchAcl = n.getCollectionOfObjectValues<User_settings_opensearch_acl>(createUser_settings_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings.pgAllowReplication = n.getBooleanValue(); },
-        "valkey_acl_categories": n => { user_settings.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_channels": n => { user_settings.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_commands": n => { user_settings.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_keys": n => { user_settings.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>(); },
+        "valkey_acl_categories": n => { user_settings.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -53618,7 +53618,7 @@ export function deserializeIntoUser_settings_acl(user_settings_acl: Partial<User
 // @ts-ignore
 export function deserializeIntoUser_settings_mongo_user_settings(user_settings_mongo_user_settings: Partial<User_settings_mongo_user_settings> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "databases": n => { user_settings_mongo_user_settings.databases = n.getCollectionOfPrimitiveValues<string>(); },
+        "databases": n => { user_settings_mongo_user_settings.databases = n.getCollectionOfPrimitiveValues<string>("string"); },
         "role": n => { user_settings_mongo_user_settings.role = n.getEnumValue<User_settings_mongo_user_settings_role>(User_settings_mongo_user_settings_roleObject); },
     }
 }
@@ -53645,10 +53645,10 @@ export function deserializeIntoUser_settings_update(user_settings_update: Partia
         "acl": n => { user_settings_update.acl = n.getCollectionOfObjectValues<User_settings_update_acl>(createUser_settings_update_aclFromDiscriminatorValue); },
         "opensearch_acl": n => { user_settings_update.opensearchAcl = n.getCollectionOfObjectValues<User_settings_update_opensearch_acl>(createUser_settings_update_opensearch_aclFromDiscriminatorValue); },
         "pg_allow_replication": n => { user_settings_update.pgAllowReplication = n.getBooleanValue(); },
-        "valkey_acl_categories": n => { user_settings_update.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_channels": n => { user_settings_update.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_commands": n => { user_settings_update.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>(); },
-        "valkey_acl_keys": n => { user_settings_update.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>(); },
+        "valkey_acl_categories": n => { user_settings_update.valkeyAclCategories = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_channels": n => { user_settings_update.valkeyAclChannels = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_commands": n => { user_settings_update.valkeyAclCommands = n.getCollectionOfPrimitiveValues<string>("string"); },
+        "valkey_acl_keys": n => { user_settings_update.valkeyAclKeys = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -53695,7 +53695,7 @@ export function deserializeIntoUser2(user2: Partial<User2> | undefined = {}) : R
 // @ts-ignore
 export function deserializeIntoUser2_kubernetes_cluster_user(user2_kubernetes_cluster_user: Partial<User2_kubernetes_cluster_user> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
-        "groups": n => { user2_kubernetes_cluster_user.groups = n.getCollectionOfPrimitiveValues<string>(); },
+        "groups": n => { user2_kubernetes_cluster_user.groups = n.getCollectionOfPrimitiveValues<string>("string"); },
         "username": n => { user2_kubernetes_cluster_user.username = n.getStringValue(); },
     }
 }
@@ -53777,7 +53777,7 @@ export function deserializeIntoVectordbCreateVectorDBRequest(vectordbCreateVecto
         "project_id": n => { vectordbCreateVectorDBRequest.projectId = n.getStringValue(); },
         "region": n => { vectordbCreateVectorDBRequest.region = n.getStringValue(); },
         "size": n => { vectordbCreateVectorDBRequest.size = n.getStringValue(); },
-        "tags": n => { vectordbCreateVectorDBRequest.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { vectordbCreateVectorDBRequest.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -53930,7 +53930,7 @@ export function deserializeIntoVectordbUpdateVectorDBResponse(vectordbUpdateVect
 export function deserializeIntoVectordbUpdateVectorDBTagsRequest(vectordbUpdateVectorDBTagsRequest: Partial<VectordbUpdateVectorDBTagsRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "id": n => { vectordbUpdateVectorDBTagsRequest.id = n.getStringValue(); },
-        "tags": n => { vectordbUpdateVectorDBTagsRequest.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { vectordbUpdateVectorDBTagsRequest.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -53964,7 +53964,7 @@ export function deserializeIntoVectordbVectorDB(vectordbVectorDB: Partial<Vector
         "region": n => { vectordbVectorDB.region = n.getStringValue(); },
         "size": n => { vectordbVectorDB.size = n.getStringValue(); },
         "status": n => { vectordbVectorDB.status = n.getStringValue(); },
-        "tags": n => { vectordbVectorDB.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { vectordbVectorDB.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
         "updated_at": n => { vectordbVectorDB.updatedAt = n.getDateValue(); },
     }
 }
@@ -54053,7 +54053,7 @@ export function deserializeIntoVolume_action_post_attach(volume_action_post_atta
     return {
         ...deserializeIntoVolume_action_post_base(volume_action_post_attach),
         "droplet_id": n => { volume_action_post_attach.dropletId = n.getNumberValue(); },
-        "tags": n => { volume_action_post_attach.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { volume_action_post_attach.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -54102,11 +54102,11 @@ export function deserializeIntoVolume_base_read(volume_base_read: Partial<Volume
     return {
         "created_at": n => { volume_base_read.createdAt = n.getStringValue(); },
         "description": n => { volume_base_read.description = n.getStringValue(); },
-        "droplet_ids": n => { volume_base_read.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { volume_base_read.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "id": n => { volume_base_read.id = n.getStringValue(); },
         "name": n => { volume_base_read.name = n.getStringValue(); },
         "size_gigabytes": n => { volume_base_read.sizeGigabytes = n.getNumberValue(); },
-        "tags": n => { volume_base_read.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { volume_base_read.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -54144,7 +54144,7 @@ export function deserializeIntoVolumes_ext4(volumes_ext4: Partial<Volumes_ext4> 
     return {
         "created_at": n => { volumes_ext4.createdAt = n.getStringValue(); },
         "description": n => { volumes_ext4.description = n.getStringValue(); },
-        "droplet_ids": n => { volumes_ext4.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { volumes_ext4.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "filesystem_label": n => { volumes_ext4.filesystemLabel = n.getStringValue(); },
         "filesystem_type": n => { volumes_ext4.filesystemType = n.getStringValue(); },
         "id": n => { volumes_ext4.id = n.getStringValue(); },
@@ -54152,7 +54152,7 @@ export function deserializeIntoVolumes_ext4(volumes_ext4: Partial<Volumes_ext4> 
         "region": n => { volumes_ext4.region = n.getEnumValue<Region_slug>(Region_slugObject); },
         "size_gigabytes": n => { volumes_ext4.sizeGigabytes = n.getNumberValue(); },
         "snapshot_id": n => { volumes_ext4.snapshotId = n.getStringValue(); },
-        "tags": n => { volumes_ext4.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { volumes_ext4.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -54165,7 +54165,7 @@ export function deserializeIntoVolumes_xfs(volumes_xfs: Partial<Volumes_xfs> | u
     return {
         "created_at": n => { volumes_xfs.createdAt = n.getStringValue(); },
         "description": n => { volumes_xfs.description = n.getStringValue(); },
-        "droplet_ids": n => { volumes_xfs.dropletIds = n.getCollectionOfPrimitiveValues<number>(); },
+        "droplet_ids": n => { volumes_xfs.dropletIds = n.getCollectionOfPrimitiveValues<number>("number"); },
         "filesystem_label": n => { volumes_xfs.filesystemLabel = n.getStringValue(); },
         "filesystem_type": n => { volumes_xfs.filesystemType = n.getStringValue(); },
         "id": n => { volumes_xfs.id = n.getStringValue(); },
@@ -54173,7 +54173,7 @@ export function deserializeIntoVolumes_xfs(volumes_xfs: Partial<Volumes_xfs> | u
         "region": n => { volumes_xfs.region = n.getEnumValue<Region_slug>(Region_slugObject); },
         "size_gigabytes": n => { volumes_xfs.sizeGigabytes = n.getNumberValue(); },
         "snapshot_id": n => { volumes_xfs.snapshotId = n.getStringValue(); },
-        "tags": n => { volumes_xfs.tags = n.getCollectionOfPrimitiveValues<string>(); },
+        "tags": n => { volumes_xfs.tags = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**
@@ -54362,7 +54362,7 @@ export function deserializeIntoVpc_peering(vpc_peering: Partial<Vpc_peering> | u
         "id": n => { vpc_peering.id = n.getGuidValue(); },
         "name": n => { vpc_peering.name = n.getStringValue(); },
         "status": n => { vpc_peering.status = n.getEnumValue<Vpc_peering_status>(Vpc_peering_statusObject); },
-        "vpc_ids": n => { vpc_peering.vpcIds = n.getCollectionOfPrimitiveValues<Guid>(); },
+        "vpc_ids": n => { vpc_peering.vpcIds = n.getCollectionOfPrimitiveValues<Guid>("string"); },
     }
 }
 /**
@@ -54462,7 +54462,7 @@ export function deserializeIntoWallet(wallet: Partial<Wallet> | undefined = {}) 
         "auto_reload": n => { wallet.autoReload = n.getObjectValue<Wallet_auto_reload>(createWallet_auto_reloadFromDiscriminatorValue); },
         "balance": n => { wallet.balance = n.getStringValue(); },
         "blocked_products": n => { wallet.blockedProducts = n.getCollectionOfEnumValues<Wallet_blocked_products>(Wallet_blocked_productsObject); },
-        "supported_deposit_amounts": n => { wallet.supportedDepositAmounts = n.getCollectionOfPrimitiveValues<string>(); },
+        "supported_deposit_amounts": n => { wallet.supportedDepositAmounts = n.getCollectionOfPrimitiveValues<string>("string"); },
         "type": n => { wallet.type = n.getEnumValue<Wallet_type>(Wallet_typeObject); },
     }
 }

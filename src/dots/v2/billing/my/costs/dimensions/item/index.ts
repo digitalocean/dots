@@ -24,7 +24,7 @@ export function createWithTypeGetResponseFromDiscriminatorValue(parseNode: Parse
 export function deserializeIntoWithTypeGetResponse(withTypeGetResponse: Partial<WithTypeGetResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "type": n => { withTypeGetResponse.type = n.getStringValue(); },
-        "values": n => { withTypeGetResponse.values = n.getCollectionOfPrimitiveValues<string>(); },
+        "values": n => { withTypeGetResponse.values = n.getCollectionOfPrimitiveValues<string>("string"); },
     }
 }
 /**

@@ -24,7 +24,7 @@ export function createSeriesPostRequestBodyFromDiscriminatorValue(parseNode: Par
 export function deserializeIntoSeriesPostRequestBody(seriesPostRequestBody: Partial<SeriesPostRequestBody> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "end": n => { seriesPostRequestBody.end = n.getStringValue(); },
-        "match[]": n => { seriesPostRequestBody.match = n.getCollectionOfPrimitiveValues<string>(); },
+        "match[]": n => { seriesPostRequestBody.match = n.getCollectionOfPrimitiveValues<string>("string"); },
         "start": n => { seriesPostRequestBody.start = n.getStringValue(); },
     }
 }
