@@ -305,7 +305,8 @@ builds.
 ## 12. Paused sessions
 
 `session.pauseReason` says why a paused session is paused: `manual`, `idle`,
-`zero_balance`, or `trigger` (a reuse trigger paused it after a run).
+`zero_balance`, `low_credit_balance` (credit is running low; the next input
+resumes the session), or `trigger` (a reuse trigger paused it after a run).
 `await session.setResumeOnTopoff(true)` lets a session paused for low balance
 resume by itself once the balance is topped up, if its latest run had not
 completed.
