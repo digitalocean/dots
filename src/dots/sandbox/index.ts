@@ -26,7 +26,7 @@ export {
     type StreamChunk,
     type ToolRule,
 } from "./spec.js";
-export { SandboxClient } from "./client.js";
+export { SandboxClient, type SandboxClientOptions } from "./client.js";
 export type {
     CronSchedule,
     TriggerBase,

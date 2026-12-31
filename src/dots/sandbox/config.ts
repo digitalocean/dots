@@ -9,8 +9,29 @@ import { AuthenticationError, errorForStatus, SandboxError } from "./errors.js";
 export interface ClientOptions {
     /** A DigitalOcean API token. Defaults to `DIGITALOCEAN_ACCESS_TOKEN`. */
     token?: string;
-    /** The API origin. Defaults to `DIGITALOCEAN_API_URL`, then https://api.digitalocean.com. */
+    /**
+     * The API origin. Defaults to `DIGITALOCEAN_API_URL` or the host of `DIGITALOCEAN_REGION`, then
+     * https://api.digitalocean.com. Setting both variables to different hosts is an error, unless this is passed.
+     */
     apiUrl?: string;
+}
+
+/** The API host of one region, such as https://api-ric1.digitalocean.com. */
+export function regionUrl(region: string): string {
+    // The slug goes into the host name the token is sent to.
+    if (!/^[a-z0-9]+$/.test(region)) throw new SandboxError(`not a region slug: ${JSON.stringify(region)}`);
+    return `https://api-${region}.digitalocean.com`;
+}
+
+/** The API origin the environment names, if any. Refuses two variables that name different hosts. */
+function envApiUrl(env: NodeJS.ProcessEnv): string | undefined {
+    const url = env.DIGITALOCEAN_API_URL;
+    if (!env.DIGITALOCEAN_REGION) return url;
+    const regional = regionUrl(env.DIGITALOCEAN_REGION);
+    if (url && url.replace(/\/+$/, "") !== regional) {
+        throw new SandboxError("DIGITALOCEAN_API_URL and DIGITALOCEAN_REGION disagree: unset one");
+    }
+    return regional;
 }
 
 const CONNECTION_KEYS = new Set(["token", "apiUrl"]);
@@ -83,7 +104,7 @@ export interface Connection {
     transport: Pick<HarnessStreamOptions, "authProvider" | "baseUrl">;
     /**
      * The Harness Runtime client for the same token, built on first use. Only triggers use it. It targets
-     * https://api-mem1.digitalocean.com when the API URL is the default, and the custom API URL otherwise.
+     * https://api-mem1.digitalocean.com when the API URL is the default, and the regional or custom API URL otherwise.
      */
     harness(): HarnessRuntime;
 }
@@ -101,7 +122,7 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
     }
     const authProvider = new DigitalOceanApiKeyAuthenticationProvider(token);
     const adapter = new FetchRequestAdapter(authProvider, undefined, undefined, KiotaClientFactory.create(guardedFetch));
-    const baseUrl = (opts.apiUrl ?? env.DIGITALOCEAN_API_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const baseUrl = (opts.apiUrl ?? envApiUrl(env) ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     adapter.baseUrl = baseUrl;
     let harness: HarnessRuntime | undefined;
     return {
@@ -110,7 +131,7 @@ export function connect(opts: ClientOptions = {}, env: NodeJS.ProcessEnv = proce
         harness: () =>
             (harness ??= new HarnessRuntime(
                 // Triggers are served by the Harness API in region mem1. The default API URL maps to that
-                // regional host; a custom URL (a test host, a proxy) is kept as given. Region is not selectable.
+                // regional host; a custom URL (a test host, a proxy) is kept as given. A region's host is kept too.
                 baseUrl === DEFAULT_BASE_URL ? { token, region: TRIGGER_REGION } : { token, baseUrl },
             )),
     };

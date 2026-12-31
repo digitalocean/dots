@@ -1,6 +1,7 @@
 import type { TriggerHandle } from "../harnessRuntime/triggers.js";
 import type { AgentSandbox } from "./agentSandbox.js";
-import type { ClientOptions } from "./config.js";
+import { regionUrl, type ClientOptions } from "./config.js";
+import { SandboxError } from "./errors.js";
 import {
     Sandbox,
     type AgentSandboxCreateOptions,
@@ -16,11 +17,20 @@ import { Template, type Pages, type TemplateCreateOptions, type TemplateListOpti
 import type { SandboxInfo } from "./types.js";
 import { Workspace, type WorkspaceCreateOptions, type WorkspaceListOptions } from "./workspaces.js";
 
+/** Options of {@link SandboxClient}. */
+export interface SandboxClientOptions extends ClientOptions {
+    /**
+     * The region every call through this client goes to, such as `ric1`. Sandboxes, snapshots, templates and
+     * workspaces exist in one region, so use one client per region. Cannot be combined with `apiUrl`.
+     */
+    region?: string;
+}
+
 /**
  * Binds connection options once. Per-call options win.
  *
  * ```ts
- * const client = new SandboxClient({ token: process.env.DIGITALOCEAN_ACCESS_TOKEN });
+ * const client = new SandboxClient({ region: "ric1" });
  * const sandbox = await client.Sandbox.create({ template: "coding-base" });
  * ```
  */
@@ -59,7 +69,16 @@ export class SandboxClient {
         delete(workspaceId: string, opts?: ClientOptions): Promise<boolean>;
     };
 
-    constructor(opts: ClientOptions = {}) {
+    /** The region the client was built with. */
+    readonly region: string | undefined;
+
+    constructor(options: SandboxClientOptions = {}) {
+        const { region, ...opts } = options;
+        if (region !== undefined) {
+            if (opts.apiUrl !== undefined) throw new SandboxError("SandboxClient: pass `region` or `apiUrl`, not both");
+            opts.apiUrl = regionUrl(region);
+        }
+        this.region = region;
         this.Sandbox = {
             create: ((o?: SandboxCreateOptions | AgentSandboxCreateOptions) =>
                 Sandbox.create({ ...opts, ...o } as never)) as SandboxClient["Sandbox"]["create"],
